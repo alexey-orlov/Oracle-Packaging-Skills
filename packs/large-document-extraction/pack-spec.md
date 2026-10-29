@@ -753,10 +753,10 @@ Contract operations losing days to keying and money to wrong rates
 |---|---|
 | Internal | yes |
 | Partner print | yes |
-| Customer site | no |
+| Customer site | yes |
 | Demo | no |
 
-- **Source:** user:2026-09-28
+- **Source:** user:2026-09-28; user:2026-10-29 (customer site)
 - **Anonymized descriptor:** an international airline
 - **Descriptor warning:** A new airline, the Gulf, Saudi Arabia or a named airport next to 'airline' narrows it to one company: keep them out of every anonymized artifact.
 - **Internal-only facts:**
