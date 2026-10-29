@@ -13,7 +13,7 @@ user-invocable: true
 
 **Start-up:** `shared/cards/owner-language.md` (how every message to the owner is written) and `shared/cards/review-protocol.md` (how everything the owner reviews is shown, changed and approved).
 
-The listing is the only artifact end customers read directly. It carries the same components as the print artifacts, in the site's own grammar: persona-first copy, no packaging vocabulary, no counts, no customer names, only the proof-of-value price, one status word per proof.
+The listing is the only artifact end customers read directly. It carries the same components as the print artifacts, in the site's own grammar: persona-first copy, no packaging vocabulary, no counts, no customer names but one both the spec and the site clear, only the proof-of-value price, one status word per proof.
 
 ## Preconditions
 
@@ -29,7 +29,7 @@ The listing is the only artifact end customers read directly. It carries the sam
 3. **Map the technology and Jumpstart tabs.** Cards: `entry-technology`, `entry-jumpstart`. The stage view is derived, not re-typed: `shared/tools/py tools/derive-stage-view.py <spec>`.
 4. **Write the copy** on the strongest model, then give it a mechanical pass. Cards: `copy-rules`, `claim-rules`, `exemplar-altitude`. The exemplar entry, extracted from the site at step 1, is long: a fresh-context agent reads it and returns the strings, or you open only the keys you are filling. Agents read: `shared/references/naming-and-clearance.md`. Every subagent follows `shared/references/running-agents.md`.
 5. **Insert.** Cards: `insert`, `shared/references/architecture-diagram.md`. `node tools/insert-product.mjs --content <site>/<paths.content> --entry <entry file> --figure-alt "<the figure in one sentence>"` (the product page finds its figure through that `media` entry), then the figure and the switch block at the manifest's `paths.diagrams` and `paths.config`, then the kit-links entry in `paths.links`, the only file that stores a link (the tool's `--links`), then the manifest's `paths.syncLinks` from the site root, which validates it. The figure is **generated from the pack's architecture model, never written by hand** — `shared/tools/py tools/diagram_to_site.py <spec> --slug <slug>`, the model built from the spec in the packaging-skills repo (`shared/tools/py shared/tools/pack_paths.py <slug>` prints its path) — so the site, the deck and the one-pager draw one picture.
-6. **Gates.** Cards: `gates`, `claim-rules`. `shared/tools/py tools/denylist-to-json.py --out <site>/<paths.denyList>` **first** — the customer-name gate fails open, so an unconfigured deny-list warning is a failed gate. Then the site's own checker (the manifest's `checker.run`, from the site root), a clean console on every route, the deny-list sweep, `shared/tools/py shared/tools/lint_artifact.py <entry file> --channel customer_site --spec <spec>`, and `check_consistency.py <spec> <entry file>`. The owner hears one plain line about all of it.
+6. **Gates.** Cards: `gates`, `claim-rules`. `shared/tools/py tools/denylist-to-json.py --out <site>/<paths.denyList>` **first**. Then the site's own checker (the manifest's `checker.run`, from the site root), a clean console on every route, the deny-list sweep (`shared/tools/py tools/sweep_site.py --site <site>`, which fails closed without a deny-list and lets the manifest's cleared names through in `paths.content` only), `shared/tools/py shared/tools/lint_artifact.py <entry file> --channel customer_site --spec <spec>`, and `check_consistency.py <spec> <entry file>`. The owner hears one plain line about all of it.
 7. **Preview.** Card: `preview`. Every changed screen at the manifest's `preview.widths`, the H1 at `preview.h1Width`, no horizontal overflow.
 8. **Review pack.** Card: `review-pack`. The screenshots open in the side panel, the entry as text in the conversation. One rebuild round.
 9. **Publish only when asked.** Card: `publish`. The target and every other publish value come from the site manifest's `publish` block, never from memory.
@@ -44,7 +44,7 @@ Done = entry inserted, three gates green, consistency clean, preview screenshots
 - [ ] Every claim maps to a spec line carrying a `source`; an unsupported clause was dropped, not swapped.
 - [ ] No ceiling, total, denominator or negation anywhere; no sentence whose subject is an absence.
 - [ ] Only the proof-of-value price is on the page, with its footnote; one duration everywhere.
-- [ ] No customer name or logo in copy, alt text, captions, file names or anything under the publish root.
+- [ ] No customer name or logo in copy, alt text, captions, file names or anything under the publish root, except a customer both the spec and the site clear, on its own case as the site set it.
 - [ ] The stage view was derived from the feature list, and drops features rather than adding any.
 - [ ] The architecture figure was generated from the pack's model, and `check_diagram.py` says the site still draws it.
 - [ ] The kit-links entry exists in the site's `links.json` with all six keys, no link is repeated in another file, and `paths.syncLinks` passes.

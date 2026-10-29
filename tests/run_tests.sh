@@ -1441,6 +1441,44 @@ EOF
     node "$INSERTER" --content "$LP/content.js" --entry "$LP/entry-good-lead.js"
 fi
 
+# ------------------------------------------ the deny-list sweep of the site (Gate 3)
+# Site round 28 names one cleared customer, so the sweep reads the manifest's
+# neverShip.sweep.cleared: a cleared name passes in paths.content and nowhere else,
+# while its misspellings, every other name and every path fragment still fail. The
+# names here are fictional and the deny-list is written for the test, so no real
+# customer is committed to this repo (2026-10-29).
+say ""
+say "sweep_site.py"
+SWEEP="$PLUGIN/skills/listing/tools/sweep_site.py"
+SW="$WORK/sweep-site"
+mkdir -p "$SW/site/data" "$SW/site/demo/x" "$SW/site/assets"
+printf 'Acme Air\nAcmeAir\n~Globex\nassets/img/logos/\n' > "$SW/deny.txt"
+cat > "$SW/site.manifest.json" <<'EOF'
+{ "paths": { "content": "site/data/content.js" },
+  "neverShip": { "sweep": { "root": "site", "include": ["*.js", "*.css", "*.html"], "cleared": ["Acme Air"] } } }
+EOF
+printf 'window.SITE_CONTENT = { products: [{ overview: { caseStudy: { descriptor: "Acme Air" } } }] };\n' > "$SW/site/data/content.js"
+printf '/* a walkthrough on synthetic data */\n' > "$SW/site/demo/x/demo.js"
+printf '.case-logo { height: 4rem; }\n' > "$SW/site/assets/site.css"
+run_case "a cleared name in paths.content passes" 0 "$PY" "$SWEEP" --site "$SW" --denylist "$SW/deny.txt"
+expect "the clean sweep" "3 file(s) under site" "allowed in site/data/content.js: Acme Air (1)"
+printf '/* built for Acme Air */\n' > "$SW/site/demo/x/demo.js"
+run_case "a cleared name outside paths.content fails" 1 "$PY" "$SWEEP" --site "$SW" --denylist "$SW/deny.txt"
+expect "the name outside its file" "site/demo/x/demo.js:1: SWP001" "cleared on the site for site/data/content.js only"
+printf '/* a walkthrough on synthetic data */\n' > "$SW/site/demo/x/demo.js"
+printf 'var a = "AcmeAir"; var b = "GLOBEX"; var c = "assets/img/logos/a.png";\n' >> "$SW/site/data/content.js"
+run_case "a misspelling, any-case name and path fragment fail in paths.content too" 1 \
+  "$PY" "$SWEEP" --site "$SW" --denylist "$SW/deny.txt"
+expect "the three" '"AcmeAir" — on the practice deny-list' '"GLOBEX" — on the practice deny-list' '"assets/img/logos/" — on the practice deny-list'
+printf 'window.SITE_CONTENT = { products: [{ overview: { caseStudy: { descriptor: "Acme Air" } } }] };\n' > "$SW/site/data/content.js"
+printf '{ "paths": { "content": "site/data/content.js" }, "neverShip": { "sweep": { "root": "site", "include": ["*.js"] } } }\n' > "$SW/site.manifest.json"
+run_case "with no cleared list the name fails, as before round 28" 1 "$PY" "$SWEEP" --site "$SW" --denylist "$SW/deny.txt"
+printf '{ "paths": { "content": "site/data/content.js" }, "neverShip": { "sweep": { "root": "site", "include": ["*.js"], "cleared": ["Acme Air", "Initech"] } } }\n' > "$SW/site.manifest.json"
+run_case "a cleared name the deny-list lacks is a warning" 0 "$PY" "$SWEEP" --site "$SW" --denylist "$SW/deny.txt"
+expect "the warning" "SWP002" "never swept"
+run_case "no deny-list fails closed" 2 "$PY" "$SWEEP" --site "$SW" --denylist "$SW/no-such-deny.txt"
+run_case "a folder with no manifest is refused" 2 "$PY" "$SWEEP" --site "$SW/site" --denylist "$SW/deny.txt"
+
 # ------------------------------------------------- where a pack's files go (2026-09-24)
 # The spec lives in the packaging-skills repo; the artifacts and every other working file
 # live in the local work folder. The repo's .gitignore keeps a pack's spec and its
