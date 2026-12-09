@@ -237,7 +237,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 | Review | Experts rate each finding useful and supported | partial | pov |  | kickoff-v5 slides 7, 21 |
 | Review | Expert disagreements used to improve answers | roadmap | integration |  | research-brief: What happens when things go wrong (our research, not the kickoff's next-phase list) |
 
-### Recommend the structure
+### Propose the work split
 
 - **Stage:** Recommend
 - **Customization in this area:**
@@ -593,7 +593,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 | Comparable work found | Find comparable work | Like-for-like past work with rates, cost, time and risks | Past cost adjusted for year and place | Comparables from the whole portfolio | partial | included | advanced |
 | Work split and delivery compared | Compare work split and delivery route | How work was split, who delivered it, outcomes by route | Today's quotes and team capacity beside the history | Routes compared across business units | partial | included | advanced |
 | Findings and review | Findings, checks and review | Findings with records, checks, clarifications, expert rating | Cited figures checked automatically; experts' disagreements fed back | Review across business units, with telemetry | partial | included | advanced |
-| Recommendations | Recommend the structure | Not in this package: the team decides on the evidence | Not in this package | Recommended work split, scored scenarios, outcomes recorded back | none | none | included |
+| Recommendations | Propose the work split | Not in this package: the team decides on the evidence | Not in this package | Recommended work split, scored scenarios, outcomes recorded back | none | none | included |
 
 ### Why it sells for the partner
 
