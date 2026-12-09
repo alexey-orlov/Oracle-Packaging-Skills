@@ -43,10 +43,14 @@ Each team asks about its draft and sees how similar work was split, delivered, p
 - **Outcome chips:** Overruns ↓; Margin ↑; Research time ↓
 - **Reframe:** Commit on evidence, not memory
 - **Reframe question:** What did similar work really take?
-- **Today:** Estimators, planners and cost controllers chase colleagues and old files for what similar work took, and commit on whatever turns up by the deadline.
+- **Today:** Estimators, planners and cost controllers chase colleagues and old files for what similar work took, and commit on what they find by the deadline.
 - **Tomorrow:** They upload the draft bid or budget, ask in their own words, see comparable past work with the record behind each finding, then decide what to check first.
 - **Note:** The owner's pick of 2026-12-09 from the second, broader set of candidates (the first three were each one slice of the job).
 - **Source:** user:2026-12-09
+- **Problem points:**
+  - **Kept in people's heads:** what past work cost leaves with the estimator.
+  - **Records don't link:** each system names the same work differently.
+  - **Every team asks around:** three teams chase the same colleagues.
 
 ## Who buys it
 
@@ -84,7 +88,7 @@ Heads of estimating and capital projects who bid and budget from memory.
   - **Solution:** Estimators upload the draft bill of quantities (the bid's priced work list) and see what similar work packages cost, how long they took and who delivered them, each figure linked to its record. Fewer loss-making work packages, and bids priced to win.
   - **Entities:** bills of quantities, work packages, trade subcontracts, schedule activities; at EPC firms also engineering hours and vendor equipment orders
 - **Status:** plausible
-- **What matters here:** Location and size decide what is comparable; EPC bids add engineering hours and equipment orders.
+- **What matters here:** Location and size decide what is comparable; EPC (engineering, procurement and construction) bids add engineering hours and equipment orders.
 - **How the entities differ:** The source case's own entities: bills of quantities, work packages, subcontracts and schedule activities. EPC (engineering, procurement and construction) firms add engineering hours, vendor equipment orders and lump-sum against reimbursable portions.
 - **Note:** The source case's industry; its first engagement is in delivery, so the standing is plausible, not proven. The research found EPC bidding is the construction case configured, so the two share a row.
 - **Source:** research-brief: The industries; industries research (scenarios A and D); user:2026-12-09
@@ -149,7 +153,7 @@ Heads of estimating and capital projects who bid and budget from memory.
   - **Solution:** Pricing managers ask about each line of the proposal's cost breakdown and get the comparable past programmes, their actual cost against the proposal and how subcontractors delivered, with the records attached. Estimates stand up in audit, and fixed-price contracts keep their margin.
   - **Entities:** work-breakdown elements, contract line items, make-or-buy categories, basis-of-estimate files
 - **Status:** roadmap
-- **What matters here:** Every analogy is audited; needs audit-grade output and government cloud.
+- **What matters here:** Auditors check each estimate against the past programme it rests on; needs an audit trail and government cloud.
 - **How the entities differ:** Work-breakdown elements and contract line items instead of work packages; each estimate needs a documented basis that survives an audit.
 - **Tier note:** Not built in the first engagement: an audit trail per finding and government-cloud hosting come in later packages.
 - **Source:** research-brief: The industries; industries research (scenario B: US FAR 15.407-2)
@@ -323,7 +327,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Human in the loop:** yes
 - **Covers:** draft upload, reading the draft's items, the question in the team's own words, the answer shaped for that team
 - **Description:** An estimator, a planner or a cost controller uploads a draft bid or budget and asks in their own words: what to check before pricing, how similar work was delivered, what changed and what explains it. The team picks the question.
-- **If it fails:** Unreadable draft: not covered in the proof of value; Integration.
+- **If it fails:** A draft the app cannot read: not covered in the proof of value; Integration.
 - **Vertical differences:**
   - **Energy, utilities, chemicals and mining:** the draft is a scope and a contract plan, not a bid (not built yet)
   - **Pharma, manufacturing and data centres:** the draft is a set of bid packages for contractors (not built yet)
@@ -366,7 +370,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Description:** Each finding arrives with the records behind it, a confidence level and the gaps in the data, and says what a record cannot prove. With it come the checks to make before deciding and draft clarification questions for the client or the supplier.
 - **If it fails:** Unsupported citation: experts catch it in review; automatic check in Integration.
 - **Vertical differences:**
-  - **Aerospace, defence and shipbuilding:** each analogy documented for the auditor (not built yet)
+  - **Aerospace, defence and shipbuilding:** each comparison to a past programme documented for the auditor (not built yet)
 - **Source:** kickoff-v5 slides 6, 21, 24, 26
 
 ### 6. Review and decide
@@ -376,7 +380,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Role:** Expert
 - **Covers:** the experts' rating of each finding, the team's own pricing review, risk review and clarifications
 - **Description:** The customer's experts rate each finding as useful or not, and as supported by its records or not. The team takes the findings into its own pricing review, risk review and clarifications; the decision stays with the team.
-- **If it fails:** An expert disagrees: the rating is kept and the team decides.
+- **If it fails:** Where an expert disagrees, the rating is kept and the team decides.
 - **Vertical differences:**
   - **Energy, utilities, chemicals and mining:** the procurement strategy fixes the number of lots and the delivery model (not built yet)
   - **Engineer-to-order equipment makers:** the quote is issued in the ERP, often the same day (not built yet)
@@ -416,11 +420,11 @@ Heads of estimating and capital projects who bid and budget from memory.
 
 ### Stack, top to bottom
 
-| Layer | Name | Vendor | Items | Summary | Catalog id | Note |
-|---|---|---|---|---|---|---|
-| Application | Project history insights by SoftServe | SoftServe | History linked by work package; Comparable-work search; Work split and delivery route comparison; Findings, checks and expert review | each bid or budget checked against past projects |  |  |
-| AI engine | NVIDIA AI-Q Blueprint | NVIDIA |  | cited search and reasoning | nvidia-aiq; nvidia-nim | NVIDIA NeMo Retriever for document processing, embedding and reranking inside the AI-Q workflow; inference on NVIDIA NIM is proposed in the first engagement and confirmed in the first weeks of each one. |
-| Infrastructure | Oracle Cloud Infrastructure | Oracle | Object Storage; Document Understanding; Oracle AI Database; OCI Search with OpenSearch | object storage, document reading, Oracle AI Database with AI Vector Search, OCI Search with OpenSearch, GPU compute, Kubernetes, networking and identity | oci-object-storage; oci-document-understanding; oracle-ai-database; oracle-ai-vector-search; oci-search-opensearch; oci-gpu-instances; oci-kubernetes-engine; oci-vcn; oci-iam |  |
+| Layer | Name | Vendor | Items | Summary | Label | Catalog id | Note |
+|---|---|---|---|---|---|---|---|
+| Application | Project history insights by SoftServe | SoftServe | History linked by work package; Comparable-work search; Work split and delivery route comparison; Findings, checks and expert review | each bid or budget checked against past projects | Reusable |  |  |
+| AI engine | NVIDIA AI-Q Blueprint | NVIDIA |  | cited search and reasoning |  | nvidia-aiq; nvidia-nim | NVIDIA NeMo Retriever for document processing, embedding and reranking inside the AI-Q workflow; inference on NVIDIA NIM is proposed in the first engagement and confirmed in the first weeks of each one. |
+| Infrastructure | Oracle Cloud Infrastructure | Oracle | Object Storage; Document Understanding; Oracle AI Database; OCI Search with OpenSearch | object storage, document reading, Oracle AI Database with AI Vector Search, OCI Search with OpenSearch, GPU compute, Kubernetes, networking and identity |  | oci-object-storage; oci-document-understanding; oracle-ai-database; oracle-ai-vector-search; oci-search-opensearch; oci-gpu-instances; oci-kubernetes-engine; oci-vcn; oci-iam |  |
 
 ### Outputs
 
@@ -513,7 +517,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 ## Packages
 
 - **Status:** The proof of value's fee is the owner's figure (2026-12-09) and its length follows his rule of 2026-10-13; later packages indicative
-- **Anchor line:** Runs on OCI, beside Oracle Primavera P6 schedules and Oracle ERP cost records where the customer has them.
+- **Anchor line:** Runs on OCI, beside Oracle Primavera P6 schedules and Oracle Fusion Cloud ERP cost records where the customer has them.
 - **Value for Oracle and NVIDIA:** {Customer}'s project schedules already sit in Oracle Primavera P6. Each past project brought into the history will put its bills of quantities, cost records, schedules and contracts on OCI, searched by NVIDIA AI-Q Blueprint and held in Oracle AI Database.
 - **Value for the client:** {Customer}'s tendering, planning and cost-control teams will test each bid's prices, work split and delivery route against what its past projects recorded, before the price is committed. Experience now spread across projects and people will reach every bid team.
 - **Legend:** ◐ partial · ● included · ●● across business units / advanced · — not in this package
@@ -556,7 +560,7 @@ Heads of estimating and capital projects who bid and budget from memory.
   - Automatic checks of cited figures; access by project and team
   - What the route not taken would have cost
   - Why a past split changed during execution: findings are evidence, causes stay hypotheses
-  - Unreadable drafts; experts' disagreements fed back
+  - Drafts the app cannot read; experts' disagreements fed back
   - Explaining a running project's overruns: Plan vs actual investigation
   - Generated tender documents
   - Production use: the proof's app is a lightweight one
@@ -565,7 +569,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 ### Integration · M
 
 - **Id:** integration
-- **Scope:** Live feeds, today's market beside the history, access by team.
+- **Scope:** Live feeds, today's quotes and team capacity beside the history, access by team.
 - **Duration:** 13–22 weeks (status indicative)
 - **Duration note:** Approximate, confirmed at scoping: the site's standard row (3-5 months).
 - **Services price:** to be defined · Set at scoping.
@@ -581,7 +585,7 @@ Heads of estimating and capital projects who bid and budget from memory.
   - Past cost adjusted for year and place
   - Today's subcontractor quotes and how busy your own teams are, beside the history
   - Each cited figure checked against its record automatically
-  - Access by project and team; unreadable drafts handled; experts' disagreements fed back
+  - Access by project and team; drafts the proof could not read; experts' disagreements fed back
 - **Out of scope:**
   - Several business units or regions
   - A recommended work-package split and scored scenarios
@@ -594,7 +598,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 ### Scaling · L
 
 - **Id:** scaling
-- **Scope:** Every project and business unit, tailored per unit and measured; a recommended work-package split with scored scenarios.
+- **Scope:** Every project and business unit, tailored per unit with results tracked; a recommended work-package split with scored scenarios.
 - **Duration:** 13–52 weeks (status indicative)
 - **Duration note:** Approximate, confirmed at scoping: the site's standard row (3-12 months).
 - **Services price:** to be defined · Set at scoping.
@@ -605,14 +609,14 @@ Heads of estimating and capital projects who bid and budget from memory.
   - The draft's lines allocated to work packages, with gaps and overlaps listed
   - Scenarios scored on cost, cash flow and risk; who could bid each work package, and their capacity
   - Decisions and outcomes recorded back into the history
-  - Telemetry per region and business unit: pre-bid checks rated useful, findings supported by records, time to research a work package
+  - Results tracked per region and business unit: pre-bid checks rated useful, findings supported by records, time to research a work package
 - **In scope:**
   - More projects, teams and business units on one history
   - A recommended work-package split, with what each work package hands to the next
   - The draft's lines allocated to work packages, with gaps and overlaps listed
   - Scenarios scored on cost, cash flow and risk; who could bid each work package, and their capacity
   - Decisions and outcomes recorded back into the history
-  - Comparison rules and source limits tailored per region and business unit, with telemetry
+  - Comparison rules and source limits tailored per region and business unit, with results tracked
 - **Out of scope:**
   - Automated decisions: the team decides
   - What the route not taken would have cost
@@ -626,17 +630,17 @@ Heads of estimating and capital projects who bid and budget from memory.
 | Area | Feature areas | PoV | Integration | Scaling | Level at PoV | Level at Integration | Level at Scaling |
 |---|---|---|---|---|---|---|---|
 | History gathered | Gather and link the history | Two or three projects' file exports, linked by work package and work type | Live feeds; access by project and team | Every project and business unit on one history | partial | included | advanced |
-| Questions with a draft | Ask with a draft | Three teams upload drafts and ask in their own words | Unreadable drafts handled | Every business unit, in its own terms | included | included | advanced |
+| Questions with a draft | Ask with a draft | Three teams upload drafts and ask in their own words | Drafts the proof could not read are handled | Every business unit, in its own terms | included | included | advanced |
 | Comparable work found | Find comparable work | Like-for-like past work with rates, cost, time and risks | Past cost adjusted for year and place | Comparables from the whole portfolio | partial | included | advanced |
 | Work split and delivery compared | Compare work split and delivery route | How work was split, who delivered it, outcomes by route | Today's quotes and team capacity beside the history | Routes compared across business units | partial | included | advanced |
-| Findings and review | Findings, checks and review | Findings with records, checks, clarifications, expert rating | Cited figures checked automatically; experts' disagreements fed back | Review across business units, with telemetry | partial | included | advanced |
+| Findings and review | Findings, checks and review | Findings with records, checks, clarifications, expert rating | Cited figures checked automatically; experts' disagreements fed back | Review across business units, with results tracked per unit | partial | included | advanced |
 | Recommendations | Propose the work split | Not in this package: the team decides on the evidence | Not in this package | Recommended work split, scored scenarios, outcomes recorded back | none | none | included |
 
 ### Why it sells for the partner
 
 - **Consumption on the customer's own data:** GPU, database and search on OCI for every project added
-- **An Oracle anchor in the account:** Oracle Primavera P6 schedules and Oracle ERP cost records, where the customer has them
-- **A door to Integration:** live feeds from Primavera P6, the ERP and Unifier
+- **An Oracle anchor in the account:** Oracle Primavera P6 schedules and Oracle Fusion Cloud ERP cost records, where the customer has them
+- **A door to Integration:** live feeds from Oracle Primavera P6, Oracle Fusion Cloud ERP and Oracle Primavera Unifier
 - **A contained start:** file exports only during the proof
 
 ### What each buyer gets
@@ -793,7 +797,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Sub:** short
 - **Tier scope:**
   - **PoV:** Two or three past projects' exports, each team's questions answered.
-  - **Integration:** Live feeds, today's market beside the history, access by team.
+  - **Integration:** Live feeds, today's quotes and team capacity beside the history, access by team.
   - **Scaling:** Every project and business unit, with a recommended work split.
 - **Source:** kickoff-v5; user:2026-12-09
 
