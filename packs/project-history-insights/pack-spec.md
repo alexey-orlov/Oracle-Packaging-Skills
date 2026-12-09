@@ -196,6 +196,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **Customization in this area:**
   - What counts as comparable: work type, size, place, client
   - Identifier patterns for the keyword search
+  - Close-out and lessons records, where the customer keeps them
 
 | Category | Feature | Status | From tier | Specificity | Note | Oracle product | Source |
 |---|---|---|---|---|---|---|---|
@@ -203,7 +204,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 | Comparables | Like-for-like check: what differs from the draft | partial | pov | use_case; industry |  |  | kickoff-v5 slides 5, 6 |
 | Comparables | Search by meaning and by identifier | partial | pov | customer |  | oracle-ai-vector-search | kickoff-v5 slide 25 |
 | Past outcomes | Past rates, cost and duration for comparable work | partial | pov |  | Each rate shows its year and place; adjusting for them comes in Integration. |  | kickoff-v5 slide 21 |
-| Past outcomes | Recorded risks and overruns on comparable work | partial | pov |  | Lessons from past work are shown here, where the records hold them. |  | kickoff-v5 slide 21 |
+| Past outcomes | Recorded risks and overruns on comparable work | partial | pov |  |  |  | kickoff-v5 slide 21 |
 | Past outcomes | Past cost adjusted for year and place | roadmap | integration |  |  |  | research-brief: What the other vendors ship (our research, not the kickoff's next-phase list) |
 
 ### Compare work split and delivery route
