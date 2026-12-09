@@ -1131,6 +1131,11 @@ class Build:
                 ex.set_frame(shp, x=new_x + (x - c_x) * k, w=w * k)
             ex.set_frame(container, x=new_x, w=new_w)
             ex.set_frame(node_proto, w=col_w)       # every box is cloned from it
+            # In the three-column frame the arrows bend just inside the container's
+            # left edge and run up to the app box, so the infrastructure line starts
+            # where the app box does: no text sits under a connector.
+            ax, _, aw, _ = ex.frame_in(app)
+            ex.set_frame(infra, x=ax, w=aw)
             c_x, c_w = new_x, new_w
 
         # The platform's three blocks keep the exemplar's pads and gaps; a block
