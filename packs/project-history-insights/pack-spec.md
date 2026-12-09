@@ -88,6 +88,14 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **How the entities differ:** The source case's own entities: bills of quantities, work packages, subcontracts and schedule activities. EPC (engineering, procurement and construction) firms add engineering hours, vendor equipment orders and lump-sum against reimbursable portions.
 - **Note:** The source case's industry; its first engagement is in delivery, so the standing is plausible, not proven. The research found EPC bidding is the construction case configured, so the two share a row.
 - **Source:** research-brief: The industries; industries research (scenarios A and D); user:2026-12-09
+- **Icon:**
+  - **File:** visuals/vertical-0-crane-ink.png
+  - **Name:** crane
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/crane
+  - **File, white:** visuals/vertical-0-crane-white.png
 
 ### Energy, utilities, chemicals and mining
 
@@ -102,6 +110,14 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **Tier note:** Not built in the first engagement. The owner's records are mapped in the proof of value as any customer's exports are; comparing contract splits comes in later packages.
 - **Note:** Covers power and gas utilities, oil and gas producers, pipelines, new nuclear, chemicals and mining: 13 of the 51 accounts in our North American base that run complex projects. The split from the next row is our reading (repeat work against rare large builds), not researched.
 - **Source:** research-brief: The industries; industries research (scenario E); crm-screen; user:2026-12-09
+- **Icon:**
+  - **File:** visuals/vertical-1-bolt-ink.png
+  - **Name:** bolt
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/bolt
+  - **File, white:** visuals/vertical-1-bolt-white.png
 
 ### Pharma, manufacturing and data centres
 
@@ -116,6 +132,14 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **Tier note:** Not built in the first engagement. The owner's records are mapped in the proof of value as any customer's exports are; comparing how the work was split comes in later packages.
 - **Note:** Covers pharma, food, automotive and paper makers building plants, data-centre builders, hospital groups and property owners: 22 of the 51 accounts in our North American base that run complex projects. The split from the previous row is our reading, not researched.
 - **Source:** research-brief: The industries; industries research (scenario E); crm-screen; user:2026-12-09
+- **Icon:**
+  - **File:** visuals/vertical-2-building-factory-2-ink.png
+  - **Name:** building-factory-2
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/building-factory-2
+  - **File, white:** visuals/vertical-2-building-factory-2-white.png
 
 ### Aerospace, defence and shipbuilding
 
@@ -129,6 +153,14 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **How the entities differ:** Work-breakdown elements and contract line items instead of work packages; each estimate needs a documented basis that survives an audit.
 - **Tier note:** Not built in the first engagement: an audit trail per finding and government-cloud hosting come in later packages.
 - **Source:** research-brief: The industries; industries research (scenario B: US FAR 15.407-2)
+- **Icon:**
+  - **File:** visuals/vertical-3-plane-ink.png
+  - **Name:** plane
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/plane
+  - **File, white:** visuals/vertical-3-plane-white.png
 
 ### Engineer-to-order equipment makers
 
@@ -142,6 +174,14 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **How the entities differ:** Thousands of small orders instead of dozens of projects; comparison by assembly, routing, material and tolerance.
 - **Tier note:** Not built in the first engagement: comparison at routing level and a high-volume mode come in later packages.
 - **Source:** research-brief: The industries; industries research (scenario C)
+- **Icon:**
+  - **File:** visuals/vertical-4-settings-ink.png
+  - **Name:** settings
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/settings
+  - **File, white:** visuals/vertical-4-settings-white.png
 
 ### Held out
 
@@ -737,6 +777,18 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
     - **Source:** supplied by the owner from the engagement materials
     - **Licence:** used under the customer's clearance recorded in the pack brief
     - **Note:** the customer's own logo from the first engagement's kickoff deck (slide 3), used under the brief's clearance: our own team and Oracle and SoftServe sellers; never on the site or in the demo
+  - **Today:**
+    - **File:** visuals/today-B-filefolders-business.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Michal Kulesza
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/filefolders-business-6RHKEELJ8F
+  - **Tomorrow:**
+    - **File:** visuals/tomorrow-B-team-meeting.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Startup Stock Photos
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/team-meeting-69TMH4ITIE
 - **Source:** kickoff-v5; user:2026-12-09
 
 ### One-pager
