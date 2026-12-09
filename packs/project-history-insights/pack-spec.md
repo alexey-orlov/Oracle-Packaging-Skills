@@ -381,6 +381,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
   - **Energy, utilities, chemicals and mining:** the procurement strategy fixes the number of lots and the delivery model (not built yet)
   - **Engineer-to-order equipment makers:** the quote is issued in the ERP, often the same day (not built yet)
 - **Source:** kickoff-v5 slides 7, 21, 23, 24, 26; research-brief: The workflow, generalized
+- **Role:** Expert
 
 ### Outputs
 
