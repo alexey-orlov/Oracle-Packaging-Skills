@@ -376,7 +376,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Role:** Expert
 - **Covers:** the experts' rating of each finding, the team's own pricing review, risk review and clarifications
 - **Description:** The customer's experts rate each finding as useful or not, and as supported by its records or not. The team takes the findings into its own pricing review, risk review and clarifications; the decision stays with the team.
-- **If it fails:** An expert's disagreement is not fed back: Integration.
+- **If it fails:** An expert disagrees: the rating is kept and the team decides.
 - **Vertical differences:**
   - **Energy, utilities, chemicals and mining:** the procurement strategy fixes the number of lots and the delivery model (not built yet)
   - **Engineer-to-order equipment makers:** the quote is issued in the ERP, often the same day (not built yet)
@@ -480,7 +480,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Figure suffix:** +
 - **Figure status:** target
 - **Direction:** up
-- **Label:** Pre-bid checks experts rate useful (estimated)
+- **Label:** Pre-bid checks rated useful (estimated)
 - **One-pager label:** Pre-bid checks rated useful (estimated)
 - **Chip:** Useful pre-bid checks ↑
 - **Attribution:**
