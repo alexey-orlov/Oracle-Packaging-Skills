@@ -168,6 +168,7 @@ roadmap_block: <roadmap block>
 
 - **Actor:** system | human | ai
 - **Human in the loop:** no
+- **Role:** <who acts at a human step, one singular noun>
 - **Covers:** <the mechanics inside this step>
 - **Description:** <what happens>
 - **If it fails:** <what happens when it fails>
@@ -570,6 +571,7 @@ Each key is written as the label in the second column. A key not listed is not p
 | `workflow.steps[]` — `n`, `name` | `### <n>. <name>`, one per step | 5–7 steps (hard cap 7, min 3), grouped at the buyer's checkpoints; mechanics live inside a step (`covers`, `description`), never as steps (SPEC019) |
 | step `actor` | `Actor` | `system` · `human` · `ai` |
 | step `human_in_the_loop` | `Human in the loop` | yes / no |
+| step `role` | `Role` | optional; the buyer's own word for who acts at a human step, one singular noun ("Planner", "Expert"). The architecture picture names its review gate with the last human step's role ("Expert reviews"); left out, the gate says "Reviewer" |
 | step `covers`, `description`, `failure_path` | `Covers`, `Description`, `If it fails` | |
 | step `vertical_differences` | `Vertical differences`, a `**<industry>:** <difference>` line each | |
 | step `source` | `Source` | |

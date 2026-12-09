@@ -893,6 +893,7 @@ CATEGORY_COLUMNS = Rec(F("note", "Note"))
 IO = Rec(F("system", "System"), F("detail", "Detail"), F("data", "Data"), F("tier", "Tier"),
          F("note", "Note"))
 STEP = Rec(F("actor", "Actor"), F("human_in_the_loop", "Human in the loop", BOOL),
+           F("role", "Role"),
            F("covers", "Covers"), F("description", "Description"),
            F("failure_path", "If it fails"),
            F("vertical_differences", "Vertical differences", MAP), F("source", "Source"))

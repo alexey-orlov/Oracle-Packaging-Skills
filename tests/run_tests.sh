@@ -912,6 +912,16 @@ EOF
     "$PY" "$TOOLS/build_diagram.py" "$WORK/pack/pack-spec.md" --check
   expect "the model" "Workforce optimization by SoftServe" "NVIDIA cuOpt" "Reviewer approves"
 
+  # the gate carries the role the brief names at its last human step
+  mkdir -p "$WORK/role"
+  cp "$WORK/pack/pack-spec.md" "$WORK/role/pack-spec.md"
+  STEP_N="$("$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import packspec; spec, _ = packspec.load(sys.argv[2]); print(max(i for i, s in enumerate(spec["workflow"]["steps"]) if s.get("human_in_the_loop")))' "$TOOLS" "$WORK/role/pack-spec.md")"
+  run_case "a step's role is written through the spec writer" 0 \
+    "$PY" "$TOOLS/packspec.py" set "$WORK/role/pack-spec.md" "workflow.steps[$STEP_N].role" "Dispatcher"
+  run_case "the gate carries the step's role" 0 \
+    "$PY" "$TOOLS/build_diagram.py" "$WORK/role/pack-spec.md" --check
+  expect "the gate's role" "Dispatcher approves"
+
   "$PY" "$TOOLS/build_diagram.py" "$WORK/pack/pack-spec.md" \
         --out "$WORK/model.json" >/dev/null 2>&1
   MODEL="$WORK/model.json"
