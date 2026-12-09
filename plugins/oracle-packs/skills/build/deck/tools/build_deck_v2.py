@@ -946,8 +946,11 @@ class Build:
             ex.fill_lines(title, ["Oracle AI accelerator", "ORACLE / SOFTSERVE-ENHANCED"])
             summary = clean(layer.get("summary")) or ", ".join(
                 clean(x) for x in (layer.get("items") or []) if clean(x))
-            text = (f"Pre-built and reusable: {summary}" if summary
-                    else f"Pre-built and reusable for {self.spec.name()} use cases")
+            # The lead is the reference's promise unless the brief names its own
+            # (a pack whose first engagement is still in delivery is not pre-built).
+            lead = clean(layer.get("label")) or "Pre-built and reusable"
+            text = (f"{lead}: {summary}" if summary
+                    else f"{lead} for {self.spec.name()} use cases")
             ex.fill_text(body, text)
             # The exemplar's body is one line that grows to fit; give it the room the
             # text needs inside its row, and step down to 8 pt only when 9 pt would
@@ -998,7 +1001,12 @@ class Build:
         if gate:
             # The human gate rides the subline as a small caption — the slide has no
             # footnote of its own, and the invariant is what the buyer asks about.
-            tail = clean(f"{gate['name']} — {model.get('note') or gate.get('line', '')}")
+            # A colon, never a dash in prose; the note reads on as one sentence.
+            said = clean(model.get('note') or gate.get('line', ''))
+            first = said.split(" ", 1)[0].lower()
+            if first in ("a", "an", "the", "where", "when", "if", "any", "each", "every", "no"):
+                said = said[:1].lower() + said[1:]   # a function word, never a name
+            tail = clean(f"{gate['name']}: {said}") if said else gate['name']
             long_form = f"{sub_text} · {tail}"
             sub_text = long_form if len(long_form) <= 150 else f"{sub_text} · {gate['name']}"
         ex.fill_text(sub, sub_text)
@@ -1441,8 +1449,12 @@ class Build:
                         price_note = price_note or clean((tier.get(getter) or {}).get("footnote"))
                     ex.fill_cell(table.cell(rows[row_key], ci), text)
             for ci, tier in enumerate(tiers[:len(col_w) - 1], start=1):
-                ex.fill_cell(table.cell(rows["timing"], ci),
-                             fmt_duration(tier))
+                timing = fmt_duration(tier)
+                if (tier.get("duration_weeks") or {}).get("status") == "indicative":
+                    # an indicative length carries the same mark as an indicative price
+                    timing += "*"
+                    needs_footnote = True
+                ex.fill_cell(table.cell(rows["timing"], ci), timing)
 
         handling = list(self.spec.get("packages.capability_handling", []) or [])
         first = rows["capability_first"]

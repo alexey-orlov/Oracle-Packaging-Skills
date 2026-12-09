@@ -357,6 +357,62 @@ expect "the levels deck" "marks ● — ●● on both tables"
 run_case "the levels deck is clean" 0 \
   "$PY" "$SKILL/tools/lint_deck.py" "$LDECK" --spec "$LSPEC" --channel partner_print
 
+# Three lines the builder used to write on its own, whatever the brief said: the
+# application card's "Pre-built and reusable" lead (untrue while a pack's first
+# engagement is still in delivery: the layer's `label` replaces it), a dash inside the
+# architecture subline's review caption, and an indicative duration with no mark
+# beside a marked indicative price.
+WSPEC="$WORK/words/pack-spec.md"
+mkdir -p "$WORK/words"
+"$PY" - "$VSPEC" "$WSPEC" "$SHARED_TOOLS" <<'PYWORDS'
+import sys
+sys.path.insert(0, sys.argv[3])
+import packspec
+spec = packspec.load(sys.argv[1])[0]
+for layer in spec["architecture"]["stack"]:      # the card's row is set by the layout, not a name
+    layer["label"] = "Reusable"
+tier = spec["packages"]["tiers"][1]
+tier["duration_weeks"] = dict(tier.get("duration_weeks") or {"min": 12, "max": 20}, status="indicative")
+for step in spec["workflow"]["steps"]:           # short enough to ride the subline whole
+    if step.get("failure_path") or step.get("human_in_the_loop"):
+        step["failure_path"] = "Where a planner disagrees, the plan returns."
+problems = packspec.roundtrip_problems(spec, sys.argv[2])
+if problems:
+    sys.exit(problems[0])
+with open(sys.argv[2], "w", encoding="utf-8") as fh:
+    fh.write(packspec.dump(spec))
+print("wrote a brief with its own lead, an indicative duration and a review line")
+PYWORDS
+[ $? -eq 0 ] || { say "test_lint_deck: could not write the words brief"; exit 2; }
+WDECK="$WORK/v2-words/workforce-optimization-sales-deck.pptx"
+run_case "the brief with its own lead and an indicative duration builds" 0 \
+  "$PY" "$SKILL/tools/build_deck_v2.py" "$WSPEC" --out "$WORK/v2-words" --channel partner_print
+run_case "the deck prints the brief's lead, the duration's mark and a caption with no dash" 0 \
+  "$PY" - "$WDECK" <<'PYREADWORDS'
+import sys
+from pptx import Presentation
+slides = list(Presentation(sys.argv[1]).slides)
+def texts(slide):
+    out = []
+    for sp in slide.shapes:
+        if sp.has_text_frame:
+            out.append(sp.text_frame.text)
+        if getattr(sp, "has_table", False) and sp.has_table:
+            out += [c.text for r in sp.table.rows for c in r.cells]
+    return out
+stack = " | ".join(texts(slides[6]))
+if "Pre-built" in stack or "Reusable: " not in stack:
+    sys.exit("slide 7: the application card does not carry the brief's lead")
+caption = next((t for t in texts(slides[7]) if "disagrees" in t), "")
+if not caption or " — " in caption or ": where a planner disagrees" not in caption:
+    sys.exit("slide 8: the review caption reads %r" % caption)
+timing = [t for t in texts(slides[8]) if "weeks" in t]
+if not any(t.strip().endswith("*") for t in timing):
+    sys.exit("slide 9: no indicative duration carries the mark: %s" % timing)
+print("lead from the brief; caption without a dash; indicative duration marked")
+PYREADWORDS
+expect "the words deck" "indicative duration marked"
+
 # Relabel a quadrant and empty a stat tile — the two defects the owner's review
 # caught on the delivered-case build, next to the missing logo.
 "$PY" - "$VDECK" "$WORK/broken-proof.pptx" <<'PYBREAKPROOF'

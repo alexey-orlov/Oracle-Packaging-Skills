@@ -585,7 +585,7 @@ Each key is written as the label in the second column. A key not listed is not p
 | Key | In the file | Contract |
 |---|---|---|
 | `architecture.inputs[]`, `architecture.outputs[]` | `### Inputs`, `### Outputs` | the same shape as the workflow's |
-| `architecture.stack[]` — `layer`, `name`, `vendor`, `items`, `summary`, `label`, `catalog_id`, `note` | `### Stack, top to bottom` — a table, or `#### <layer>` per layer | the vendor ladder, top to bottom. `catalog_id` is one id or a list: every NVIDIA component, and the platform's services, by catalog id; the platform itself is one entry in `oracle_products` (`oci`) |
+| `architecture.stack[]` — `layer`, `name`, `vendor`, `items`, `summary`, `label`, `catalog_id`, `note` | `### Stack, top to bottom` — a table, or `#### <layer>` per layer | the vendor ladder, top to bottom. `label` on the application layer is the lead of the deck's application card, in place of the reference's "Pre-built and reusable" (a pack whose first engagement is still in delivery says "Reusable"). `catalog_id` is one id or a list: every NVIDIA component, and the platform's services, by catalog id; the platform itself is one entry in `oracle_products` (`oci`) |
 | `architecture.note`, `.platform_overlap_note`, `.source` | under `### Notes` | |
 
 ### Oracle products — components 9 and 10
