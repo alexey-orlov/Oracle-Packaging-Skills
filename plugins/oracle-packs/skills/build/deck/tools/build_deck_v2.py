@@ -71,6 +71,9 @@ LEGACY_HEADER_RE = re.compile(r"OCI\s+AI\s+Accelerators?|OCI\s+accelerators?", r
 TIER_ORDER = ("pov", "integration", "scaling")
 TIER_DEFAULT_GLYPH = {"pov": "◐", "integration": "●", "scaling": "●●"}
 GLYPH_KIND = {"◐": "partial", "●": "included", "●●": "advanced"}
+# The brief's level for a capability row in a package (`capability_handling[].levels`),
+# as the mark both the deck and the one-pager draw for it.
+LEVEL_GLYPH = {"partial": "◐", "included": "●", "advanced": "●●", "none": "—"}
 EMPTY_MARKS = {"", "-", "--", "—", "–", "n/a"}
 
 
@@ -577,7 +580,15 @@ class Build:
             return
         path = _image_path(images.get("customer_logo"), self.spec_path)
         if self.spec.customer_name_allowed() and path and Path(path).is_file():
-            ex.replace_picture(logo, path, cover=False)
+            # A logo keeps its own shape: the slot was drawn for the reference's wide
+            # wordmark, and a squarer mark stretched into it is a distorted trademark.
+            lx, _, lw, _ = ex.frame_in(logo)
+            hx, _, hw, _ = ex.frame_in(headline_shape)
+            ex.replace_picture(logo, path, cover=False, contain=True)
+            nx, _, nw, _ = ex.frame_in(logo)
+            freed = (lx + lw) - (nx + nw)
+            if freed > 0.05 and hx >= lx + lw - 0.05:      # the headline sits right of the logo
+                ex.set_frame(headline_shape, x=hx - freed, w=hw + freed)
             return
         ex.delete_shape(logo)
         x, y, w, h = ex.frame_in(headline_shape)
@@ -665,7 +676,7 @@ class Build:
                 continue
             kpi = kpis[i]
             if self.spec.has_figure(kpi):
-                figure = clean(kpi.get("figure"))
+                figure = specfmt_module().figure_text(kpi)
                 if kpi.get("show_baseline") and clean(kpi.get("baseline")):
                     figure = f"{clean(kpi['baseline'])} → {figure}"
                 label = clean(kpi.get("label") or kpi.get("formula") or kpi.get("name"))
@@ -1448,7 +1459,9 @@ class Build:
                     ex.set_cell(cell, [(0, ["—"])], glyph_protos["none"])
                     continue
                 lead = re.match(r"^(●●|●|◐|—)\s*", clean(prose))     # the spec may carry the glyph in the prose itself
-                glyph = clean(override) or (lead.group(1) if lead else TIER_DEFAULT_GLYPH.get(tid, "●"))
+                level = clean((entry.get("levels") or {}).get(tid)).lower()
+                glyph = clean(override) or (lead.group(1) if lead else (
+                    LEVEL_GLYPH.get(level) or TIER_DEFAULT_GLYPH.get(tid, "●")))
                 prose_text = clean(prose)[lead.end():] if lead else clean(prose)
                 protos = (glyph_protos["none"] if glyph == "—" else
                           glyph_protos.get(GLYPH_KIND.get(glyph, "included"), glyph_protos["included"]))

@@ -305,6 +305,58 @@ run_case "two slides sharing a notes page come back red" 1 \
   "$PY" "$SKILL/tools/lint_deck.py" "$WORK/shared-notes.pptx" --spec "$SPEC" --channel partner_print
 expect "the shared notes page" "share one speaker-notes page"
 
+# A logo of another shape, and a row whose levels are not the columns' defaults.
+# The slot was drawn for the reference's wide wordmark: a squarer mark must keep its
+# own shape, never stretch. And the marks in the package tables follow the brief's
+# level per row (`capability_handling[].levels`), the same cell the one-pager draws:
+# a row the brief marks "none" must not carry the column's default mark.
+LSPEC="$WORK/levels/pack-spec.md"
+mkdir -p "$WORK/levels"
+"$PY" - "$VSPEC" "$LSPEC" "$SHARED_TOOLS" "$WORK/square-logo.png" <<'PYLEVELS'
+import sys
+from PIL import Image
+sys.path.insert(0, sys.argv[3])
+import packspec
+Image.new("RGBA", (400, 300), (20, 20, 20, 255)).save(sys.argv[4])
+spec = packspec.load(sys.argv[1])[0]
+spec["deck"]["images"]["customer_logo"] = sys.argv[4]
+spec["packages"]["capability_handling"][0]["levels"] = {
+    "pov": "included", "integration": "none", "scaling": "advanced"}
+problems = packspec.roundtrip_problems(spec, sys.argv[2])
+if problems:
+    sys.exit(problems[0])
+with open(sys.argv[2], "w", encoding="utf-8") as fh:
+    fh.write(packspec.dump(spec))
+print("wrote a brief with a 4:3 logo and one row's own levels")
+PYLEVELS
+[ $? -eq 0 ] || { say "test_lint_deck: could not write the levels brief"; exit 2; }
+LDECK="$WORK/v2-levels/workforce-optimization-sales-deck.pptx"
+run_case "the brief with a 4:3 logo and its own levels builds" 0 \
+  "$PY" "$SKILL/tools/build_deck_v2.py" "$LSPEC" --out "$WORK/v2-levels" --channel partner_print
+run_case "the logo keeps its shape and the marks follow the levels" 0 \
+  "$PY" - "$LDECK" <<'PYREAD'
+import sys
+from pptx import Presentation
+slides = list(Presentation(sys.argv[1]).slides)
+for n in (3, 4):                                   # today -> tomorrow, proof
+    pics = [sp for sp in slides[n].shapes if "PICTURE" in str(sp.shape_type)]
+    logo = min(pics, key=lambda sp: sp.top + sp.left)
+    ratio = logo.width / logo.height
+    if abs(ratio - 400 / 300) > 0.03:
+        sys.exit("slide %d: the 4:3 logo is drawn %.2f:1" % (n + 1, ratio))
+for n in (8, 9):                                   # the two package tables
+    table = next(sp.table for sp in slides[n].shapes if sp.has_table)
+    row = next(r for r in table.rows if r.cells[1].text.strip()[:1] in "◐●—"
+               and r.cells[0].text.strip())
+    marks = [c.text.strip().split()[0] for c in list(row.cells)[1:4]]
+    if marks != ["●", "—", "●●"]:
+        sys.exit("slide %d: the first capability row is marked %s" % (n + 1, marks))
+print("logo 4:3 on both slides; marks ● — ●● on both tables")
+PYREAD
+expect "the levels deck" "marks ● — ●● on both tables"
+run_case "the levels deck is clean" 0 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$LDECK" --spec "$LSPEC" --channel partner_print
+
 # Relabel a quadrant and empty a stat tile — the two defects the owner's review
 # caught on the delivered-case build, next to the missing logo.
 "$PY" - "$VDECK" "$WORK/broken-proof.pptx" <<'PYBREAKPROOF'

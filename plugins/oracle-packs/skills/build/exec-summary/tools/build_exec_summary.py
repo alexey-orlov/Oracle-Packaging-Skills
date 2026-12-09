@@ -215,7 +215,7 @@ def block_proof(s, spec: Spec, fit: FitLog):
         y = top + i * rh
         caption = str(k.get("label") or k.get("name") or "").strip()
         if spec.has_figure(k):
-            fig = str(k.get("figure", ""))
+            fig = specfmt_module().figure_text(k)
             base = k.get("baseline")
             shown = f"{base} → {fig}" if base and k.get("show_baseline") else fig
             fpt = autofit_pt(shown, w - 0.40, 0.24, 12.5, 9, bold=True, max_lines=1)

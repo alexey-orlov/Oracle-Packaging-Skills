@@ -922,6 +922,11 @@ EOF
     "$PY" "$TOOLS/build_diagram.py" "$WORK/role/pack-spec.md" --check
   expect "the gate's role" "Dispatcher approves"
 
+  # one metric, one figure: every artifact prints the prefix and the suffix with it
+  run_case "a figure prints with its prefix and suffix" 0 \
+    "$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import specfmt as f; a = f.figure_text({"figure": "80%", "figure_prefix": "up to", "figure_suffix": "less"}); b = f.figure_text({"figure": "90%", "figure_suffix": "+"}); c = f.figure_text({"figure": "~2 h"}); print(a, "|", b, "|", c); sys.exit(0 if (a, b, c) == ("up to 80% less", "90%+", "~2 h") else 1)' "$TOOLS"
+  expect "the figure" "up to 80% less | 90%+ | ~2 h"
+
   "$PY" "$TOOLS/build_diagram.py" "$WORK/pack/pack-spec.md" \
         --out "$WORK/model.json" >/dev/null 2>&1
   MODEL="$WORK/model.json"

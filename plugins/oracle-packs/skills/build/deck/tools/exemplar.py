@@ -435,12 +435,16 @@ def _image_aspect(path: str | Path) -> float | None:
         return None
 
 
-def replace_picture(pic, image_path: str | Path, cover: bool = True) -> None:
+def replace_picture(pic, image_path: str | Path, cover: bool = True,
+                    contain: bool = False) -> None:
     """Swap the image inside an existing picture frame, keeping the frame.
 
     With `cover`, the new image is centre-cropped (via ``a:srcRect``) to the
     frame's aspect ratio, so it fills the slot the way the exemplar's photo did
-    instead of stretching.
+    instead of stretching. With `contain` (a logo: nothing may be cropped and
+    nothing stretched), the frame shrinks to the image's own shape inside the
+    slot: left-anchored when the image is narrower, centred top to bottom when
+    it is wider.
     """
     image_path = str(image_path)
     slide_part = pic.part
@@ -454,6 +458,17 @@ def replace_picture(pic, image_path: str | Path, cover: bool = True) -> None:
         return
     for old in blipFill.findall(qn("a:srcRect")):
         blipFill.remove(old)
+    if contain:
+        src_aspect = _image_aspect(image_path)
+        if src_aspect and pic.width and pic.height:
+            fw, fh = pic.width, pic.height
+            if src_aspect < fw / fh:                   # narrower than the slot
+                pic.width = int(round(fh * src_aspect))
+            else:                                      # wider than the slot
+                new_h = int(round(fw / src_aspect))
+                pic.top = pic.top + (fh - new_h) // 2
+                pic.height = new_h
+        return
     if not cover:
         return
     src_aspect = _image_aspect(image_path)

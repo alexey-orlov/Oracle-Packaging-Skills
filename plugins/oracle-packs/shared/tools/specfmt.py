@@ -59,6 +59,19 @@ def money_text(block) -> str | None:
     return None
 
 
+def figure_text(kpi) -> str:
+    """A metric's figure as every artifact prints it: its prefix, the figure, its suffix
+    ("up to 80% less", "90%+"). The one-pager sets the three parts in two sizes; the
+    words are these. A bare "80%" beside "up to 80% less" is two claims for one metric."""
+    figure = str((kpi or {}).get("figure") or "").strip()
+    prefix = str((kpi or {}).get("figure_prefix") or "").strip()
+    suffix = str((kpi or {}).get("figure_suffix") or "").strip()
+    text = f"{prefix} {figure}".strip()
+    if suffix:
+        text += f" {suffix}" if suffix[0].isalnum() else suffix
+    return text
+
+
 FIGURELESS_PHRASE = "to be measured in the proof of value"
 FIGURELESS_CAVEAT = "To be measured in the proof of value; results to follow."
 
