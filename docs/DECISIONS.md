@@ -6,7 +6,7 @@ The owner's decisions and why they were made, first recorded 2026-09-18 from the
 |---|---|
 | Component count | 12 shared components, signed off in the fixed order problem↔solution → one-liner → ICP → name → verticals → capabilities → workflow → architecture → Oracle products → KPIs → packages |
 | Tier vocabulary | One set everywhere: PoV Jumpstart / Integration / Scaling; S/M/L only as size tags in internal tables |
-| PoV duration | Per package, ideally 4–8 weeks; 10 weeks hard cap; the skill pushes back with reasons above 8 and refuses above 10 |
+| PoV duration | Per package, ideally 4–8 weeks; the skill pushes back with reasons above 8. Above 10 a proof stands only with the owner's written reason: the owner's rule of 2026-10-13 sets an upcoming-project proof at the first engagement's length × 0.8 (and its fee at × 100/124), which can pass 10, so the former hard cap no longer holds |
 | Outcome figures | One metric set per pack, from the customer study; attribution varies by approval and channel (named under the customer logo where approved, anonymized otherwise); two different sets for one pack are unacceptable |
 | Features | Area > Category > Feature with ● available / ◐ partial / ○ roadmap; the feature list is the master; the site's workflow-stage view is derived per pack |
 | Oracle products | Picked from one shared catalog with canonical names; required = built on it or fully relies on it; optional = could logically be a source or destination; mostly expressed as a per-item flag inside the architecture stack |

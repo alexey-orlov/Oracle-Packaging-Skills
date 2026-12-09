@@ -2,7 +2,7 @@
 
 **What this is.** The first package, PoV Jumpstart: the customer gives data and we prove the value on it, in a separate or test environment, with **zero integration** into live systems — file export and import is the proof-grade integration; API integration belongs to Integration. A fixed scope, a fixed price where the pack has one, and the one metric set it is measured on. A customer already bought in may start at Integration, but every pack carries the proof.
 
-**Duration.** Ideally 4–8 weeks. Above 8 it needs a written reason, and the owner keeps or narrows it; above 10 the linter refuses the brief. Printed in weeks, never months, in one wording everywhere.
+**Duration.** Ideally 4–8 weeks. Above 8 it needs a written reason, and the owner keeps or narrows it; without one the linter refuses the brief. Printed in weeks, never months, in one wording everywhere.
 
 **When it runs long**, say which of these applies and propose the cut:
 

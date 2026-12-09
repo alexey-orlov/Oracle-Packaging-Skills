@@ -130,7 +130,7 @@ carrying a `user:<date>` source on `problem_solution.source`, `one_liner.source`
 that resolve to the catalog (in `oracle_products[]`, which is Oracle-vendor only,
 and in `architecture.stack[].catalog_id`, which is where the NVIDIA components of
 the stack are named), a roadmap id that resolves to the extract, the PoV
-duration inside 4–8 weeks (above 8 needs a `justification`, above 10 is rejected),
+duration inside 4–8 weeks (above 8 needs a `justification`; above 10 stands only with one),
 one metric set, the three tier names exactly, no deny-listed customer name in
 customer-facing copy, a one-liner that names no platform, vendor, engine, model
 or data architecture, a `figure_status` and a `caveat` on every figure, all four
@@ -159,7 +159,7 @@ engagement, no cleared headline number**. The linter reads it as absent: no
 | SPEC001 / SPEC002 | a component, or a required key inside one, is missing or empty |
 | SPEC003 | a first-order component has no `user:<date>` source on a confirmed spec |
 | SPEC004 / SPEC005 | a product id (`oracle_products[].id` or `architecture.stack[].catalog_id`) / the roadmap item id does not resolve |
-| SPEC006 / SPEC007 | PoV above 8 weeks without justification / above the 10-week cap |
+| SPEC006 / SPEC007 | PoV above 8 weeks / above 10 weeks, without a justification |
 | SPEC008 | two metric sets — one KPI name, two figures |
 | SPEC009 | the tier set or a tier name is not PoV Jumpstart / Integration / Scaling |
 | SPEC010 | a deny-listed customer name in name, one-liner, problem ↔ solution, ICP, verticals or a KPI's `attribution.otherwise` |

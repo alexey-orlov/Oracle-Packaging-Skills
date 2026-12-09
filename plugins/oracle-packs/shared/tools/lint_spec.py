@@ -28,7 +28,7 @@ Rule codes
              naming-and-clearance.md §1)
     SPEC005  meta.roadmap_item_id is not in the roadmap extract
     SPEC006  PoV duration_weeks.max is above 8 weeks with no `justification`
-    SPEC007  PoV duration_weeks.max is above the 10-week hard cap
+    SPEC007  PoV duration_weeks.max is above 10 weeks with no `justification`
     SPEC008  two metric sets — a KPI name appears twice with different figures
     SPEC009  the tier set or a tier name is not exactly
              PoV Jumpstart / Integration / Scaling
@@ -532,7 +532,7 @@ class SpecLint:
         if not isinstance(weeks, dict):
             self.fail("packages", PL.lineno(pov, "duration_weeks", line), "SPEC002",
                       "packages.tiers[pov].duration_weeks is missing — a PoV states its "
-                      "length; 4-8 weeks, 10 the hard cap")
+                      "length; 4-8 weeks, longer only with a written reason")
             return
         top = weeks.get("max")
         if top is None:
@@ -547,10 +547,14 @@ class SpecLint:
             return
         justification = (weeks.get("justification") or pov.get("justification")
                          or pov.get("duration_justification"))
-        if top > 10:
+        # Above 10 weeks a proof reads as a project, so it stands only with the owner's
+        # written reason: an upcoming-project proof runs the first engagement's length
+        # x 0.8, which can pass 10 (the owner's rule of 2026-10-13).
+        if top > 10 and not PL.is_filled(justification):
             self.fail("packages", PL.lineno(weeks, "max"), "SPEC007",
-                      "PoV runs up to %g weeks — 10 weeks is the hard cap; a longer proof of "
-                      "value stops being a proof of value" % top)
+                      "PoV runs up to %g weeks with no `justification` — above 10 weeks a proof "
+                      "of value reads as a project; it stands only with the owner's written "
+                      "reason" % top)
         elif top > 8 and not PL.is_filled(justification):
             self.fail("packages", PL.lineno(weeks, "max"), "SPEC006",
                       "PoV runs up to %g weeks with no `justification` — the target band is "

@@ -60,7 +60,7 @@ One vocabulary everywhere: **PoV Jumpstart · Integration · Scaling**. S/M/L su
 Rules that hold for every pack:
 
 - **The sizing axis is integration depth, not feature count.**
-- **PoV duration is set per pack, ideally 4–8 weeks. Ten weeks is a hard cap** — a longer PoV must be argued, and the spec skill pushes back and explains why.
+- **PoV duration is set per pack, ideally 4–8 weeks.** A longer PoV must be argued in writing, and the spec skill pushes back and explains why; above ten weeks it stands only with the owner's written reason (an upcoming-project proof runs the first engagement's length × 0.8).
 - **PoV Jumpstart and Scaling are optional.** A customer already bought into the use case starts at Integration; a customer with one uniform global process may never need Scaling.
 - **"Integration" means background data exchange through existing product APIs**, not native UI inside the vendor's own application.
 - **Production hardening lives in Scaling and is never labelled "hardening".**
