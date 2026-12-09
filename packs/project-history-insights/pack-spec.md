@@ -50,7 +50,7 @@ Each team asks about its draft and sees how similar work was split, delivered, p
 
 ## Who buys it
 
-Heads of estimating at contractors, and capital-project leads at asset owners, who commit to scopes, prices and schedules without their past projects' outcomes in view.
+Heads of estimating and capital projects who bid and budget from memory.
 
 - **Buyer roles:** Head of tendering and estimating; Commercial director; Head of planning; Head of project controls; Capital projects director
 - **Buyer roles, operator:** Estimator; Planner; Cost controller
@@ -298,11 +298,10 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Oracle Primavera P6 | or another scheduling tool | schedule activities with planned and actual dates | file export from the scheduling tool in the proof of value; API feed in Integration |
-| Oracle Fusion Cloud ERP | or another ERP, or spreadsheets | cost records per work package | file export in the proof of value; API feed in Integration |
-| Oracle Primavera Unifier | or a contract register in spreadsheets | contracts, subcontracts and change records | file export in the proof of value; API feed in Integration |
-| Estimating tool | or spreadsheets | past estimates and their rates | file export in the proof of value and in Integration |
-| The team's draft | priced work list, scope document, client deadlines | the draft bid or budget the question is about | uploaded with the question, in every package |
+| Oracle Primavera P6 | or another scheduling tool | planned and actual dates | file export from the scheduling tool in the proof of value; API feed in Integration |
+| Oracle Fusion Cloud ERP | or another ERP, or spreadsheets | costs per work package | file export in the proof of value; API feed in Integration |
+| Oracle Primavera Unifier | or a contract register in spreadsheets | contracts and change records | file export in the proof of value; API feed in Integration |
+| Estimating tool | or spreadsheets; the team's draft bid or budget comes from here, uploaded with the question | past estimates and the new draft | file export in the proof of value and in Integration; the draft is uploaded with the question in every package |
 
 ### 1. Gather and link the history
 
@@ -374,6 +373,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 
 - **Actor:** human
 - **Human in the loop:** yes
+- **Role:** Expert
 - **Covers:** the experts' rating of each finding, the team's own pricing review, risk review and clarifications
 - **Description:** The customer's experts rate each finding as useful or not, and as supported by its records or not. The team takes the findings into its own pricing review, risk review and clarifications; the decision stays with the team.
 - **If it fails:** An expert's disagreement is not fed back: Integration.
@@ -381,14 +381,12 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
   - **Energy, utilities, chemicals and mining:** the procurement strategy fixes the number of lots and the delivery model (not built yet)
   - **Engineer-to-order equipment makers:** the quote is issued in the ERP, often the same day (not built yet)
 - **Source:** kickoff-v5 slides 7, 21, 23, 24, 26; research-brief: The workflow, generalized
-- **Role:** Expert
 
 ### Outputs
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Tendering, planning and cost-control teams | in the app | comparable past work, findings with their records, checks to make | in the proof of value |
-| The team's pricing and risk reviews | and its clarification requests | findings with their records, and draft clarification questions for the client or the supplier | taken from the app by the team, in the proof of value |
+| Project teams | tendering, planning and cost control, in the app; each takes the answer into its own pricing and risk reviews | comparable work, findings, checks, clarification questions | in the proof of value |
 
 ### Notes
 
@@ -411,11 +409,10 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Oracle Primavera P6 | or another scheduling tool | schedule activities with planned and actual dates | file export from the scheduling tool in the proof of value; API feed in Integration |
-| Oracle Fusion Cloud ERP | or another ERP, or spreadsheets | cost records per work package | file export in the proof of value; API feed in Integration |
-| Oracle Primavera Unifier | or a contract register in spreadsheets | contracts, subcontracts and change records | file export in the proof of value; API feed in Integration |
-| Estimating tool | or spreadsheets | past estimates and their rates | file export in the proof of value and in Integration |
-| The team's draft | priced work list, scope document, client deadlines | the draft bid or budget the question is about | uploaded with the question, in every package |
+| Oracle Primavera P6 | or another scheduling tool | planned and actual dates | file export from the scheduling tool in the proof of value; API feed in Integration |
+| Oracle Fusion Cloud ERP | or another ERP, or spreadsheets | costs per work package | file export in the proof of value; API feed in Integration |
+| Oracle Primavera Unifier | or a contract register in spreadsheets | contracts and change records | file export in the proof of value; API feed in Integration |
+| Estimating tool | or spreadsheets; the team's draft bid or budget comes from here, uploaded with the question | past estimates and the new draft | file export in the proof of value and in Integration; the draft is uploaded with the question in every package |
 
 ### Stack, top to bottom
 
@@ -429,8 +426,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Tendering, planning and cost-control teams | in the app | comparable past work, findings with their records, checks to make | in the proof of value |
-| The team's pricing and risk reviews | and its clarification requests | findings with their records, and draft clarification questions for the client or the supplier | taken from the app by the team, in the proof of value |
+| Project teams | tendering, planning and cost control, in the app; each takes the answer into its own pricing and risk reviews | comparable work, findings, checks, clarification questions | in the proof of value |
 
 ### Notes
 
@@ -656,7 +652,7 @@ Heads of estimating at contractors, and capital-project leads at asset owners, w
 - **Divergence from the pack:** The source case is one contractor's three teams and two past projects (a third is added in discovery), with the 11 of 32 work types that compare across both, on file exports, with a lightweight app; it also carries a post-award track (plan against actual), which stays with Plan vs actual investigation. The pack generalizes to contractors and asset owners in five industries, with configurable teams, work types and delivery routes, and adds live feeds, year-and-place adjustment and today's market (Integration) and a recommended structure with scored scenarios (Scaling). The source case's next-phase list also names sourcing options, scope sheets per work package, a responsibility matrix and generated tender documents; the pack leaves them to the team's own tools. Only the contractor side is being built. The engagement kicked off in December 2026: no results yet, and its three targets are still to be agreed with the customer.
 - **Divergence line:** The source case is one contractor's bids, checked against two past projects; in delivery, no results yet.
 - **Source:** kickoff-v5 slides 1-8, 19-26; dmytro-note; user:2026-12-09
-- **Proof headline:** {Customer}'s bid teams will check each draft against what its past projects recorded
+- **Proof headline:** {Customer} will check every draft bid against its past projects' records
 - **Vertical case:** Construction and EPC contractors
 - **Proof story:** {Customer} decides for every work package how to split it and who delivers it. Its tendering, planning and cost-control teams will check each draft against what past projects recorded, every finding linked to its record.
 - **Proof story, anonymized:** A major construction and engineering contractor decides for every work package how to split it and who delivers it. Its tendering, planning and cost-control teams will check each draft against what past projects recorded, every finding linked to its record.
