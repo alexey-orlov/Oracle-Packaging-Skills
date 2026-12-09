@@ -113,8 +113,10 @@ def first_clause(text: Any, limit: int = 66) -> str:
             out = out.split(sep, 1)[0]
     out = out.rstrip(" .;:,")
     if len(out) > limit:
-        out = out[:limit].rsplit(" ", 1)[0]
-    return out
+        # cut at a clause, never mid-phrase: the last comma inside the limit, else a word
+        cut = out[:limit]
+        out = cut.rsplit(", ", 1)[0] if ", " in cut else cut.rsplit(" ", 1)[0]
+    return out.rstrip(" .;:,")
 
 
 def is_empty(value: Any) -> bool:

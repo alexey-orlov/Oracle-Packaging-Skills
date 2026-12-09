@@ -361,7 +361,8 @@ run_case "the levels deck is clean" 0 \
 # application card's "Pre-built and reusable" lead (untrue while a pack's first
 # engagement is still in delivery: the layer's `label` replaces it), a dash inside the
 # architecture subline's review caption, and an indicative duration with no mark
-# beside a marked indicative price.
+# beside a marked indicative price. And a package line too long for its one-line caption
+# is cut at a clause: never mid-phrase, never left on a comma.
 WSPEC="$WORK/words/pack-spec.md"
 mkdir -p "$WORK/words"
 "$PY" - "$VSPEC" "$WSPEC" "$SHARED_TOOLS" <<'PYWORDS'
@@ -373,6 +374,7 @@ for layer in spec["architecture"]["stack"]:      # the card's row is set by the 
     layer["label"] = "Reusable"
 tier = spec["packages"]["tiers"][1]
 tier["duration_weeks"] = dict(tier.get("duration_weeks") or {"min": 12, "max": 20}, status="indicative")
+tier["scope_line"] = "Live feeds, today's quotes and team capacity beside the history, access by team."
 for step in spec["workflow"]["steps"]:           # short enough to ride the subline whole
     if step.get("failure_path") or step.get("human_in_the_loop"):
         step["failure_path"] = "Where a planner disagrees, the plan returns."
@@ -409,6 +411,9 @@ if not caption or " — " in caption or ": where a planner disagrees" not in cap
 timing = [t for t in texts(slides[8]) if "weeks" in t]
 if not any(t.strip().endswith("*") for t in timing):
     sys.exit("slide 9: no indicative duration carries the mark: %s" % timing)
+if "Live feeds, today's quotes and team capacity beside the history" not in texts(slides[5]):
+    sys.exit("slide 6: a long package line is not cut at a clause: %s"
+             % [t for t in texts(slides[5]) if t.startswith("Live feeds")])
 print("lead from the brief; caption without a dash; indicative duration marked")
 PYREADWORDS
 expect "the words deck" "indicative duration marked"
