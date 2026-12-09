@@ -81,9 +81,11 @@ def arrange(prs: Presentation, order: Sequence[int]) -> None:
 def duplicate_slide(prs: Presentation, index: int):
     """Append a copy of slide `index` (0-based) and return it.
 
-    The shape tree is deep-copied and every non-layout relationship of the
-    source part is re-added under **the same rId**, so pictures, media and
-    hyperlinks inside the copied XML still resolve.
+    The shape tree is deep-copied and every relationship of the source part but
+    its layout and its notes page is re-added under **the same rId**, so pictures,
+    media and hyperlinks inside the copied XML still resolve. The notes page is
+    left behind: it points back at the source slide only, and two slides sharing
+    one notes page make PowerPoint ask to repair the file on opening.
     """
     src = prs.slides[index]
     dest = prs.slides.add_slide(src.slide_layout)
@@ -96,7 +98,7 @@ def duplicate_slide(prs: Presentation, index: int):
 
     rels = dest.part.rels
     for rId, rel in src.part.rels.items():
-        if rel.reltype.endswith("slideLayout") or rId in rels:
+        if rel.reltype.endswith(("slideLayout", "notesSlide")) or rId in rels:
             continue
         rels._rels[rId] = _Relationship(
             rels._base_uri, rId, rel.reltype,

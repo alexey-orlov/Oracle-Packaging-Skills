@@ -271,6 +271,40 @@ run_case "a cleared name with no logo file is a warning, not a failure" 0 \
 expect "the missing logo" \
   "the customer's name is cleared for this audience but no logo file was given"
 
+# Two slides sharing one speaker-notes page: what a cloned slide that keeps its
+# source's notes link produces. PowerPoint asks to repair such a file on opening
+# (found 2026-12-09 on every deck built until then), so the linter must stop it.
+run_case "no slide of the built deck shares a notes page" 0 \
+  "$PY" - "$DECK" <<'PYNOTES'
+import sys
+from pptx import Presentation
+seen = {}
+for i, s in enumerate(Presentation(sys.argv[1]).slides, 1):
+    for rel in s.part.rels.values():
+        if rel.reltype.endswith("/notesSlide"):
+            seen.setdefault(str(rel._target.partname), []).append(i)
+shared = {k: v for k, v in seen.items() if len(v) > 1}
+if shared:
+    sys.exit("shared notes pages: %s" % shared)
+PYNOTES
+"$PY" - "$DECK" "$WORK/shared-notes.pptx" <<'PYSHARE'
+import sys
+from pptx import Presentation
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+
+src, dst = sys.argv[1], sys.argv[2]
+prs = Presentation(src)
+slides = list(prs.slides)
+owner = next(s for s in slides if s.has_notes_slide)
+other = next(s for s in slides if s is not owner and not s.has_notes_slide)
+other.part.relate_to(owner.notes_slide.part, RT.NOTES_SLIDE)
+prs.save(dst)
+print("made two slides share one notes page")
+PYSHARE
+run_case "two slides sharing a notes page come back red" 1 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$WORK/shared-notes.pptx" --spec "$SPEC" --channel partner_print
+expect "the shared notes page" "share one speaker-notes page"
+
 # Relabel a quadrant and empty a stat tile — the two defects the owner's review
 # caught on the delivered-case build, next to the missing logo.
 "$PY" - "$VDECK" "$WORK/broken-proof.pptx" <<'PYBREAKPROOF'

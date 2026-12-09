@@ -301,6 +301,27 @@ def run_checks(deck_path, exp, geometry, reference: bool = False):
 
     shapes = {i: list(walk(s.shapes)) for i, s in enumerate(slides, 1)}
 
+    # 1b — a speaker-notes page belongs to one slide, and points back at it.
+    # Two slides sharing one page (a cloned slide that kept its source's link)
+    # make PowerPoint ask to repair the file when a seller opens it.
+    notes_of: dict = {}
+    for i, sld in enumerate(slides, 1):
+        for rel in sld.part.rels.values():
+            if rel.is_external or not rel.reltype.endswith("/notesSlide"):
+                continue
+            notes = rel._target
+            notes_of.setdefault(str(notes.partname), []).append(i)
+            back = [str(r._target.partname) for r in notes.rels.values()
+                    if not r.is_external and r.reltype.endswith("/slide")]
+            if back and str(sld.part.partname) not in back:
+                fail.append(f"slide {i}: its speaker-notes page points back at another "
+                            f"slide; PowerPoint asks to repair such a file on opening")
+    for owners in notes_of.values():
+        if len(owners) > 1:
+            fail.append("slides " + " and ".join(str(o) for o in owners)
+                        + " share one speaker-notes page; PowerPoint asks to repair "
+                          "such a file on opening")
+
     # 2 — the running header on every slide but the cover
     if reference:
         note.append("reference mode: the running header is not checked — the "
