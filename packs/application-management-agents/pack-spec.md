@@ -90,6 +90,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **How the entities differ:** Customers tied to premises and meters, priority-support flags that must stay masked, and outage peaks as the clock; most utilities connect only some of these apps.
 - **Note:** The source proposal's industry. No other utility was found on Oracle B2C Service, so the standing rests on the proposal and Oracle's own utilities offer.
 - **Source:** research-brief: The industries; user:2026-12-10
+- **Icon:**
+  - **File:** visuals/vertical-0-bolt-ink.png
+  - **Name:** bolt
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/bolt
+  - **File, white:** visuals/vertical-0-bolt-white.png
 
 ### Public sector
 
@@ -103,6 +111,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **How the entities differ:** Citizens, claims and rules written from legislation instead of customers, quotes and premises; the rules app carries most of the work.
 - **Note:** The strongest base for the rules app: most published users of Oracle Intelligent Advisor are government bodies.
 - **Source:** research-brief: The industries; user:2026-12-10
+- **Icon:**
+  - **File:** visuals/vertical-1-building-community-ink.png
+  - **Name:** building-community
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/building-community
+  - **File, white:** visuals/vertical-1-building-community-white.png
 
 ### Telecoms and media
 
@@ -116,6 +132,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **How the entities differ:** Subscribers, orders and bundles; the billing system sits outside these apps and is read as evidence, not changed.
 - **Note:** The evidence that operators run Oracle B2C Service joined to billing is dated (stories from 2013 to 2019).
 - **Source:** research-brief: The industries; user:2026-12-10
+- **Icon:**
+  - **File:** visuals/vertical-2-antenna-ink.png
+  - **Name:** antenna
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/antenna
+  - **File, white:** visuals/vertical-2-antenna-white.png
 
 ### Financial services and insurance
 
@@ -129,6 +153,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **How the entities differ:** Policies, claims and complaints instead of service requests and premises; quotes come from a quoting tool joined to the service app.
 - **Note:** The closest analogue to the source found: an insurer that joined its service app to its quoting tool.
 - **Source:** research-brief: The industries; user:2026-12-10
+- **Icon:**
+  - **File:** visuals/vertical-3-building-bank-ink.png
+  - **Name:** building-bank
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/building-bank
+  - **File, white:** visuals/vertical-3-building-bank-white.png
 
 ### Held out
 
@@ -724,6 +756,22 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
   - **Email:** RnDrequest@softserveinc.com
   - **Note:** Pack owner: Vlad Butenko, AI Product Manager.
 - **Source:** naming-and-clearance §3; the sibling packs' contacts; the pack owner's note of 2026-12-07
+
+### Deck
+
+- **Images:**
+  - **Today:**
+    - **File:** visuals/today-B-woman-working.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Kristin Hardwick
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/woman-working-N8RN8GIKZH
+  - **Tomorrow:**
+    - **File:** visuals/tomorrow-B-colleagues-meeting.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Burst
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/colleagues-meeting-KPVOIKEPSG
 
 ### Provenance
 
