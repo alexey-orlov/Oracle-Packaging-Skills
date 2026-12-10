@@ -86,7 +86,7 @@ Heads of customer applications whose one team runs and changes them.
   - **Solution:** Agents trace each stuck request to its cause across the apps and draft the fix; the team approves it and clears the cause before the next outage peak.
   - **Entities:** service requests, customer accounts, premises and meters, customers who need priority support
 - **Status:** plausible
-- **What matters here:** Outage peaks set which request comes first; priority-support flags stay masked; the data steward (who owns customer data) approves merges.
+- **What matters here:** Outages set which request comes first; priority-support customers stay hidden from the AI tool; the data steward approves each merge of customer records.
 - **How the entities differ:** Customers tied to premises and meters, priority-support flags that must stay masked, and outage peaks as the clock; most utilities connect only some of these apps.
 - **Note:** The source proposal's industry. No other utility was found on Oracle B2C Service, so the standing rests on the proposal and Oracle's own utilities offer.
 - **Source:** research-brief: The industries; user:2026-12-10
@@ -128,7 +128,7 @@ Heads of customer applications whose one team runs and changes them.
   - **Solution:** The team starts on failures already sorted by cause, each with the orders waiting on it and a fix to approve, and every price change arrives with its tests.
   - **Entities:** subscribers, orders, bundles and price plans, the billing system
 - **Status:** plausible
-- **What matters here:** Failures arrive in bulk; billing, outside these apps, holds the truth; each price change needs re-testing across bundles.
+- **What matters here:** Failures arrive in bulk; billing, outside these apps, has the final word on each order; each price change needs re-testing across bundles.
 - **How the entities differ:** Subscribers, orders and bundles; the billing system sits outside these apps and is read as evidence, not changed.
 - **Note:** The evidence that operators run Oracle B2C Service joined to billing is dated (stories from 2013 to 2019).
 - **Source:** research-brief: The industries; user:2026-12-10
@@ -149,7 +149,7 @@ Heads of customer applications whose one team runs and changes them.
   - **Solution:** Agents explain each case source by source and draft the fix; each change waits for the approvers the firm names, and every step is logged for the regulator's questions.
   - **Entities:** policies, claims, complaints, quotes
 - **Status:** plausible
-- **What matters here:** The complaint deadline sets priority; whoever makes a change never approves or releases it; health and financial data stay masked.
+- **What matters here:** The complaint deadline sets priority; whoever makes a change never approves or releases it; health and financial data stay hidden from the AI tool.
 - **How the entities differ:** Policies, claims and complaints instead of service requests and premises; quotes come from a quoting tool joined to the service app.
 - **Note:** The closest analogue to the source found: an insurer that joined its service app to its quoting tool.
 - **Source:** research-brief: The industries; user:2026-12-10
@@ -261,11 +261,11 @@ Heads of customer applications whose one team runs and changes them.
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Azure DevOps or Jira | the team's work board | tickets, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
+| Oracle B2C Service | the customer-service app | service records | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
 | Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
 | Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion CDM | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Customer Data Management | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### 1. Take in the work
 
@@ -358,7 +358,7 @@ Heads of customer applications whose one team runs and changes them.
 | Oracle B2C Service | test site first | notes, status, templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
 | Oracle CPQ | test site | re-priced quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -381,19 +381,19 @@ Heads of customer applications whose one team runs and changes them.
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Azure DevOps or Jira | the team's work board | tickets, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
+| Oracle B2C Service | the customer-service app | service records | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
 | Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
 | Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion CDM | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Customer Data Management | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### Stack, top to bottom
 
 | Layer | Name | Vendor | Items | Summary | Label | Catalog id | Note |
 |---|---|---|---|---|---|---|---|
-| Application | Application management agents by SoftServe | SoftServe | Connectors to the apps; Agent instructions for investigation; Agent instructions for change drafting; Approvals and audit log | traces failures and drafts each change for approval | Built with the team in its first engagement |  |  |
-| Agent tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Customer's choice | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | whichever one the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
-| Infrastructure | Oracle Cloud Infrastructure | Oracle | Oracle Integration; Identity and Access Management; Object Storage | runs the connectors, approvals and audit log |  | `oci` |  |
+| Application | Application management agents by SoftServe | SoftServe | Connectors to the apps; Agent instructions for investigation; Agent instructions for change drafting; Approvals and audit log | traces failures and drafts each change for approval | Reference design |  |  |
+| AI tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Customer's choice | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | whichever one the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
+| Infrastructure | Oracle Cloud Infrastructure | Oracle | Oracle Integration; Identity and Access Management; Object Storage | runs the connectors, access control and file storage |  | `oci` |  |
 
 ### Outputs
 
@@ -403,7 +403,7 @@ Heads of customer applications whose one team runs and changes them.
 | Oracle B2C Service | test site first | notes, status, templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
 | Oracle CPQ | test site | re-priced quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -564,14 +564,14 @@ Heads of customer applications whose one team runs and changes them.
   - The quarterly Oracle update check; starting on a failure alert
   - Agents for business users; logging tickets and first routing to the team
 - **Source:** user:2026-12-10 (length, fee, retries, merges); proposal-deck slides 13, 15; research-brief: What happens when things go wrong
-- **Duration:** 5–5 weeks (target 5)
+- **Duration:** 5–5 weeks (target 5, status indicative)
 - **Services price:** €60K · indicative · Indicative, confirmed at scoping.
 - **Infrastructure price per month:** to be defined · None expected: the proof runs in the customer's own test environment and AI tool.
 
 ### Integration · M
 
 - **Id:** integration
-- **Scope:** Read-only connectors to test, then production apps, through Oracle Integration; approved changes one action at a time.
+- **Scope:** Read-only connectors to the apps through Oracle Integration, test sites first; approved changes one action at a time.
 - **Duration note:** About 3–5 months, the practice's standard; confirmed after the proof of value.
 - **What you get:**
   - Read-only connectors to the team's apps and work board (Azure DevOps or Jira), test sites first, then production, through Oracle Integration
@@ -604,7 +604,7 @@ Heads of customer applications whose one team runs and changes them.
 ### Scaling · L
 
 - **Id:** scaling
-- **Scope:** More teams and apps, with the quarterly update check and starting on a failure alert.
+- **Scope:** More teams and apps; Oracle's quarterly updates checked; investigations started by a failure alert.
 - **Duration note:** About 3–12 months, the practice's standard; confirmed after the proof of value.
 - **What you get:**
   - More teams and apps on the same connectors and agent instructions
@@ -632,15 +632,15 @@ Heads of customer applications whose one team runs and changes them.
 |---|---|---|---|---|---|---|---|
 | Connectors to the apps | Connectors to the apps | Exports from the team's apps and work board (Azure DevOps or Jira); no live connection | Read-only connectors, test sites then production, through Oracle Integration | More apps on the same connectors | partial | included | advanced |
 | Investigation | Investigation | Cause, evidence and past cases on the team's own recent cases | The same on live reads of the apps | Investigations started by a failure alert | included | included | advanced |
-| Change drafting | Change drafting | Fixes, build tasks and test cases drafted; retries recommended only | Custom code and business-rule changes drafted too | The quarterly Oracle update checked on the test site | partial | included | advanced |
-| Approvals and guardrails | Approvals and guardrails | A named approval per draft, masking, a log of each step | Approval routed by role, retries checked so no record is sent twice, customer-record merges sent to the data steward, a log that works in any AI tool | The same approval rules for every team | partial | included | advanced |
+| Change drafting | Change drafting | Fixes, build tasks and test cases drafted; retries of failed runs recommended only | Custom code and business-rule changes drafted too | The quarterly Oracle update checked on the test site | partial | included | advanced |
+| Approvals and guardrails | Approvals and guardrails | A named approval per draft, personal data masked, a log of each step | Approval routed by role, retries checked so no record is sent twice, customer-record merges sent to the data steward, a log of every step | The same approval rules for every team | partial | included | advanced |
 | Agent tools and adoption | Agent tools and adoption | The team's own AI tool; baseline, training and measurement | Agent instructions and connectors handed to the team's champion | More teams, each against its own baseline | included | included | advanced |
 
 ### Why it sells for the partner
 
-- **Oracle Integration at the centre:** every connector runs through the customer's own Oracle Integration
+- **Oracle Integration at the centre:** every connector runs through the company's own Oracle Integration
 - **The Oracle apps stay:** the team gets more out of Oracle B2C Service and its other Oracle apps instead of looking elsewhere
-- **A route for AI Agent Studio:** customers on Fusion apps can run the agents in Oracle AI Agent Studio for Fusion Applications
+- **A route for AI Agent Studio:** companies on Fusion apps can run the agents in Oracle AI Agent Studio for Fusion Applications
 - **A contained start:** exported data only during the proof of value
 
 ### What each buyer gets
@@ -657,6 +657,7 @@ Heads of customer applications whose one team runs and changes them.
 - **Divergence line:** An illustrative case on simulated data; results come from the proof of value.
 - **Source:** proposal-deck; proposal-video; concept-app; owner-note; user:2026-12-10
 - **Proof headline:** Illustrative case: a stuck request traced across the apps and fixed on approval
+- **Vertical case:** Case: the team that runs a company's customer-service and sales apps
 
 ## Open questions
 
@@ -772,6 +773,9 @@ Heads of customer applications whose one team runs and changes them.
     - **Creator:** Burst
     - **Licence:** CC0 1.0
     - **Source URL:** https://stocksnap.io/photo/colleagues-meeting-KPVOIKEPSG
+- **Seller lead:** Why it sells for Oracle account teams.
+- **Layers subtitle:** How Application management agents is layered: from Oracle infrastructure up to the agents.
+- **Architecture subtitle:** The architecture from the Integration package; the proof of value runs on exports
 
 ### Provenance
 
