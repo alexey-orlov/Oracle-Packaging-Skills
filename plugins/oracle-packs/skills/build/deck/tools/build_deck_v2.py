@@ -1452,7 +1452,7 @@ class Build:
                     ex.fill_cell(table.cell(rows[row_key], ci), text)
             for ci, tier in enumerate(tiers[:len(col_w) - 1], start=1):
                 timing = fmt_duration(tier)
-                if (tier.get("duration_weeks") or {}).get("status") == "indicative":
+                if specfmt_module().duration_is_indicative(tier):
                     # an indicative length carries the same mark as an indicative price
                     timing += "*"
                     needs_footnote = True

@@ -249,10 +249,24 @@ def money(block, footnote_mark="*"):
     return f"{approx}{html.escape(body)}{mark}"
 
 
-def duration(tier):
-    """A package's duration, as every artifact prints it (shared/tools/specfmt.py)."""
+def duration(tier, footnote_mark="*"):
+    """A package's duration, as every artifact prints it (shared/tools/specfmt.py).
+    An indicative length carries the same mark as an indicative price, as on the deck."""
     text = specfmt.duration_text(tier)
-    return html.escape(text) if text else TBD
+    if not text:
+        return TBD
+    mark = f'<sup class="fnmark">{footnote_mark}</sup>' if specfmt.duration_is_indicative(tier) else ""
+    return f"{html.escape(text)}{mark}"
+
+
+def prints_mark(block) -> bool:
+    """True when money() prints this block with a footnote mark (a stated amount, not a TBD)."""
+    if not isinstance(block, dict):
+        return False
+    status = (block.get("status") or "").lower()
+    if status == "tbd" or specfmt.money_text(block) is None:
+        return False
+    return bool(block.get("footnote") or status in ("indicative", "estimate"))
 
 
 def level_for(entry, tier_id, label):
@@ -381,6 +395,13 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
                           "label": kpi.get("one_pager_label") or kpi.get("label") or kpi.get("name", "")})
         if not caveats:
             caveats.append(specfmt.FIGURELESS_CAVEAT)   # once, under the strip, not per tile; the executive summary's words
+    # A caveat every tile's label already carries in brackets ("… (estimated)") is not
+    # said again under the strip; the page's own override always prints.
+    caveat = op.get("proof_caveat") or (caveats[0] if caveats else None)
+    if caveat and not op.get("proof_caveat") and stats:
+        word = f"({str(caveat).strip().rstrip('.').lower()})"
+        if all(word in str(st.get("label") or "").lower() for st in stats):
+            caveat = None
     logo = op.get("proof_logo") if name_allowed else None
     if name_allowed and not logo:
         deck_logo = dig(spec, "deck.images.customer_logo", None)   # the deck's cleared logo: one file for both
@@ -418,14 +439,18 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
                      "cells": [{"css": "val price", "text": money(t.get("services_price"))} for t in tiers_raw]})
     rows.append({"label": "Timeline", "blk_top": not rows,
                  "cells": [{"css": "val", "text": duration(t)} for t in tiers_raw]})
-    for tier in tiers_raw:
-        for block in (tier.get("infra_price_monthly"), tier.get("services_price")):
-            if isinstance(block, dict) and block.get("footnote"):
-                footnote = "* " + str(block["footnote"]).lstrip("* ")
-    if footnote is None and any(
-        isinstance(t.get(k), dict) and (t[k].get("status") or "").lower() in ("indicative", "estimate")
-        for t in tiers_raw for k in ("infra_price_monthly", "services_price")
-    ):
+    # The footnote belongs to the price that carries the mark: the first stated amount's
+    # own note. A "to be defined" cell prints no mark, so its note never wins.
+    marked = [block for tier in tiers_raw
+              for block in (tier.get("services_price"), tier.get("infra_price_monthly"))
+              if prints_mark(block)]
+    for block in marked:
+        if block.get("footnote"):
+            footnote = "* " + str(block["footnote"]).lstrip("* ")
+            break
+    indicative_length = any(specfmt.duration_is_indicative(t) and specfmt.duration_text(t)
+                            for t in tiers_raw)
+    if footnote is None and (marked or indicative_length):
         footnote = "* Indicative; depends on usage and configuration complexity"
 
     handling = dig(spec, "packages.capability_handling") or []
@@ -474,7 +499,7 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
                   "attribution_inline": bool(attribution) and not logo
                   and str(customer if name_allowed and customer else descriptor).lower() not in (story or "").lower(),
                   "stats": stats, "stat_columns": max(1, len(stats)),
-                  "caveat": op.get("proof_caveat") or (caveats[0] if caveats else None)},
+                  "caveat": caveat},
         "packages": {"heading": op.get("packages_heading", "Service packages"),
                      "tiers": tiers, "rows": rows, "footnote": footnote,
                      "legend": (html.escape(str(dig(spec, "packages.capability_handling_legend", ""))).replace(" · ", " &nbsp;&nbsp; ")
@@ -610,7 +635,11 @@ def _flow_from_architecture(spec, channel="partner_print"):
     # the source box, as on the deck.
     writeback = next((d for d in model["destinations"] if d["writeback"]), None)
     only_receive = [d for d in model["destinations"] if not d["writeback"]]
-    destinations = [{"name": d["name"], "note": (d["data"] or None) if notes_on else None}   # the data rides the pipe's label already
+    # The return pipe carries the primary result's label (the write-back's, else the first
+    # destination's): that destination's box does not say it a second time.
+    piped = None if writeback else (model["destinations"][0] if model["destinations"] else None)
+    destinations = [{"name": d["name"],
+                     "note": (d["data"] or None) if (notes_on and d is not piped) else None}
                     for d in only_receive[:MAX_DEST_BOXES]]
     if len(only_receive) > MAX_DEST_BOXES:
         # Folded into the last box rather than dropped: the picture may be tight,

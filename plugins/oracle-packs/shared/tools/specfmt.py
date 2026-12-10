@@ -59,6 +59,12 @@ def money_text(block) -> str | None:
     return None
 
 
+def duration_is_indicative(tier) -> bool:
+    """True when the brief marks a package's length indicative (a plain number of weeks is not)."""
+    weeks = (tier or {}).get("duration_weeks")
+    return isinstance(weeks, dict) and str(weeks.get("status") or "").lower() == "indicative"
+
+
 def figure_text(kpi) -> str:
     """A metric's figure as every artifact prints it: its prefix, the figure, its suffix
     ("up to 80% less", "90%+"). The one-pager sets the three parts in two sizes; the

@@ -955,6 +955,57 @@ EOF
     bad "the one-pager did not build from the fixture"
   fi
 
+  # Four things the page said wrongly or twice (2026-12-09): the footnote printed was the
+  # last price's, so a "to be defined" cell's note stood under a marked amount; an
+  # indicative duration carried no mark; a caveat every tile's label already carries in
+  # brackets was repeated under the strip; and the receiving box repeated the label its
+  # arrow carries.
+  "$PY" - "$WORK/pack/pack-spec.md" "$WORK/pack/pack-spec.opwords.md" "$TOOLS" <<'PYOPWORDS'
+import sys
+sys.path.insert(0, sys.argv[3])
+import packspec
+spec = packspec.load(sys.argv[1])[0]
+tiers = spec["packages"]["tiers"]
+tiers[0]["services_price"] = {"value": 110000, "currency": "EUR", "status": "indicative",
+                              "footnote": "Indicative, confirmed at scoping."}
+for tier in tiers[1:]:
+    tier["services_price"] = {"status": "tbd", "footnote": "Set at scoping."}
+    tier["infra_price_monthly"] = {"status": "tbd", "footnote": "Sized at scoping."}
+tiers[1]["duration_weeks"] = dict(tiers[1].get("duration_weeks") or {"min": 12, "max": 20},
+                                  status="indicative")
+for kpi in spec["kpis"]:
+    kpi["caveat"] = "Estimated."
+    kpi["label"] = (kpi.get("label") or kpi.get("name") or "Measure").split(" (")[0] + " (estimated)"
+    kpi.pop("one_pager_label", None)
+problems = packspec.roundtrip_problems(spec, sys.argv[2])
+if problems:
+    sys.exit(problems[0])
+open(sys.argv[2], "w", encoding="utf-8").write(packspec.dump(spec))
+print("wrote the one-pager words variant")
+PYOPWORDS
+  if [ $? -eq 0 ]; then
+    "$PY" "$PLUGIN/skills/build/one-pager/tools/build_one_pager.py" \
+          "$WORK/pack/pack-spec.opwords.md" --out "$WORK/op-words" --no-pdf >/dev/null 2>&1
+    run_case "the one-pager prints the marked price's own footnote, once of everything" 0 \
+      "$PY" - "$WORK/op-words/workforce-optimization-one-pager-partner_print.html" <<'PYOPREAD'
+import re, sys
+page = open(sys.argv[1], encoding="utf-8").read()
+body = re.sub(r"<style.*?</style>", "", page, flags=re.S)
+if "Indicative, confirmed at scoping." not in body:
+    sys.exit("the marked price's own footnote is not on the page")
+if "* Set at scoping." in body or "* Sized at scoping." in body:
+    sys.exit("a 'to be defined' cell's note is printed as the footnote")
+if not re.search(r'weeks<sup class="fnmark">\*</sup>', body):
+    sys.exit("the indicative duration carries no mark")
+if re.search(r'<p class="caveat">\s*Estimated', body):
+    sys.exit("the caveat is repeated under tiles that already say (estimated)")
+print("footnote of the marked price; duration marked; caveat said once")
+PYOPREAD
+    expect "the one-pager words" "caveat said once"
+  else
+    bad "could not write the one-pager words variant"
+  fi
+
   # the deck's architecture slide (needs python-pptx, like the deck sub-suite)
   DECK=""
   if "$PY" -c "import pptx" >/dev/null 2>&1; then
