@@ -261,10 +261,10 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Team's work board | Azure DevOps or Jira | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, contacts and message templates; business rules where the API exposes them | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package |
+| Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, revisions, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule project files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files from the team's code repository in the Integration package |
+| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
 | Oracle Fusion Customer Data Management | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### 1. Take in the work
@@ -354,9 +354,9 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records (the recurring cause logged once, so it gets fixed) | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
 | Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | test site | open quotes re-priced, test quotes for a rule change | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Oracle Configure, Price, Quote (CPQ) | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
 | Oracle Fusion Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
@@ -381,10 +381,10 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Team's work board | Azure DevOps or Jira | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, contacts and message templates; business rules where the API exposes them | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package |
+| Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, revisions, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule project files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files from the team's code repository in the Integration package |
+| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
 | Oracle Fusion Customer Data Management | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### Stack, top to bottom
@@ -392,16 +392,16 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 | Layer | Name | Vendor | Items | Summary | Label | Catalog id | Note |
 |---|---|---|---|---|---|---|---|
 | Application | Application management agents by SoftServe | SoftServe | Connectors to the apps; Agent instructions for investigation; Agent instructions for change drafting; Approvals and audit log | traces failures and drafts each change for approval | Built with the team in its first engagement |  |  |
-| Agent tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Microsoft, OpenAI or Oracle | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | the AI tool the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
-| Infrastructure | Oracle Cloud Infrastructure | Oracle | Oracle Integration, serving the connectors as tools; Identity for the connectors' service accounts; Storage for the approvals and the audit log | runs the connectors, approvals and audit log |  | `oci` |  |
+| Agent tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Microsoft, OpenAI or Oracle | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | whichever one the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
+| Infrastructure | Oracle Cloud Infrastructure | Oracle | Oracle Integration; Identity and Access Management; Object Storage | runs the connectors, approvals and audit log |  | `oci` |  |
 
 ### Outputs
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records (the recurring cause logged once, so it gets fixed) | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
 | Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | test site | open quotes re-priced, test quotes for a rule change | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Oracle Configure, Price, Quote (CPQ) | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
 | Oracle Fusion Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
