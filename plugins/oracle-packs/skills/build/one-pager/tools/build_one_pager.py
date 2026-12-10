@@ -417,10 +417,9 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
     # A caveat every tile's label already carries in brackets ("… (estimated)") is not
     # said again under the strip; the page's own override always prints.
     caveat = op.get("proof_caveat") or (caveats[0] if caveats else None)
-    if caveat and not op.get("proof_caveat") and stats:
-        word = f"({str(caveat).strip().rstrip('.').lower()})"
-        if all(word in str(st.get("label") or "").lower() for st in stats):
-            caveat = None
+    if (caveat and not op.get("proof_caveat")
+            and specfmt.caveat_in_labels(caveat, [st.get("label") for st in stats])):
+        caveat = None
     logo = op.get("proof_logo") if name_allowed else None
     if name_allowed and not logo:
         deck_logo = dig(spec, "deck.images.customer_logo", None)   # the deck's cleared logo: one file for both

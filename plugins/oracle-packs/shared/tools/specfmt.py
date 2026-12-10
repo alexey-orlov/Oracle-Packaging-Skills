@@ -78,6 +78,14 @@ def figure_text(kpi) -> str:
     return text
 
 
+def caveat_in_labels(caveat, labels) -> bool:
+    """True when every label already carries the caveat in brackets ("… (estimated)" under
+    the caveat "Estimated."): the caveat is then not said again beside them."""
+    word = str(caveat or "").strip().rstrip(".").lower()
+    labels = [str(label or "").lower() for label in labels]
+    return bool(word) and bool(labels) and all(f"({word})" in label for label in labels)
+
+
 FIGURELESS_PHRASE = "to be measured in the proof of value"
 FIGURELESS_CAVEAT = "To be measured in the proof of value; results to follow."
 

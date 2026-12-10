@@ -76,6 +76,7 @@ ABSENT = {"sz": 8, "color": C["muted_light"], "align": "r"}
 FIGURELESS_CAVEAT = specfmt_module().FIGURELESS_CAVEAT
 
 # Who may be named where, in the words the notes use.
+NBSP = " "
 CHANNEL_WORDS = (("internal", "the internal cut"), ("partner_print", "partner print"),
                  ("customer_site", "the customer site"), ("demo", "the demo"))
 
@@ -118,9 +119,12 @@ def block_use_case(s, spec: Spec, fit: FitLog):
          "sz": 9.5, "color": C["ink"], "space_after": 5},
     ]
     if verticals:
+        # Each industry's name stays whole and keeps its dot: a line breaks only between
+        # two industries, so the dots still show where one ends.
+        whole = [v.replace(" ", NBSP) for v in verticals]
         paras += [
             {"t": "VERTICALS", "sz": 8, "b": True, "color": C["blue"], "space_after": 1},
-            {"t": " · ".join(verticals), "sz": 8.5, "color": C["muted"]},
+            {"t": f"{NBSP}· ".join(whole), "sz": 8.5, "color": C["muted"]},
         ]
     bx, bw, bh = x + 0.20, w - 0.40, PANEL_H_TOP - 0.24
     paras = autofit_paras(paras, bw, bh, min_scale=0.70, default_sz=9.5)
@@ -181,6 +185,14 @@ def block_proof(s, spec: Spec, fit: FitLog):
               % len(spec.technical_kpis()), file=sys.stderr)
     customer = str(spec.get("meta.source_engagement.customer") or "").strip()
     named = spec.customer_name_allowed() and bool(customer)
+    # The header names the customer only when the figures are the customer's. Where the
+    # brief attributes them to someone else (a vendor's estimates before any result
+    # exists), the customer's name over them reads as measured there: the header stays
+    # plain and the line under it says whose figures they are, as the deck's footnote does.
+    said = next((str((k.get("attribution") or {}).get("named_when_allowed") or "").strip()
+                 for k in sales if (k.get("attribution") or {}).get("named_when_allowed")), "")
+    elsewhere = named and bool(said) and customer.lower() not in said.lower()
+    named = named and not elsewhere
     label = f"PROOF OF VALUE · {customer}" if named else "PROOF OF VALUE"
     sec_label(s, col, LABEL_Y_TOP, label.upper(), color=C["orange"])
     panel(s, x, PANEL_Y_TOP, w, PANEL_H_TOP, fill=C["panel_grey"],
@@ -200,7 +212,7 @@ def block_proof(s, spec: Spec, fit: FitLog):
     # Only a header that cannot name the customer keeps the attribution line.
     top = PANEL_Y_TOP + 0.12
     if not named:
-        attribution = spec.kpi_attribution()
+        attribution = f"Figures from {said}." if elsewhere else spec.kpi_attribution()
         textbox(s, x + 0.20, PANEL_Y_TOP + 0.10, w - 0.40, 0.24,
                 [{"t": attribution, "sz": 8, "color": C["muted"]}])
         fit.add(1, "proof attribution", attribution, 8, w - 0.40, 0.24, max_lines=1)
@@ -324,6 +336,25 @@ def block_packages(s, spec: Spec, fit: FitLog) -> tuple[bool, bool]:
     return star, shown
 
 
+def later_package(spec: Spec, area: str) -> str:
+    """The size letter of the package an area starts in, when that is not the first one.
+
+    The brief's handling row for the area gives its level per package; an area whose
+    level in the first package is "none" would otherwise stand in the tree as a peer of
+    what the proof of value delivers. Its name carries the letter the package rows on
+    this slide carry ("Scaling · L" → "… · L"). No row, no level or no size: no letter.
+    """
+    tiers = spec.tiers()
+    for row in spec.get("packages.capability_handling") or []:
+        if area not in (row.get("maps_to_feature_areas") or []):
+            continue
+        levels = row.get("levels") or {}
+        for i, t in enumerate(tiers):
+            if str(levels.get(str(t.get("id") or "")) or "included").strip().lower() != "none":
+                return str(t.get("size_tag") or "") if i else ""
+    return ""
+
+
 def block_capabilities(s, spec: Spec, fit: FitLog):
     col = COL[1]
     x, w = col
@@ -332,7 +363,9 @@ def block_capabilities(s, spec: Spec, fit: FitLog):
     rows = []
     for a in areas:
         cats = [str(c.get("name", "")) for c in (a.get("categories") or [])] or [""]
-        rows.append((str(a.get("area", "")), cats))
+        name = str(a.get("area", ""))
+        letter = later_package(spec, name)
+        rows.append((f"{name} · {letter}" if letter else name, cats))
     total = sum(max(1, len(c)) for _, c in rows) or 1
     rh = min(0.20, PANEL_H_BOT / total)
     aw = 1.40
@@ -455,6 +488,12 @@ def speaker_notes(prs, slide, spec: Spec, prices_shown: bool, fit: FitLog) -> st
         here = ("as it is here" if spec.customer_name_allowed() and customer
                 else f"so here it appears as \"{descriptor}\"")
         lines = [f"External cut: {prices}; the customer is named only where cleared, {here}."]
+    # Whom to ask about the pack, for this cut: the brief's contact for the channel.
+    who = spec.get(f"contacts.{spec.channel}") or {}
+    contact = ", ".join(str(who[k]).strip() for k in ("name", "title", "email")
+                        if isinstance(who, dict) and str(who.get(k) or "").strip())
+    if contact:
+        lines.append(f"Contact: {contact}.")
     text = "\n".join(lines)
     notes_body(prs, slide).text = text
     fit.note("speaker notes: " + " ".join(lines))
@@ -501,7 +540,12 @@ def build_slide(prs, layout, spec: Spec, fit: FitLog, title: str | None):
     # The caveat travels with the figures: with none printed there is nothing to
     # qualify, and "figures are illustrative" under a strip of metric names reads as
     # a hedge on claims the slide never made (2026-09-23).
-    bits = [spec.kpi_caveat()] if spec.figured_kpis() else []
+    # A caveat every printed caption already carries in brackets ("… (estimated)") is not
+    # said again here, where a bare "Estimated." before the price's mark reads as the price's.
+    printed = spec.figured_kpis()[:3]
+    said_in_captions = specfmt_module().caveat_in_labels(
+        spec.kpi_caveat(), [k.get("label") or k.get("name") for k in printed])
+    bits = [spec.kpi_caveat()] if printed and not said_in_captions else []
     if star:
         # the starred price's own footnote from the brief; the generic line only when it has none
         note = ""

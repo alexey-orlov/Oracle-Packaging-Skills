@@ -1025,6 +1025,20 @@ long_line = ("Every site, region and business unit in one programme, with result
 short_line = "Every site and unit, with a plan for each."
 tiers[-1]["scope_line"] = long_line
 spec.setdefault("one_pager", {}).setdefault("tier_scope", {})[str(tiers[-1]["id"])] = short_line
+# A named customer whose figures the brief attributes to someone else; an area that
+# starts in the second package; a contact for the cut (2026-12-09).
+spec["meta"]["source_engagement"]["customer"] = "Acme Rail"
+spec["clearance"]["customer_name_allowed"] = dict(spec["clearance"].get("customer_name_allowed") or {}, internal=True)
+for kpi in spec["kpis"]:
+    kpi["attribution"] = {"named_when_allowed": "SoftServe", "otherwise": "SoftServe"}
+first_area = str(spec["capabilities"][0]["area"])
+for i, tier in enumerate(tiers):
+    tier["size_tag"] = "SML"[min(i, 2)]
+spec["packages"]["capability_handling"] = [
+    {"area": "First area", "maps_to_feature_areas": [first_area],
+     **{str(t["id"]): "Something" for t in tiers},
+     "levels": {str(t["id"]): ("none" if i == 0 else "included") for i, t in enumerate(tiers)}}]
+spec["contacts"] = dict(spec.get("contacts") or {}, internal={"name": "Pat Example", "email": "pat@softserveinc.com"})
 path = os.path.join(work, "pack-spec.md")
 open(path, "w", encoding="utf-8").write(packspec.dump(spec))
 built = subprocess.run([sys.executable, sys.argv[4], path, "--out", work], capture_output=True, text=True)
@@ -1046,7 +1060,18 @@ if len(set(sizes)) != 1:
     sys.exit("the package lines are set in different sizes: %r" % sizes)
 if not any(t.strip().endswith("weeks*") for t in texts):
     sys.exit("the indicative length carries no mark")
-print("one size for the package lines; short form used; length marked")
+if any("ACME RAIL" in t.upper() for t in texts):
+    sys.exit("the customer's name stands over figures the brief attributes to someone else")
+if "PROOF OF VALUE" not in [t.strip() for t in texts] or "Figures from SoftServe." not in texts:
+    sys.exit("the proof block does not say whose figures these are")
+if any(t.strip().startswith("Estimated.") for t in texts):
+    sys.exit("the footnote repeats a caveat every caption already carries")
+if first_area + " · M" not in texts:
+    sys.exit("an area that starts in the second package carries no letter")
+notes = slide.notes_slide.notes_text_frame.text
+if "Contact: Pat Example, pat@softserveinc.com." not in notes:
+    sys.exit("the notes name no contact: %r" % notes)
+print("one size for the package lines; short form used; length marked; proof attributed; contact in the notes")
 PYEXECWORDS
       expect "the executive summary's package lines" "length marked"
     fi

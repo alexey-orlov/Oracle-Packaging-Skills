@@ -6,7 +6,7 @@
 
 Exit 0 clean · 1 a box overflows · 2 spec error.
 
-**The layout.** Six blocks, two rows by three: use case · solution layers · proof of value, over service packages · capabilities · planned next steps; a footnote; the internal contact block; speaker notes that name the cut.
+**The layout.** Six blocks, two rows by three: use case · solution layers · proof of value, over service packages · capabilities · planned next steps; a footnote; speaker notes that name the cut and its contact.
 
 **Checks**
 
