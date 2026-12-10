@@ -22,7 +22,7 @@ roadmap_block: Video & image intelligence
 ## One-liner
 
 - **Full:** Site operators lose less money to drive-offs, misused cards and disputed charges: every vehicle visit to a pump, charger, wash or truck yard is checked against its records, and staff review only the exceptions, with the evidence.
-- **Short:** Less written off: staff review only the vehicle visits that don't match their records.
+- **Short:** Less revenue written off: staff review only the visits that don't match a payment, card or booking.
 - **Banned words checked:** yes
 - **Note:** Value first (less money lost) for a named role (site operators) and object of work (vehicle visits); the how is what staff now do. "Drive-offs" stays as the word fuel buyers search; pump, charger, wash and truck yard carry the breadth.
 - **Source:** user:2026-12-10
@@ -35,13 +35,13 @@ Managers of fuel stations, charging hubs, car washes and truck yards can't check
 
 ### Solution
 
-Managers now review one short list of the visits that don't match their records, each with its frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
+Staff now review one short list of the visits that don't match a payment, card or booking, each with its camera frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
 
 - **Problem points:**
-  - **Drive-offs:** a car leaves the pump or charger unpaid, noticed only when the shift is reconciled
-  - **Misused cards and memberships:** a fleet card or wash plan pays for a vehicle it was not issued to
-  - **Charges without proof:** idle fees, damage claims and truck waiting-time bills are argued with no frames to settle them
-  - **Wrong accusations:** a misread plate or a late payment reported as theft costs an honest customer
+  - **Drive-offs:** a car leaves the pump or charger unpaid, often noticed only when the takings don't add up
+  - **Misused cards and memberships:** a company fuel card or a car-wash membership pays for a vehicle it was not issued to
+  - **Charges without proof:** fees for cars left at chargers, damage claims and truck waiting bills are argued without images
+  - **Wrong accusations:** honest drivers reported over a misread plate
 - **Today:** Staff catch an unpaid visit or a misused card only if they see it happen, or when the day's takings don't add up; each case is pieced together by hand from the camera recorder and the till, and disputed charges are settled on someone's word.
 - **Tomorrow:** Each vehicle is recognised on arrival and its visit is checked against the payment, card or booking it should have produced; only the exceptions reach staff, each with its frames and records, and a person decides before anyone is charged. Operations see losses, repeat offenders and false alerts per site.
 - **Reframe:** Review the exceptions, not the cameras
@@ -51,7 +51,7 @@ Managers now review one short list of the visits that don't match their records,
 
 ## Who buys it
 
-Operations and loss-prevention leads at networks of sites where every vehicle visit should leave a payment, card or booking record, and the gaps are found by hand today.
+Operations and loss-prevention leads where every vehicle visit should be paid or booked
 
 - **Buyer roles:** Head of loss prevention; Director of site or retail operations; Director of fleet services; Director of distribution or yard operations
 - **Buyer by industry:**
@@ -86,7 +86,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Solution:** Each car is tied to its pump session and its payment; staff review only the cars with no matching payment, with the frames, so fewer litres are written off.
   - **Entities:** cars, pump sessions, till payments, fleet cards
 - **Status:** plausible
-- **What matters here:** Drive-offs kept apart from drivers unable to pay; prepaid amount against fuel dispensed; cloned plates checked by a person.
+- **What matters here:** Cars that leave unpaid told apart from drivers who could not pay; prepaid amounts checked against fuel dispensed; copied plates checked by a person.
 - **How the entities differ:** The pump session (pump and litres) is checked against the till sale, or against the amount prepaid; losses are reported by staff today.
 - **Note:** Standing rests on a working demo on scripted data; nothing is delivered. In the US, prepay has cut drive-offs, so US sales lead with the other four site types.
 - **Source:** research-brief: The industries; .scratch/research/industries.md; user:2026-12-10
@@ -98,26 +98,6 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Licence:** MIT
   - **Source URL:** https://tabler.io/icons/icon/gas-station
   - **File, white:** visuals/vertical-0-gas-station-white.png
-
-### Truck stops
-
-- **Site label:** Truck stops
-- **Framing:**
-  - **Problem:** Truck-stop fuel desks approve a fleet card before the pump starts, but can't see whether the truck that fuels is the one the card was issued to.
-  - **Solution:** Each truck is tied to its fleet card and the fuel dispensed, so card misuse surfaces early and fleets get a record for their audit.
-  - **Entities:** trucks and trailers, diesel lane sessions, fleet cards
-- **Status:** roadmap
-- **What matters here:** The truck against its card; the fuel dispensed against the sale; a record the fleet can audit.
-- **How the entities differ:** Tractor and trailer are read together, and the fleet card is approved before fuelling, so the check is the truck, not the payment.
-- **Source:** research-brief: The industries; .scratch/research/industries.md
-- **Icon:**
-  - **File:** visuals/vertical-1-truck-ink.png
-  - **Name:** truck
-  - **Source:** Tabler Icons
-  - **Creator:** Tabler Icons
-  - **Licence:** MIT
-  - **Source URL:** https://tabler.io/icons/icon/truck
-  - **File, white:** visuals/vertical-1-truck-white.png
 
 ### EV charging hubs
 
@@ -147,7 +127,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Solution:** Each plate is checked against its plan at the gate, with entry and exit frames kept, so plan sharing stops and damage claims settle on evidence.
   - **Entities:** cars, wash tunnels, wash plans, wash sales
 - **Status:** roadmap
-- **What matters here:** A plate not on the plan; a second car following through the gate; frames kept for damage claims.
+- **What matters here:** A plate not on the wash membership; a second car following through the gate; frames kept for damage claims.
 - **How the entities differ:** Most revenue comes from memberships, so the record is the plan tied to a plate, checked at the gate.
 - **Source:** research-brief: The industries; .scratch/research/industries.md
 - **Icon:**
@@ -167,7 +147,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Solution:** Each truck is read at the gate and checked against its dock appointment, with timestamped frames from gate to dock, so waiting-time bills and damage claims are settled on evidence.
   - **Entities:** trucks, trailers, gate visits, dock appointments
 - **Status:** roadmap
-- **What matters here:** No appointment or the wrong trailer; waiting past the free hours before the carrier bills; frames at trailer hand-over.
+- **What matters here:** A truck with no appointment or the wrong trailer; waiting time the carrier bills once the free hours pass; frames at trailer hand-over.
 - **How the entities differ:** The record is a dock appointment (a booked slot at a loading dock) in the yard or warehouse software, Oracle's included; the money is waiting-time and damage bills between companies.
 - **Note:** Fit check of 10 Dec 2026: fits with changes. 3PL means third-party logistics providers, who run warehouses for other companies. Port and rail terminal gates are out: installed reading portals already make the check. Damage and seal detection stay out of the proof: no ready-made models.
 - **Source:** research-brief: How far the pack stretches; .scratch/research/asset-logistics.md
@@ -179,6 +159,26 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Licence:** MIT
   - **Source URL:** https://tabler.io/icons/icon/building-warehouse
   - **File, white:** visuals/vertical-4-building-warehouse-white.png
+
+### Truck stops
+
+- **Site label:** Truck stops
+- **Framing:**
+  - **Problem:** Truck-stop fuel desks approve a fleet card before the pump starts, but can't see whether the truck that fuels is the one the card was issued to.
+  - **Solution:** Each truck is tied to its fleet card and the fuel dispensed, so card misuse surfaces early and fleets get a record for their audit.
+  - **Entities:** trucks and trailers, diesel lane sessions, fleet cards
+- **Status:** roadmap
+- **What matters here:** The truck against its card; the fuel dispensed against the sale; a record the fleet can audit.
+- **How the entities differ:** Tractor and trailer are read together, and the fleet card is approved before fuelling, so the check is the truck, not the payment.
+- **Source:** research-brief: The industries; .scratch/research/industries.md
+- **Icon:**
+  - **File:** visuals/vertical-1-truck-ink.png
+  - **Name:** truck
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/truck
+  - **File, white:** visuals/vertical-1-truck-white.png
 
 ### Held out
 
@@ -267,7 +267,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 |---|---|---|---|---|---|---|
 | Evidence | Keep each visit's frames, timeline and history | partial | pov | Reusable; which events keep frames set per site | (none) | console-demo; .scratch/research/specificity.md (C1, C2, C3, C4) |
 | Evidence | Export an evidence pack per case | roadmap | pov | Reusable; the pack's contents set per country | (none) | research-brief: What the other vendors ship |
-| Recovery | Hand escalated cases to the recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
+| Recovery | Hand escalated cases to the debt-recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
 
 ### Network view and model upkeep
 
@@ -290,10 +290,17 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 ### Inputs
 
-| System | Detail | Data | Tier |
-|---|---|---|---|
-| Site device and cameras | the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them | vehicle events and selected frames | live from the proof of value |
-| Tills, site controllers and booking systems | the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software (Oracle Fusion Cloud SCM or another vendor's); the network's watch list | sessions, payments, cards, bookings and flagged plates | file exports in the proof of value; live connectors in the Integration package |
+#### Site device and cameras
+
+- **Detail:** the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them
+- **Data:** vehicle events and selected frames
+- **Tier:** live from the proof of value
+
+#### Tills, site controllers and booking systems
+
+- **Detail:** the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software, from Oracle Fusion Cloud Supply Chain and Manufacturing (SCM) or another vendor; the network's watch list
+- **Data:** sessions, payments, cards, bookings and flagged plates
+- **Tier:** file exports in the proof of value; live connectors in the Integration package
 
 ### 1. Recognize the vehicle and check the watch list
 
@@ -348,7 +355,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 - **Actor:** human
 - **Human in the loop:** yes
-- **Role:** Operator
+- **Role:** Staff member
 - **Covers:** the review screen, the payment re-check, the outcome, escalation by role
 - **Description:** The operator opens the alert, re-checks the latest payment and records the outcome: paid late, unable to pay, drive-off or dismissed. Nothing is charged or reported until a person decides; a case goes to a manager or the loss-prevention team when it needs one.
 - **If it fails:** Alert left unreviewed: review deadlines in the Integration package.
@@ -358,8 +365,8 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 - **Actor:** human
 - **Human in the loop:** no
-- **Covers:** the evidence pack, the hand-off to the recovery partner, disputes over idle fees, damage and waiting time
-- **Description:** The manager decides to pursue or write off a case; to pursue, they send an evidence pack (frames, timeline and records) to the network's recovery partner or the police, or use it to settle a disputed idle fee, damage claim or waiting-time bill.
+- **Covers:** the evidence pack, the hand-off to the debt-recovery partner, disputes over idle fees, damage and waiting time
+- **Description:** The manager decides to pursue or write off a case; to pursue, they send an evidence pack (frames, timeline and records) to the network's debt-recovery partner or the police, or use it to settle a disputed idle fee, damage claim or waiting-time bill.
 - **If it fails:** Debt collection itself: not covered, handed to the network's partner.
 - **Source:** research-brief: What the other vendors ship; research-brief: The industries
 - **Role:** Manager
@@ -378,7 +385,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Review screen, staff devices and the till | a back-office PC or tablet; staff phones and the till | alerts with their frames and records | review screen from the proof of value; staff devices and the till in the Integration package |
-| Recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
+| Debt-recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
 | Oracle Analytics | where the network already reports in it (optional) | losses, repeat offenders and false alerts per site | Integration package |
 | Site device and cameras | the edge device at each site | approved vehicle and plate models | installed by hand in the proof of value; staged release in the Integration package |
 
@@ -395,10 +402,17 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 ### Inputs
 
-| System | Detail | Data | Tier |
-|---|---|---|---|
-| Site device and cameras | the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them | vehicle events and selected frames | live from the proof of value |
-| Tills, site controllers and booking systems | the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software (Oracle Fusion Cloud SCM or another vendor's); the network's watch list | sessions, payments, cards, bookings and flagged plates | file exports in the proof of value; live connectors in the Integration package |
+#### Site device and cameras
+
+- **Detail:** the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them
+- **Data:** vehicle events and selected frames
+- **Tier:** live from the proof of value
+
+#### Tills, site controllers and booking systems
+
+- **Detail:** the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software, from Oracle Fusion Cloud Supply Chain and Manufacturing (SCM) or another vendor; the network's watch list
+- **Data:** sessions, payments, cards, bookings and flagged plates
+- **Tier:** file exports in the proof of value; live connectors in the Integration package
 
 ### Stack, top to bottom
 
@@ -408,6 +422,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Vendor:** SoftServe
 - **Summary:** checks each visit against its records; flags exceptions
 - **Items:** Visit matching and rules per site; Review screen and outcomes; Evidence pack; Network view
+- **Label:** Reusable across networks
 
 #### Vision on the site device
 
@@ -431,7 +446,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Review screen, staff devices and the till | a back-office PC or tablet; staff phones and the till | alerts with their frames and records | review screen from the proof of value; staff devices and the till in the Integration package |
-| Recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
+| Debt-recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
 
 ### Notes
 
@@ -466,15 +481,6 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Chip:** Revenue written off ↓
 - **Source:** request-form (outcomes: lower fuel losses); user:2026-12-10
 
-### Unpaid visits caught before staff report them
-
-- **Kind:** leading
-- **Formula:** Unpaid visits the pack flagged before any staff report ÷ all unpaid visits confirmed in the period
-- **Figure:** -
-- **Direction:** up
-- **Note:** Prints only as a second line under Revenue written off.
-- **Source:** request-form (earlier identification of unpaid departures)
-
 ### Charges lost in disputes
 
 - **Kind:** business
@@ -501,7 +507,16 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Chip:** Staff time per incident ↓
 - **Source:** request-form (proposed pilot measures: staff time); user:2026-12-10
 
-### Plates read correctly
+### Unpaid visits caught before staff report them
+
+- **Kind:** leading
+- **Formula:** Unpaid visits the pack flagged before any staff report ÷ all unpaid visits confirmed in the period
+- **Figure:** -
+- **Direction:** up
+- **Note:** Leading indicator, listed after the three business metrics so it takes none of their three slots on the deck and the one-pager.
+- **Source:** request-form (earlier identification of unpaid departures)
+
+### plates read right
 
 - **Kind:** technical
 - **Formula:** Plates read correctly ÷ plates seen, on a labelled set of the pilot country's plates
@@ -510,7 +525,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Note:** Proof acceptance only.
 - **Source:** request-form (detection precision and recall)
 
-### Visits tied to the right session and record
+### visits matched right
 
 - **Kind:** technical
 - **Formula:** Visits tied to the right session and to the right payment or appointment ÷ visits checked, on a labelled set
@@ -519,7 +534,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Note:** Proof acceptance only.
 - **Source:** request-form (correct vehicle, session and payment association)
 
-### False alerts per 1,000 visits
+### false alerts kept low
 
 - **Kind:** technical
 - **Formula:** Alerts dismissed as false per 1,000 visits
@@ -528,7 +543,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Note:** Proof acceptance only; the level is agreed at scoping.
 - **Source:** request-form (false alerts per 1,000 fuelling sessions)
 
-### Time from departure to alert
+### alerts on time
 
 - **Kind:** technical
 - **Formula:** Seconds from the vehicle leaving to the alert on the review screen, median
@@ -539,15 +554,15 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 ## Packages
 
-- **Value for Oracle and NVIDIA:** Every station network {Customer} brings adds OCI consumption: its visits and outcomes in Autonomous AI Lakehouse, its frames in Object Storage, its model retraining on GPU instances. Every station adds an NVIDIA edge device running NVIDIA's vehicle and plate models.
-- **Value for the client:** {Customer} adds the check to the station software it sells. Its stations review only the cars with no matching payment, each with its frames and session, instead of finding the cases by hand.
-- **Anchor line:** Runs on OCI: every site's data in Autonomous AI Lakehouse, the vehicle and plate models retrained in OCI Data Science.
+- **Value for Oracle and NVIDIA:** Every station network that {customer} brings would add OCI consumption: its visits and outcomes in Oracle Autonomous AI Lakehouse, its frames in OCI Object Storage, its model retraining on OCI GPU Instances. Every station would add an NVIDIA edge device running NVIDIA's vehicle and plate models.
+- **Value for the client:** {Customer} would add the check to the station software it sells. Its stations would then review only the cars with no matching payment, each with its camera frames and pump session, instead of finding the cases by hand.
+- **Anchor line:** Runs on OCI: site events and outcomes in Oracle Autonomous AI Lakehouse, models retrained in OCI Data Science; video stays on site.
 - **Source:** user:2026-12-10 (6-week proof of value, price to be confirmed); research-brief
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
-- **Scope:** One pilot site's cameras and its own session and payment exports: every visit checked, the exceptions reviewed, the false alerts counted.
+- **Scope:** One pilot site, on file exports.
 - **Duration:** 6–6 weeks (target 6)
 - **Duration label:** 6 weeks
 - **Duration note:** Set by the pack owner for a pack with no delivered project; confirmed at scoping.
@@ -582,16 +597,16 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - The network view, retraining on outcomes, staged model release and rollback
   - Events held and resent after a site goes offline
   - Holding a pump for a flagged vehicle; an offender list shared across sites; a declaration form for drivers unable to pay
-  - Debt collection: handed to the network's recovery partner
+  - Debt collection: handed to the network's debt-recovery partner
   - Damage detection; video as a certified fire or spill detector
 - **Source:** user:2026-12-10 (length; price to be confirmed); research-brief: What happens when things go wrong; research-brief: What the other vendors ship
 
 ### Integration · M
 
 - **Id:** integration
-- **Scope:** Live at one network's sites in one country: connectors to the site controllers, tills and yard software, alerts to staff and the till, the network view and retraining.
+- **Scope:** One network live in one country: connectors, staff alerts, the network view and retraining.
 - **Duration:** to be defined
-- **Duration label:** to be confirmed
+- **Duration label:** To be defined
 - **Duration note:** Set after the proof of value.
 - **Services price:** to be defined · Priced after the proof of value.
 - **Infrastructure price per month:** to be defined · Priced after the proof of value.
@@ -600,7 +615,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - Alerts pushed to staff devices and the till
   - The network view: losses, repeat offenders and false alerts per site
   - Retraining on the network's own outcomes, every model versioned and approved
-  - Escalated cases handed to the recovery partner
+  - Escalated cases handed to the debt-recovery partner
 - **In scope:**
   - Live connectors to one network's site controllers, tills and yard software, at its sites in one country
   - Alerts pushed to staff devices and the till; review deadlines
@@ -620,7 +635,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Id:** scaling
 - **Scope:** Across countries and site types: a plate reader per country, rules and data regions per country, telemetry on alerts and losses.
 - **Duration:** to be defined
-- **Duration label:** to be confirmed
+- **Duration label:** To be defined
 - **Duration note:** Set after the Integration package.
 - **Services price:** to be defined · Priced after the proof of value.
 - **Infrastructure price per month:** to be defined · Priced after the proof of value.
@@ -645,25 +660,26 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 | Area | Feature areas | PoV | Integration | Scaling | Level at PoV | Level at Integration | Level at Scaling |
 |---|---|---|---|---|---|---|---|
 | Seeing the site | `Seeing the site` | One pilot site; the pilot country's plates; watch-list alerts | Every site of one network in one country | A plate reader per country | partial | included | advanced |
-| Visits and records | `Visits and records` | Sessions, payments and appointments from file exports | Live connectors; split and account payments | Rules per region; new site types | partial | included | advanced |
+| Visits and records | `Visits and records` | Sessions, payments and appointments from file exports | Live connectors; payments split across cards or billed to an account | Rules per region; new site types | partial | included | advanced |
 | Exceptions and review | `Exceptions and review` | Alerts, the review screen and outcomes; false alerts tuned | Alerts pushed to staff and the till; review deadlines | Roles and escalation per region | partial | included | advanced |
 | Safety alerts | `Safety alerts` | Blocked pumps, chargers and bays | Spills and smoke where a model is trained | Response steps per region | partial | included | advanced |
-| Evidence and recovery | `Evidence and recovery` | An evidence pack per case | Hand-off to the recovery partner | Recovery routes per country | partial | included | advanced |
+| Evidence and recovery | `Evidence and recovery` | An evidence pack per case | Hand-off to the debt-recovery partner | Recovery routes per country | partial | included | advanced |
 | Network view and model upkeep | `Network view and model upkeep` | One store for the pilot site; one retraining run | The network view; retraining, versions, staged release | Telemetry across countries: drift, device and camera health | partial | included | advanced |
 
 ### Why it sells for the partner
 
 - **OCI with every site:** Each network adds OCI consumption site by site: visits and outcomes in the lakehouse, frames in storage, retraining on GPU instances.
-- **A door into logistics:** At truck yards the records are dock appointments in Oracle's warehouse and transportation software, so the pack opens a camera use case for Oracle's supply-chain customers.
-- **One provider, many networks:** Sold through the site-software provider, one set of connectors serves every network the provider runs.
+- **A door into logistics:** At truck yards each gate visit is checked against its booked dock slot. Where slots are booked in Oracle Fusion Cloud Supply Chain and Manufacturing (SCM), by file in the proof of value and live in the Integration package, the yard becomes a camera use case for Oracle's supply-chain customers.
+- **One provider, many networks:** The network buys, and its site-software provider opens the session and payment data, so both agree before the proof of value. One set of connectors then serves every network the provider runs.
+- **A contained start:** One pilot site on file exports for six weeks, before any live connector.
 
 ## Proof
 
 - **Customer:** WarPol Info (WPI), a fuel-station software provider in Poland
-- **Context:** {Customer} builds the back-office software that fuel-station networks run, at stations where drivers pay at the till after fuelling. Its stations lose fuel to cars that leave unpaid, and staff spend time finding each case and working out what happened.
-- **Delivered:** Each car is followed from the entrance to its pump and out, and its pump session is matched to its till payment. A car that leaves with no matching payment within the station's payment window raises an alert, with its frames and session, and staff confirm or dismiss it on one screen before anyone is chased.
+- **Context:** {Customer} builds the back-office software that fuel-station networks run, at stations where drivers pay at the till after fuelling. The stations that run it lose fuel to cars that leave unpaid, and staff spend time finding each case and working out what happened.
+- **Delivered:** The demo follows each car from the entrance to its pump and out, and matches its pump session to its till payment. A car that leaves with no matching payment within the station's payment window raises an alert, with its frames and session, and staff confirm or dismiss it on one screen before anyone is chased.
 - **Divergence from the pack:** The source is a tailored demo requested by Oracle (session of 1 Dec 2026): an operator console on scripted data, a narrated explainer and a proposed OCI architecture (27 Nov 2026). Nothing runs on real data, and nothing is delivered or measured; a PoC is the proposed next step, unfunded. The demo covers pay-after-fuelling stations in one country, with the provider's back office matching payments and sending alerts. The pack generalizes to five site types and adds the watch list, the 'unable to pay' outcome, the evidence pack, false-alert tuning, the network view and retraining.
-- **Divergence line:** A demo on scripted data for a fuel-station software provider; nothing is delivered or measured yet.
+- **Divergence line:** A demo on scripted data, built for a fuel-station software provider; a proof of value would give the first measured results.
 - **Source:** request-form; console-demo; explainer-video; architecture; user:2026-12-10
 - **Proof headline:** Every car matched to its pump session and its payment: results to follow
 
@@ -806,6 +822,9 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
     - **Creator:** Marc Chouinard
     - **Licence:** CC0 1.0
     - **Source URL:** https://stocksnap.io/photo/ipad-tablet-4SGERWWL1U
+- **Seller lead:** What Vehicle exception review gives a seller that a custom project does not.
+- **Layers subtitle:** How Vehicle exception review is layered: from the infrastructure it runs on to the customer's own rules.
+- **Source:** build: deck fit and editorial pass, 2026-12-10
 
 ### Provenance
 
