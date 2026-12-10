@@ -189,6 +189,22 @@ sys.exit(bfl.main([sys.argv[2], "--out", sys.argv[3]]))' "$FL_TOOLS" "$FL_FIX" "
     expect_absent "LibreOffice" "WARNING"
     ;;
 esac
+# The Area column holds its longest word with 6pt to spare on every rung: Pages broke
+# "Investigatio / n" at 1pt (2026-12-10).
+run_case "the Area column leaves 6pt past its longest word" 0 \
+  "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import build_feature_list as bfl
+m = bfl.Measurer()
+rows = [{"area": "Investigation"}, {"area": "Change drafting"}]
+for mode, tier in (("compact", False), ("full", True), ("full", False)):
+    _headers, widths = bfl.layout(mode, tier, rows, m, 7.5)
+    word = m.length("Investigation", 7.5, bfl.BODY_FONT, True) * 20
+    room = widths[0] - bfl.CELL_MAR["left"] - bfl.CELL_MAR["right"] - word
+    assert room >= 119, (mode, tier, widths[0], round(room))
+    assert sum(widths) == 10250, (mode, tier, sum(widths))
+print("area column ok")' "$FL_TOOLS"
+expect "area column" "area column ok"
 
 # The first deny-list entry, used wherever a test needs a name that must not ship.
 DENY_NAME="$(sed -e 's/#.*//' -e 's/^~//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \

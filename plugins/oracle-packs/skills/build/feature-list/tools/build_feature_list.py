@@ -162,6 +162,9 @@ HEADERS_COMPACT = ["Area", "Category", "Features", "Standard customization scope
 # which Word breaks mid-word rather than overflow. The build widens it to the longest word it has
 # to hold, within these bounds, and takes the difference from the Features column.
 AREA_W_MIN, AREA_W_MAX = 1000, 1500
+# Room left past the measured word and the cell margins. Pages, which verifies the page, sets a
+# word wider than that sum: at 1pt of room it broke "Investigation" at 7.5pt (2026-12-10).
+AREA_AIR_DXA = 120                      # 6pt
 
 CELL_MAR = {"top": 16, "left": 80, "bottom": 16, "right": 65}   # dxa
 MIN_ROW_DXA = 300
@@ -682,7 +685,7 @@ def layout(mode, tier_column, rows, measurer, size):
     words = [word for entry in rows for word in str(entry["area"]).split()]
     if words:
         widest = max(measurer.length(word, size, BODY_FONT, True) for word in words)
-        needed = int(widest * 20) + CELL_MAR["left"] + CELL_MAR["right"] + 20   # +1pt of air
+        needed = int(widest * 20) + CELL_MAR["left"] + CELL_MAR["right"] + AREA_AIR_DXA
         wanted = max(AREA_W_MIN, min(AREA_W_MAX, needed))
         shift = wanted - widths[area_col]
         if shift > 0:                          # never starve the Features column to do it

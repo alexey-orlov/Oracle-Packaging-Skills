@@ -87,11 +87,13 @@ available` — both totalling 10250 dxa, so the table occupies the same measure 
 builder adds the tier column when every feature carries `tier_first_available`; `--no-tier-column`
 forces the reference layout. Compact mode has its own four-column set (1000 / 1500 / 5400 / 2350).
 
-**The Area column sizes itself** to the longest single word in any area name, between 1000 and 1500
-dxa, taking the difference from the Features column so the table's measure never changes. Area
-names are short and their words are long — "normalization", "Optimization" — and a word wider than
-its column is broken mid-word rather than overflowed, which is what "Signal intake & normalizatio /
-n" looked like before the column learned to fit it.
+**The Area column sizes itself** to the longest single word in any area name, plus the cell margins
+and 6pt of room, between 1000 and 1500 dxa, taking the difference from the Features column so the
+table's measure never changes. Area names are short and their words are long — "normalization",
+"Optimization", "Investigation" — and a word wider than its column is broken mid-word rather than
+overflowed, which is what "Signal intake & normalizatio / n" looked like before the column learned
+to fit it. The 6pt is for Pages, which sets a word wider than its measured width: at 1pt it still
+broke "Investigatio / n".
 
 Merging is what makes the matrix readable: only the first row of a group carries text, and the
 group reads as one block down the page. The builder also shades continuation cells, so the column
