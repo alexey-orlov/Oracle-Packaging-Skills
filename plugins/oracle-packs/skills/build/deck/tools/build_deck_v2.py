@@ -1190,6 +1190,35 @@ class Build:
             ax, _, aw, _ = ex.frame_in(app)
             ex.set_frame(infra, x=ax, w=aw)
             c_x, c_w = new_x, new_w
+        elif plan["sources"]:
+            # A system name wider than the exemplar's column ("Customer Data
+            # Management", the catalog's short name, 2026-12-10) widens the column to
+            # fit it on one line, never past the width that leaves the platform its
+            # minimum. The container gives up the difference from its left edge; the
+            # corridor between them, where the arrow labels sit, keeps its width.
+            from deckkit import text_width_in
+            tf = node_proto.text_frame
+            pad = ex.to_in(tf.margin_left) + ex.to_in(tf.margin_right)
+            pt = ex.run_pt(node_proto, 0, 0) or 15.0
+            bold = bool(ex.run_bold(node_proto, 0, 0))
+            need = max(text_width_in(clean(n["system"]), pt, bold) for n in plan["sources"]) + pad + 0.02
+            gap = c_x - (n_x + n_w)
+            want = min(need, right_edge - n_x - gap - self.PLATFORM_MIN_W)
+            if want > n_w + 1e-6:
+                col_w = want
+                new_x = n_x + col_w + gap
+                new_w = right_edge - new_x
+                k = new_w / c_w
+                inside = [app, engine, infra] + [
+                    ex.find_id(slide, sid) for sid in (s.get("architecture.engine_arrows") or [])]
+                for shp in inside:
+                    if shp is None:
+                        continue
+                    x, _, w, _ = ex.frame_in(shp)
+                    ex.set_frame(shp, x=new_x + (x - c_x) * k, w=w * k)
+                ex.set_frame(container, x=new_x, w=new_w)
+                ex.set_frame(node_proto, w=col_w)
+                c_x, c_w = new_x, new_w
 
         # The platform's three blocks keep the exemplar's pads and gaps; a block
         # whose text needs more room grows, and the container grows with it.

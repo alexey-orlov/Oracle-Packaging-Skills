@@ -1245,6 +1245,46 @@ spans = sorted((sh.top, sh.top + sh.height) for sh in labels)
 over = sum(1 for a, b in zip(spans, spans[1:]) if b[0] < a[1])
 print("%d label(s) overlap the next" % over)
 sys.exit(1 if over else 0)' "$CROWD/workforce-optimization-sales-deck.pptx"
+      # A system name wider than the reference's column widens the column, so the
+      # name keeps one line (2026-12-10: "Customer Data Management" on slide 8).
+      LONG="$WORK/longname"
+      mkdir -p "$LONG"
+      cp "$WORK/pack/pack-spec.md" "$LONG/pack-spec.md"
+      "$PY" - "$TOOLS" "$LONG/pack-spec.md" <<'PYLONG'
+import json, subprocess, sys
+tools, path = sys.argv[1], sys.argv[2]
+def get(key):
+    out = subprocess.run([sys.executable, tools + "/packspec.py", "get", path, key],
+                         check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+names = ["Oracle Fusion Customer Data Management", "Desk two"]
+for side, data in (("inputs", "records in"), ("outputs", "changes back")):
+    model = get("architecture." + side)[0]
+    value = [dict(model, system=n, data=data) for n in names]
+    subprocess.run([sys.executable, tools + "/packspec.py", "set", path,
+                    "architecture." + side, json.dumps(value)], check=True, capture_output=True)
+PYLONG
+      "$PY" "$PLUGIN/skills/build/deck/tools/build_deck_v2.py" "$LONG/pack-spec.md" --out "$LONG" \
+        --fit-report > "$LONG/fit.txt" 2>&1
+      run_case "a long system name widens its column and keeps one line" 0 \
+        "$PY" -c 'import sys
+from pptx import Presentation
+if "OVER s 8 architecture.source" in open(sys.argv[2], encoding="utf-8").read():
+    sys.exit("a system name still needs more than one line")
+def walk(shapes):
+    for sh in shapes:
+        if sh.shape_type == 6:
+            yield from walk(sh.shapes)
+        else:
+            yield sh
+slide = Presentation(sys.argv[1]).slides[7]
+box = [sh for sh in walk(slide.shapes) if sh.has_text_frame
+       and sh.text_frame.text.strip() == "Oracle Fusion Customer Data Management"]
+if not box:
+    sys.exit("the long system box is missing")
+w = box[0].width / 914400
+print("column %.2f in" % w)
+sys.exit(0 if w > 2.7 else 1)' "$LONG/workforce-optimization-sales-deck.pptx" "$LONG/fit.txt"
       run_case "the subline takes an before a vowel" 0 \
         "$PY" -c 'import sys
 sys.path.insert(0, sys.argv[1])
