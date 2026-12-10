@@ -54,7 +54,7 @@ Engineers review and approve instead of searching: agents in their existing AI t
 
 ## Who buys it
 
-Heads of customer applications whose one team keeps the Oracle customer-service and sales apps running and changes them, while business requests queue behind incidents.
+Heads of customer applications whose one team runs and changes them.
 
 - **Buyer roles:** Head of customer applications; CRM or customer-experience platform owner; IT director for customer systems; Apps delivery manager
 - **Buyer roles, operator:** Support engineer; Developer; Business analyst; Product owner
@@ -260,12 +260,12 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
 | Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion Customer Data Management | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Fusion CDM | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### 1. Take in the work
 
@@ -354,11 +354,11 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
 | Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Oracle CPQ | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -380,30 +380,30 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
 | Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Oracle Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion Customer Data Management | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Fusion CDM | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### Stack, top to bottom
 
 | Layer | Name | Vendor | Items | Summary | Label | Catalog id | Note |
 |---|---|---|---|---|---|---|---|
 | Application | Application management agents by SoftServe | SoftServe | Connectors to the apps; Agent instructions for investigation; Agent instructions for change drafting; Approvals and audit log | traces failures and drafts each change for approval | Built with the team in its first engagement |  |  |
-| Agent tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Microsoft, OpenAI or Oracle | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | whichever one the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
+| Agent tool | Microsoft Copilot · OpenAI Codex · Oracle AI Agent Studio for Fusion Applications | Customer's choice | Microsoft Copilot; OpenAI Codex; Oracle AI Agent Studio for Fusion Applications | whichever one the company already licenses |  | `oracle-ai-agent-studio` | One of the three, whichever the company licenses. Oracle AI Agent Studio for Fusion Applications fits a company on Fusion apps; Microsoft Copilot and OpenAI Codex are not Oracle products and have no catalog id. |
 | Infrastructure | Oracle Cloud Infrastructure | Oracle | Oracle Integration; Identity and Access Management; Object Storage | runs the connectors, approvals and audit log |  | `oci` |  |
 
 ### Outputs
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Team's work board | Azure DevOps or Jira | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
 | Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle Configure, Price, Quote (CPQ) | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Oracle CPQ | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion Customer Data Management | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -492,7 +492,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **Note:** Moves first and predicts changes delivered per month; prints only as a second line beneath it.
 - **Source:** proposal-deck slide 2; user:2026-12-10
 
-### Diagnoses the engineers accept
+### diagnoses accepted
 
 - **Kind:** technical
 - **Formula:** Agent diagnoses the engineers accept as correct ÷ diagnoses reviewed, on the agreed cases
@@ -501,7 +501,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **Note:** Proof acceptance only.
 - **Source:** user:2026-12-10
 
-### Build tasks the product owner accepts without rewrite
+### build tasks used as written
 
 - **Kind:** technical
 - **Formula:** Drafted build tasks the product owner accepts with no rewrite of their acceptance criteria ÷ build tasks drafted, on the agreed requests
@@ -510,7 +510,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 - **Note:** Proof acceptance only.
 - **Source:** user:2026-12-10
 
-### No change applied without approval
+### no unapproved change
 
 - **Kind:** technical
 - **Formula:** Changes applied without a recorded, named approval; must be zero
@@ -522,7 +522,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 ## Packages
 
 - **Status:** The proof of value's length and fee follow the owner's rule for a pack with no delivered project (user:2026-12-10); the Integration and Scaling packages are priced after the proof.
-- **Anchor line:** Runs on the customer's Oracle Integration, beside Oracle B2C Service and whichever of Oracle Configure, Price, Quote (CPQ), Oracle Intelligent Advisor and Oracle Fusion Customer Data Management it runs.
+- **Anchor line:** Runs on the company's Oracle Integration, beside Oracle B2C Service and its other Oracle apps.
 - **Value for Oracle and NVIDIA:** The agents reach the apps through Oracle Integration, the controlled gateway. The team gets more out of its Oracle customer-service and sales apps instead of replacing them.
 - **Value for the client:** Engineers approve the cause and the fix instead of checking each app by hand. More of the team's week can then go to the changes the business asked for.
 - **Legend:** ◐ partial · ● included · ●● advanced · — not in this package
@@ -531,7 +531,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 ### PoV Jumpstart · S
 
 - **Id:** pov
-- **Scope:** The team's own recent tickets and error reports, replayed with agents in its AI tool: a baseline and a measured result.
+- **Scope:** The team's past tickets, replayed.
 - **Duration label:** 5 weeks
 - **Duration note:** Indicative length for a pack with no delivered project; confirmed at scoping.
 - **What you get:**
