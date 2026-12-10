@@ -1459,8 +1459,64 @@ repeats = [(n, l) for n, l in tiles if l and same(n, l)]
 print(f"repeated: {repeats}" if repeats else f"{len(tiles)} figure-less tile(s), none repeats its name")
 sys.exit(0 if tiles and not repeats else 1)
 EOF
+    # the same page names each metric once: with no figures the tiles name the metrics,
+    # so the solution's chips would say them a second time (2026-12-10)
+    run_case "a figure-less one-pager names each metric once" 0 \
+      "$PY" - "$WORK/figureless" <<'EOF'
+import html, os, re, sys
+page = open(os.path.join(sys.argv[1], "op", "workforce-optimization-one-pager-partner_print.html"),
+            encoding="utf-8").read()
+plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).replace("↑", "").replace("↓", "").strip().casefold()
+tiles = {plain(t) for t in re.findall(r'<div class="num num-text">(.*?)</div>', page, re.S)}
+chips = [plain(c) for c in re.findall(r'<div class="kpi">(.*?)</div>', page, re.S)]
+twice = [c for c in chips if c in tiles]
+print(f"named twice: {twice}" if twice else f"{len(tiles)} tile(s), {len(chips)} chip(s), none named twice")
+sys.exit(0 if tiles and not twice else 1)
+EOF
   fi
 fi
+
+# A second source rides the strip's first box after "with": a common noun keeps the
+# lower case the brief writes it in, a product name or an acronym its capitals
+# (2026-12-10: "with Tills, site controllers and booking systems").
+run_case "a source named after 'with' keeps the brief's own case" 0 \
+  env PYTHONPATH="$TOOLS:$PLUGIN/skills/build/one-pager/tools" "$PY" -c 'import sys
+import build_one_pager as op
+spec = {"workflow": {"inputs": ["Read from the tills and the booking systems."]},
+        "source": "request-form; oracle-fusion-scm export", "contacts": {"x": "someone@oracle.com"}}
+words = op._prose_words(spec)
+bad = []
+if op._inline_name("Tills, site controllers and booking systems", words) != "tills, site controllers and booking systems":
+    bad.append("a common noun kept its capital")
+if op._inline_name("Oracle Fusion Cloud SCM", words) != "Oracle Fusion Cloud SCM":
+    bad.append("a product name lost its capital")
+if op._inline_name("OCI Object Storage", words) != "OCI Object Storage":
+    bad.append("an acronym changed")
+print("\n".join(bad) or "each name keeps the case the brief writes it in")
+sys.exit(1 if bad else 0)'
+# ... and the diagram check accepts that lower-case letter after "with" or "; " only
+run_case "the diagram check reads a source's lower-case first letter only after 'with'" 0 \
+  env PYTHONPATH="$TOOLS" "$PY" -c 'import sys
+import check_diagram as cd
+name = "Tills, site controllers and booking systems"
+bad = []
+if not cd.carried(name, "Site device and cameras with tills, site controllers and booking systems: sessions"):
+    bad.append("the rider form was refused")
+if not cd.carried(name, "with A: x; tills, site controllers and booking systems: y"): bad.append("a second rider was refused")
+if cd.carried(name, "Review the tills, site controllers and booking systems"): bad.append("a lower-case name elsewhere passed")
+print("\n".join(bad) or "exact everywhere but the rider form")
+sys.exit(1 if bad else 0)'
+
+# A timeline that only says "To be defined" prints as the grey to-be-defined price cells
+# beside it, not as a duration in value type (2026-12-10).
+run_case "a to-be-defined timeline prints like the price cells beside it" 0 \
+  env PYTHONPATH="$TOOLS:$PLUGIN/skills/build/one-pager/tools" "$PY" -c 'import sys
+import build_one_pager as op
+bad = [t for t in ({"duration_label": "To be defined"}, {"duration_label": "to be defined."}, {})
+       if op.duration(t) != op.TBD]
+if op.duration({"duration_label": "6 weeks"}) != "6 weeks": bad.append("a real duration changed")
+print(bad or "to-be-defined timelines print as the price cells do")
+sys.exit(1 if bad else 0)'
 
 # ------------------------------------------ the figure-less metric caveat, one wording
 # Where no cleared figure stands, the deck's proof tiles, the one-pager's strip and the

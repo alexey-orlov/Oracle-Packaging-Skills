@@ -158,11 +158,22 @@ def clean_html(fragment: str) -> str:
 # the checks
 # ---------------------------------------------------------------------------
 
+def carried(name: str, blob: str) -> bool:
+    """The name as the model spells it. The one exception: on the one-pager's strip a
+    second source rides the first box after "with" (or after "; " when there are more),
+    where a common noun takes a lower-case first letter ("with tills, site controllers …").
+    Anywhere else the spelling is exact, so a renamed system is still caught."""
+    if name in blob:
+        return True
+    inline = name[:1].lower() + name[1:]
+    return inline != name and re.search(r"(?:\bwith |; )" + re.escape(inline), blob) is not None
+
+
 def check(artifact: str, found: dict, must_carry, must_label, names: set,
           findings: list) -> None:
     blob = "\n".join(found["texts"])
     for name in sorted(must_carry):
-        if name not in blob:
+        if not carried(name, blob):
             findings.append(f"{artifact}: the model's \"{name}\" is not on the picture "
                             f"(exactly, as the model spells it)")
     for label in sorted(must_label):

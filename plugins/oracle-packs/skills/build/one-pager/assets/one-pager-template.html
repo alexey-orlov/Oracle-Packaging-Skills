@@ -76,10 +76,10 @@
   /* ---------- PITCH ROW ---------- */
   .pitch { display: grid; grid-template-columns: 57.5% 39.5%; column-gap: 3%; align-items: stretch; }
   .block + .block { margin-top: 3.8mm; }
-  .arch { display: grid; grid-template-columns: 25mm 1fr 54mm; column-gap: 2mm; margin-top: 2.2mm; align-items: stretch; }
+  .arch { display: grid; grid-template-columns: fit-content(32mm) 1fr 54mm; column-gap: 2mm; margin-top: 2.2mm; align-items: stretch; }
   .arch .ofs { background: #EDF0F2; border-radius: 1.8mm; padding: 1.8mm 2mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
   .arch .ofs b { font-size: 7.2pt; line-height: 1.2; }
-  .arch .ofs-col { display: flex; flex-direction: column; gap: 2.4mm; }
+  .arch .ofs-col { display: flex; flex-direction: column; gap: 2.4mm; min-width: 25mm; }
   .arch .ofs-col .ofs { flex: 1; }
   .arch .ofs small { font-size: 6.2pt; color: #4C5156; line-height: 1.25; display: block; margin-top: 0.8mm; }
   .arch .pipes { display: flex; flex-direction: column; justify-content: center; gap: 2.4mm; }

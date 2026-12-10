@@ -2,7 +2,7 @@
 
 **What this is.** The approved deck condensed onto one A4 page, rendered from the spec as HTML and printed to PDF; never a second source of truth.
 
-**The page, in order.** Hero: the family name as eyebrow, the external name variant, the full one-liner, the approved photograph faded behind the right 46%; pitch, two columns: the problem (a lead and three bullets), the solution (the reframe, three outcome chips, the mechanism in two sentences) and the architecture strip; beside it, "Why it sells: for <partner> account teams" and a "Where it applies" chip row; the proof strip; the packages table: three tiers, prices, timeline, capability rows as glyphs, the legend and the price footnote; the closing question, the offer and the named contact. No technology-stack section, no full feature matrix.
+**The page, in order.** Hero: the family name as eyebrow, the external name variant, the full one-liner, the approved photograph faded behind the right 46%; pitch, two columns: the problem (a lead and three bullets), the solution (the reframe, three outcome chips unless the strip's tiles already name those metrics, the mechanism in two sentences) and the architecture strip; beside it, "Why it sells: for <partner> account teams" and a "Where it applies" chip row; the proof strip; the packages table: three tiers, prices, timeline, capability rows as glyphs, the legend and the price footnote; the closing question, the offer and the named contact. No technology-stack section, no full feature matrix.
 
     shared/tools/py one-pager/tools/build_one_pager.py <spec> --out <dir> --channel <channel> [--hero <image>]
 

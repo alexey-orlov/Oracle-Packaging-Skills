@@ -272,7 +272,9 @@ def duration(tier, footnote_mark="*"):
     """A package's duration, as every artifact prints it (shared/tools/specfmt.py).
     An indicative length carries the same mark as an indicative price, as on the deck."""
     text = specfmt.duration_text(tier)
-    if not text:
+    if not text or text.strip().rstrip(".").casefold() == "to be defined":
+        # a label that only says the length is not set yet prints as the price cells
+        # beside it do, not as a duration (2026-12-10: "To be defined" under "to be defined")
         return TBD
     mark = f'<sup class="fnmark">{footnote_mark}</sup>' if specfmt.duration_is_indicative(tier) else ""
     return f"{html.escape(text)}{mark}"
@@ -422,6 +424,13 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
                           "label": label})
         if not caveats:
             caveats.append(specfmt.FIGURELESS_CAVEAT)   # once, under the strip, not per tile; the executive summary's words
+        # The figure-less tiles name the metrics where the figures will stand; the
+        # solution's chips would name the same ones a second time on the same page, so
+        # they go and the tiles keep the names (2026-12-10). Chips that say something
+        # the tiles do not are kept.
+        named = {str(st["figure"]).casefold() for st in stats}
+        if stats and chips and all(str(c["label"]).strip().casefold() in named for c in chips):
+            chips = []
     # A caveat every tile's label already carries in brackets ("… (estimated)") is not
     # said again under the strip; the page's own override always prints.
     caveat = op.get("proof_caveat") or (caveats[0] if caveats else None)
@@ -633,6 +642,32 @@ def architecture_model(spec, channel="partner_print"):
 MAX_DEST_BOXES = 2          # what the strip's left column holds without crushing the boxes
 
 
+def _prose_words(spec):
+    """Every word the brief writes in lower case in its prose. Ids, slugs, file names and
+    addresses are left out (a word joined to a hyphen, underscore, dot or digit is not prose)."""
+    words, stack = set(), [spec]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and " " in item:
+            words.update(re.findall(r"(?<![\w.@/-])[a-z]+(?![\w.@/-])", item))
+    return words
+
+
+def _inline_name(name, prose_words):
+    """A system's name inside a sentence ("with tills, site controllers and …"). Its
+    first letter goes to lower case only where the brief itself writes that word in lower
+    case: a common noun then reads as one, while a product name, which the brief always
+    capitalizes, keeps its capital (2026-12-10: "with Tills, site controllers …")."""
+    first = re.match(r"[A-Za-z]+", name or "")
+    if first and first.group(0)[1:].islower() and first.group(0).lower() in prose_words:
+        return name[0].lower() + name[1:]
+    return name
+
+
 def _flow_from_architecture(spec, channel="partner_print"):
     """The architecture strip: source box(es) left, every destination-only system
     stacked under them, two labelled pipes, the OCI box right holding the app and
@@ -651,7 +686,9 @@ def _flow_from_architecture(spec, channel="partner_print"):
     # -- the sources. The strip has one pipe in, so the sources after the first ride
     # the box's own line with what they send: an unnamed source is a dropped box.
     sources = model["sources"]
-    others = [f"{s['name']}: {s['data']}" if (s["data"] and notes_on) else s["name"]   # names only when the page's notes are off; a colon, never an em-dash, in printed copy
+    prose = _prose_words(spec)
+    others = [f"{_inline_name(s['name'], prose)}: {s['data']}" if (s["data"] and notes_on)
+              else _inline_name(s["name"], prose)   # names only when the page's notes are off; a colon, never an em-dash, in printed copy
               for s in sources[1:]]
     source = {"name": sources[0]["name"],
               "note": ("with " + "; ".join(others)) if others else None}
@@ -740,11 +777,11 @@ BLOCK_PATTERNS = [
     ("hero.h1", "hero", r"<h1>(.*?)</h1>"),
     ("hero.h1-sub", "hero", r'<div class="h1-sub">(.*?)</div>'),
     ("hero.sub", "hero", r'<p class="sub">(.*?)</p>'),
-    ("problem.para", "pitch-left", r'<h2 class="sec">[^<]*</h2>\s*<p>(.*?)</p>'),
+    ("problem.para", "pitch-left", r'<h2 class="sec">(?!The solution)[^<]*</h2>\s*<p>(.*?)</p>'),
     ("problem.bullets", "pitch-left", r'<ul class="dash">(.*?)</ul>'),
     ("solution.heading", "pitch-left", r'<h2 class="sec">(The solution.*?)</h2>'),
     ("solution.chips", "pitch-left", r'<div class="kpis">(.*?)</div>\s*<p>'),
-    ("solution.para", "pitch-left", r'<div class="kpis">.*?</div>\s*<p>(.*?)</p>'),
+    ("solution.para", "pitch-left", r'<h2 class="sec">The solution[^<]*</h2>\s*(?:<div class="kpis">.*?</div>\s*)?<p>(.*?)</p>'),   # with or without the chips
     ("data-flow", "pitch-left", r'<div class="arch(?: [\w-]+)*">(.*)'),
     ("sell.bullets", "sell", r'<ul class="dash">(.*?)</ul>'),
     ("sell.chips", "sell", r'<div class="(?:chips|vert-lines)">(.*)'),
