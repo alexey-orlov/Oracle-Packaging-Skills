@@ -167,10 +167,10 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 | Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
 |---|---|---|---|---|---|---|---|
-| Vehicles and plates | Detect and track each vehicle, entry to exit | roadmap | pov | Reusable; camera zones set per site | (none) | Shown on scripted data in the demo; a ready-made vehicle model, evaluated on cars only, fine-tuned per network for trucks and trailers. | console-demo; .scratch/research/specificity.md (A1, A3, A4) |
-| Vehicles and plates | Read number plates in each country's format | roadmap | pov | Built per engagement: the plate reader trained for each new country | (none) | Shown on scripted data in the demo; the ready-made plate reader covers US and Chinese plates only. | console-demo; .scratch/research/specificity.md (A2) |
-| Vehicles and plates | Keep full video on site; send only events | roadmap | pov | Reusable; the site device sized to its camera count | engine | In the proposed architecture only. | architecture; explainer-video; .scratch/research/specificity.md (A5, A6) |
-| Watch list | Alert staff when a watch-listed plate arrives | roadmap | pov | Reusable; the list's rules set per network | (none) | New for the pack: the first control direct vendors offer. | research-brief: What the other vendors ship |
+| Vehicles and plates | Detect and track each vehicle, entry to exit | roadmap | pov | Reusable; camera zones set per site | (none) |  | console-demo; .scratch/research/specificity.md (A1, A3, A4) |
+| Vehicles and plates | Read number plates in each country's format | roadmap | pov | Built per engagement: the plate reader trained for each new country | (none) | Each new country's plates need a reader trained on a labelled set. | console-demo; .scratch/research/specificity.md (A2) |
+| Vehicles and plates | Keep full video on site; send only events | roadmap | pov | Reusable; the site device sized to its camera count | engine |  | architecture; explainer-video; .scratch/research/specificity.md (A5, A6) |
+| Watch list | Alert staff when a watch-listed plate arrives | roadmap | pov | Reusable; the list's rules set per network | (none) |  | research-brief: What the other vendors ship |
 
 ### Visits and records
 
@@ -182,10 +182,10 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 | Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
 |---|---|---|---|---|---|---|---|
-| Sessions and records | Tie each vehicle to its service session | roadmap | pov | Reusable; a zone per pump, charger, bay or gate | (none) | Shown on scripted data in the demo. | console-demo; .scratch/research/specificity.md (B1) |
-| Sessions and records | Take in sessions, payments, cards and appointments | roadmap | pov | Built per engagement: a connector per site controller, till or yard system | (none) | Scripted data in the demo. File exports in the proof of value; live connectors in the Integration package. | .scratch/research/specificity.md (B2, B3) |
-| Matching | Match each visit to its payment or record | roadmap | pov | Built per engagement: the matching rules per site | use_case | Shown on scripted data in the demo, where the provider's back office held the logic. | console-demo; explainer-video; .scratch/research/specificity.md (B4, B5, B6) |
-| Matching | Know each session's payment mode | roadmap | pov | Reusable; the modes set per network | (none) | New for the pack: prepaid, pay at the pump, fleet card or account. | research-brief: What happens when things go wrong |
+| Sessions and records | Tie each vehicle to its service session | roadmap | pov | Reusable; a zone per pump, charger, bay or gate | (none) |  | console-demo; .scratch/research/specificity.md (B1) |
+| Sessions and records | Take in sessions, payments, cards and appointments | roadmap | pov | Built per engagement: a connector per site controller, till or yard system | (none) | File exports in the proof of value; live connectors in the Integration package. | .scratch/research/specificity.md (B2, B3) |
+| Matching | Match each visit to its payment or record | roadmap | pov | Built per engagement: the matching rules per site | use_case |  | console-demo; explainer-video; .scratch/research/specificity.md (B4, B5, B6) |
+| Matching | Know each session's payment mode | roadmap | pov | Reusable; the modes set per network | (none) |  | research-brief: What happens when things go wrong |
 
 ### Exceptions and review
 
@@ -194,15 +194,15 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - Alert thresholds per site
   - Escalation roles and the alert channel per network
 
-| Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
-|---|---|---|---|---|---|---|---|
-| Alerts | Flag a visit with no matching record | partial | pov | Reusable | use_case |  | console-demo; .scratch/research/specificity.md (D1, D4) |
-| Alerts | Clear an alert when a late payment arrives | partial | pov | Reusable | (none) |  | console-demo; .scratch/research/specificity.md (D2, D3) |
-| Alerts | Measure and tune false alerts per site | roadmap | pov | Reusable; thresholds set per site | (none) | A pilot measure in the request form; absent from the demo. | request-form; .scratch/research/specificity.md (D5) |
-| Review | Review an alert with frames and payment re-check | partial | pov | Reusable; payment status comes through the site connector | (none) |  | console-demo; .scratch/research/specificity.md (E1, E2, E3) |
-| Review | Record the outcome, unable-to-pay cases kept separate | partial | pov | Reusable; outcome codes set per network | (none) | The demo records two outcomes; 'unable to pay' is new for the pack. | console-demo; research-brief: What the other vendors ship |
-| Review | Escalate to a manager or loss prevention | partial | pov | Reusable; roles set per network | (none) | One operator in the demo; the roles come from the request form. | console-demo; request-form; .scratch/research/specificity.md (E5, E9) |
-| Review | Push alerts to staff devices and the till | roadmap | integration | Built per engagement: the site's alert channel | (none) |  | architecture; .scratch/research/specificity.md (E7) |
+| Category | Feature | Status | From tier | Customization | Specificity | Source |
+|---|---|---|---|---|---|---|
+| Alerts | Flag a visit with no matching record | partial | pov | Reusable | use_case | console-demo; .scratch/research/specificity.md (D1, D4) |
+| Alerts | Clear an alert when a late payment arrives | partial | pov | Reusable | (none) | console-demo; .scratch/research/specificity.md (D2, D3) |
+| Alerts | Measure and tune false alerts per site | roadmap | pov | Reusable; thresholds set per site | (none) | request-form; .scratch/research/specificity.md (D5) |
+| Review | Review an alert with frames and payment re-check | partial | pov | Reusable; payment status comes through the site connector | (none) | console-demo; .scratch/research/specificity.md (E1, E2, E3) |
+| Review | Record the outcome, unable-to-pay cases kept separate | partial | pov | Reusable; outcome codes set per network | (none) | console-demo; research-brief: What the other vendors ship |
+| Review | Escalate to a manager or loss prevention | partial | pov | Reusable; roles set per network | (none) | console-demo; request-form; .scratch/research/specificity.md (E5, E9) |
+| Review | Push alerts to staff devices and the till | roadmap | integration | Built per engagement: the site's alert channel | (none) | architecture; .scratch/research/specificity.md (E7) |
 
 ### Safety alerts
 
@@ -213,8 +213,8 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 | Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
 |---|---|---|---|---|---|---|---|
-| Site safety | Flag a blocked pump, charger or bay | roadmap | pov | Reusable; the waiting limit set per site | (none) | Shown on scripted data in the demo; a waiting-time rule on the vehicle tracks, no new model (inferred). | console-demo; .scratch/research/specificity.md (F3, F4) |
-| Site safety | Flag a spill or smoke for staff | roadmap | integration | Built per engagement: a detection model per hazard | (none) | Scripted in the demo with no model; not a certified fire or spill detector. | console-demo; .scratch/research/specificity.md (F1, F2) |
+| Site safety | Flag a blocked pump, charger or bay | roadmap | pov | Reusable; the waiting limit set per site | (none) |  | console-demo; .scratch/research/specificity.md (F3, F4) |
+| Site safety | Flag a spill or smoke for staff | roadmap | integration | Built per engagement: a detection model per hazard | (none) | Needs a detection model per hazard; not a certified fire or spill detector. | console-demo; .scratch/research/specificity.md (F1, F2) |
 
 ### Evidence and recovery
 
@@ -223,11 +223,11 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - Which events keep frames, and for how long
   - The recovery route per country
 
-| Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
-|---|---|---|---|---|---|---|---|
-| Evidence | Keep each visit's frames, timeline and history | partial | pov | Reusable; which events keep frames set per site | (none) |  | console-demo; .scratch/research/specificity.md (C1, C2, C3, C4) |
-| Evidence | Export an evidence pack per case | roadmap | pov | Reusable; the pack's contents set per country | (none) | New for the pack; the frames and the visit record are already held. | research-brief: What the other vendors ship |
-| Recovery | Hand escalated cases to the recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | Debt collection itself stays with the partner. | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
+| Category | Feature | Status | From tier | Customization | Specificity | Source |
+|---|---|---|---|---|---|---|
+| Evidence | Keep each visit's frames, timeline and history | partial | pov | Reusable; which events keep frames set per site | (none) | console-demo; .scratch/research/specificity.md (C1, C2, C3, C4) |
+| Evidence | Export an evidence pack per case | roadmap | pov | Reusable; the pack's contents set per country | (none) | research-brief: What the other vendors ship |
+| Recovery | Hand escalated cases to the recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
 
 ### Network view and model upkeep
 
@@ -237,14 +237,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - Plate-data retention per country
   - How often models are retrained and released
 
-| Category | Feature | Status | From tier | Customization | Specificity | Note | Oracle product | Source |
-|---|---|---|---|---|---|---|---|---|
-| Network view | See losses, repeat offenders and false alerts | roadmap | integration | Reusable; views set per network | (none) |  | oracle-analytics-cloud | .scratch/research/specificity.md (G3); research-brief: What the other vendors ship |
-| Network view | Bring every site's events and outcomes together | roadmap | pov | Built per engagement: each network's sources mapped | (none) | In the proposed architecture only. | oracle-autonomous-ai-lakehouse | architecture; .scratch/research/specificity.md (G1, G6) |
-| Model upkeep | Retrain models on the network's own outcomes | roadmap | integration | Reusable; labelling rules set per network | (none) | Training and the model catalog are in the proposed architecture; labelling from outcomes is new. | oci-data-science | architecture; .scratch/research/specificity.md (H1, H2, H3) |
-| Model upkeep | Version models; stamp each alert's model | roadmap | integration | Reusable; acceptance thresholds set per network | (none) |  | oci-data-science | architecture; request-form; .scratch/research/specificity.md (H4, H5, H8) |
-| Model upkeep | Release models in stages; watch for drift | roadmap | integration | Built per engagement: packaging and release for the site devices | engine | The provider's job in the source case; rollback included. |  | architecture; .scratch/research/specificity.md (H6, H7, H9) |
-| Data rules | Keep plate data under each country's rules | roadmap | pov | Reusable; retention and redaction set per country | (none) | Retention, redaction of faces and other plates in training frames, an access log. |  | .scratch/research/specificity.md (G7, G8); research-brief: What happens when things go wrong |
+| Category | Feature | Status | From tier | Customization | Specificity | Oracle product | Source |
+|---|---|---|---|---|---|---|---|
+| Network view | See losses, repeat offenders and false alerts | roadmap | integration | Reusable; views set per network | (none) | oracle-analytics-cloud | .scratch/research/specificity.md (G3); research-brief: What the other vendors ship |
+| Network view | Bring every site's events and outcomes together | roadmap | pov | Built per engagement: each network's sources mapped | (none) | oracle-autonomous-ai-lakehouse | architecture; .scratch/research/specificity.md (G1, G6) |
+| Model upkeep | Retrain models on the network's own outcomes | roadmap | integration | Reusable; labelling rules set per network | (none) | oci-data-science | architecture; .scratch/research/specificity.md (H1, H2, H3) |
+| Model upkeep | Version models; stamp each alert's model | roadmap | integration | Reusable; acceptance thresholds set per network | (none) | oci-data-science | architecture; request-form; .scratch/research/specificity.md (H4, H5, H8) |
+| Model upkeep | Release models in stages; watch for drift | roadmap | integration | Built per engagement: packaging and release for the site devices | engine |  | architecture; .scratch/research/specificity.md (H6, H7, H9) |
+| Data rules | Keep plate data under each country's rules | roadmap | pov | Reusable; retention and redaction set per country | (none) |  | .scratch/research/specificity.md (G7, G8); research-brief: What happens when things go wrong |
 
 ## Workflow
 
