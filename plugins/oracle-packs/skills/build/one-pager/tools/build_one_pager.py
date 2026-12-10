@@ -232,7 +232,8 @@ def as_points(raw):
 
 # An absent price or duration is one grey label-sized line, never the value's own type:
 # "to be defined" set in bold price type read as a price (the DHL one-pager, 2026-09-23).
-TBD = '<span class="tbd">to be defined</span>'
+# The words are the deck's and the editorial card's, capital and all (2026-12-10).
+TBD = '<span class="tbd">To be defined</span>'
 
 
 NBSP = "\u00a0"

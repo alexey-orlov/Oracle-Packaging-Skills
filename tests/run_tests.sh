@@ -1514,6 +1514,7 @@ run_case "a to-be-defined timeline prints like the price cells beside it" 0 \
 import build_one_pager as op
 bad = [t for t in ({"duration_label": "To be defined"}, {"duration_label": "to be defined."}, {})
        if op.duration(t) != op.TBD]
+if ">To be defined<" not in op.TBD: bad.append("the cell does not read as the deck and the editorial card: %r" % op.TBD)
 if op.duration({"duration_label": "6 weeks"}) != "6 weeks": bad.append("a real duration changed")
 print(bad or "to-be-defined timelines print as the price cells do")
 sys.exit(1 if bad else 0)'
