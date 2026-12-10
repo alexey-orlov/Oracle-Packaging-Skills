@@ -260,12 +260,12 @@ Heads of customer applications whose one team runs and changes them.
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Azure DevOps or Jira | the team's work board | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
-| Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion CDM | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | tickets, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
+| Oracle B2C Service | the customer-service app | service records, rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
+| Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
+| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Fusion CDM | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### 1. Take in the work
 
@@ -327,10 +327,10 @@ Heads of customer applications whose one team runs and changes them.
 
 - **Actor:** human
 - **Human in the loop:** yes
-- **Role:** Approver
+- **Role:** Change owner
 - **Covers:** one change at a time; each card shows its consequence and whether it can be undone; the owning role approves: the engineer, the data steward (the person who owns customer data) for record merges, the release manager for releases; the approver is never the requester; routing by role arrives in the Integration package
 - **Description:** Each change waits for a named person, one at a time. The role that owns that kind of change approves it: an engineer, the data steward (the person who owns customer data) for customer-record merges, the release manager for releases, and never the person who asked for it. In the proof of value the engineer reviews every draft; routing by role comes with the Integration package.
-- **If it fails:** Rejected: nothing changes; the draft returns to the engineer.
+- **If it fails:** If rejected, nothing changes in the apps.
 - **Vertical differences:**
   - **Utilities:** merge requests for a priority-support customer's records go to the data steward
   - **Public sector:** changes to entitlement rules need the policy owner's sign-off
@@ -354,11 +354,11 @@ Heads of customer applications whose one team runs and changes them.
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Azure DevOps or Jira | the team's work board | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
-| Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle CPQ | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Azure DevOps or Jira | the team's work board | tasks, tests, defects | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Oracle B2C Service | test site first | notes, status, templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
+| Oracle CPQ | test site | re-priced quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -380,12 +380,12 @@ Heads of customer applications whose one team runs and changes them.
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Azure DevOps or Jira | the team's work board | tickets, change requests, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
-| Oracle B2C Service | the customer-service app | service records, message templates, business rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
-| Oracle Integration | the integration platform joining the apps | integration runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
-| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules, rate tables | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Intelligent Advisor | where eligibility rules live; optional | rule decisions and rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
-| Oracle Fusion CDM | the master record of each customer; optional | customer records and suspected duplicates | masked record exports in the proof of value; read-only API connector in the Integration package |
+| Azure DevOps or Jira | the team's work board | tickets, past cases | export of the team's recent tickets in the proof of value; read-only API connector in the Integration package |
+| Oracle B2C Service | the customer-service app | service records, rules | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
+| Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
+| Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
+| Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Fusion CDM | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### Stack, top to bottom
 
@@ -399,11 +399,11 @@ Heads of customer applications whose one team runs and changes them.
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Azure DevOps or Jira | the team's work board | build tasks, defects, test cases, problem records | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
-| Oracle B2C Service | test site first | notes, status, draft message templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
-| Oracle CPQ | test site | re-priced quotes and test quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
+| Azure DevOps or Jira | the team's work board | tasks, tests, defects | drafts the team imports in the proof of value; created on approval through the connector in the Integration package |
+| Oracle B2C Service | test site first | notes, status, templates | drafted for the team to apply by hand in the proof of value; written on approval through the connector in the Integration package |
+| Oracle CPQ | test site | re-priced quotes | drafted for the team in the proof of value; re-priced on the test site on approval in the Integration package |
 | Oracle Integration | the failed runs | retries of failed runs | recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package |
-| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests for the data steward | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
+| Oracle Fusion CDM | the review queue of the data steward (the person who owns customer data) | merge requests | recommended only in the proof of value; raised on approval in the Integration package, never a one-click merge |
 
 ### Notes
 
@@ -654,7 +654,7 @@ Heads of customer applications whose one team runs and changes them.
 - **Context:** An apps team keeps a company's customer-service and sales apps running and changes them. Chasing failures across the apps breaks up project work, vague requests come back as rework after release, and engineers paste chat answers into code by hand.
 - **Delivered:** An engineer asks the agents why a customer's service request is stuck. They read the request, the record of each transfer between the apps behind it, the customer record and similar past cases, state the cause with a source for each claim, and draft the fix and its test. The engineer approves it, and every step is logged against the engineer and the ticket.
 - **Divergence from the pack:** The source is a draft proposal to the source customer, dated 4 December 2026, with a concept app on simulated data: a scripted mock, not a working system. Nothing is built or delivered, no connector was approved and nothing was measured. The proposal covers one operator's five Oracle apps, one board and one AI tool, a six-week activation, and four scenarios written in its own industry's terms. The pack generalizes to any team that runs two or more of these apps joined by Oracle Integration, in four industries, on Azure DevOps or Jira and any of three AI tools. It adds what the proposal left out: approval routing by role, a duplicate check before any retry, merges only as requests for the data steward, test cases for every change and a problem record when a cause recurs; the quarterly update check and starting on a failure alert go to the roadmap. It leaves out the proposal's later agents for business users. On print, the site and the demo the proof is an illustrative case on simulated data, never the source customer.
-- **Divergence line:** An illustrative case on simulated data; nothing is delivered or measured yet.
+- **Divergence line:** An illustrative case on simulated data; results come from the proof of value.
 - **Source:** proposal-deck; proposal-video; concept-app; owner-note; user:2026-12-10
 - **Proof headline:** Illustrative case: a stuck request traced across the apps and fixed on approval
 
