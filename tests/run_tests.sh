@@ -1191,6 +1191,23 @@ else
   say "  (skipped: python-pptx is not installed)"
 fi
 
+# A paragraph on the one-pager never ends on a line of one or two words: its last three
+# words are joined by no-break spaces. A short line (a chip, a label) is left alone.
+run_case "the one-pager keeps a paragraph's last three words together" 0 \
+  env PYTHONPATH="$TOOLS:$PLUGIN/skills/build/one-pager/tools" "$PY" -c 'import sys
+import build_one_pager as op
+nb = "\u00a0"
+long = "Teams check every bid and budget against what past projects took, record by record."
+want = "Teams check every bid and budget against what past projects took, record" + nb + "by" + nb + "record."
+bad = []
+if op.bind_tail(long) != want: bad.append("long line: %r" % op.bind_tail(long))
+if op.bind_tail("Research time down") != "Research time down": bad.append("a short line was bound")
+if op.bind_tail(None) is not None: bad.append("an absent value was changed")
+pts = op.bind_points([{"label": "A", "text": "file exports only during the proof"}])
+if pts[0]["text"] != "file exports only during" + nb + "the" + nb + "proof": bad.append("bullet: %r" % pts[0]["text"])
+print("\n".join(bad) or "tails bound")
+sys.exit(1 if bad else 0)'
+
 # ------------------------------------ the listing inserter writes the kit-links entry
 # Site round 12 moved every kit link into links.json at the site's root, and the
 # site's checker fails a product with no entry there, so the inserter writes one in

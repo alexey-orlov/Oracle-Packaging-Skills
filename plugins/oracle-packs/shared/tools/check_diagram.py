@@ -101,8 +101,8 @@ def read_deck(path: Path) -> dict:
 def read_one_pager(path: Path) -> dict:
     """The `.arch` strip: its box names, its notes and its two pipe labels."""
     page = path.read_text(encoding="utf-8", errors="replace")
-    match = re.search(r'<div class="arch">(.*?)\n\s*</div>\s*\n\s*\{\{/ data_flow \}\}',
-                      page, re.S) or re.search(r'<div class="arch">(.*)', page, re.S)
+    match = re.search(r'<div class="arch(?: [\w-]+)*">(.*?)\n\s*</div>\s*\n\s*\{\{/ data_flow \}\}',
+                      page, re.S) or re.search(r'<div class="arch(?: [\w-]+)*">(.*)', page, re.S)
     if not match:
         raise Dependency(f"{path.name} has no architecture strip (`<div class=\"arch\">`)")
     strip = match.group(1)

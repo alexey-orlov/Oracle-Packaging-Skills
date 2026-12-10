@@ -235,6 +235,25 @@ def as_points(raw):
 TBD = '<span class="tbd">to be defined</span>'
 
 
+NBSP = "\u00a0"
+
+
+def bind_tail(text, words: int = 3, at_least: int = 8):
+    """Keep a paragraph's last words on one line (no one- or two-word last line): the last
+    `words` words are joined by no-break spaces. Short lines are left alone."""
+    if not isinstance(text, str):
+        return text
+    parts = text.split(" ")
+    if len(parts) < at_least:
+        return text
+    return " ".join(parts[:-words]) + " " + NBSP.join(parts[-words:])
+
+
+def bind_points(points):
+    return [dict(p, text=bind_tail(p.get("text"), at_least=6)) if isinstance(p, dict) else p
+            for p in (points or [])]
+
+
 def money(block, footnote_mark="*"):
     """{value|range, currency, status, footnote} -> '~€2K*' / '€300–500K' / TBD.
     The amount is shared/tools/specfmt.py's, the same text the deck and the executive summary print."""
@@ -476,25 +495,25 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
         "hero_image": data_uri(hero) if hero else None,
         "hero": {"eyebrow": eyebrow(op, spec),   # the family name as on the site; a retired one is refused
                  "name": name, "subheading": subheading,
-                 "one_liner": (dig(spec, "one_liner.short") if op.get("sub") == "short" else None)
-                              or need(spec, "one_liner.full")},   # `one_pager.sub: short` — the deck cover's line, when the full one costs a row
+                 "one_liner": bind_tail((dig(spec, "one_liner.short") if op.get("sub") == "short" else None)
+                                        or need(spec, "one_liner.full"))},   # `one_pager.sub: short` — the deck cover's line, when the full one costs a row
         "problem": {"heading": op.get("problem_heading", "The problem"),
-                    "text": ps.get("problem", ""),
-                    "points": as_points(ps.get("problem_points")),
+                    "text": bind_tail(ps.get("problem", "")),
+                    "points": bind_points(as_points(ps.get("problem_points"))),
                     "has_points": bool(ps.get("problem_points"))},
         "solution": {"heading": f"The solution: {reframe}" if reframe else "The solution",
-                     "text": ps.get("solution", ""),
+                     "text": bind_tail(ps.get("solution", "")),
                      "chips": chips, "has_chips": bool(chips)},
         "data_flow": flow,
         "sell": {"heading": op.get("sell_heading", "Why it sells: for Oracle account teams"),
-                 "points": as_points(dig(spec, "packages.why_it_sells_for_the_partner")),
+                 "points": bind_points(as_points(dig(spec, "packages.why_it_sells_for_the_partner"))),
                  "has_points": bool(dig(spec, "packages.why_it_sells_for_the_partner"))},
         "verticals": {"label": op.get("verticals_label", "Where it applies"),
                       "items": verticals, "show": bool(verticals),
                       "as_chips": not any(v["line"] for v in verticals)},
         # the attribution is printed as a run-in prefix only when neither the logo nor the story
         # already carries it -- printing it twice costs words the page does not have
-        "proof": {"show": bool(stats), "story": story, "logo": data_uri(Path(logo)) if logo else None,
+        "proof": {"show": bool(stats), "story": bind_tail(story), "logo": data_uri(Path(logo)) if logo else None,
                   "attribution": attribution,
                   "attribution_inline": bool(attribution) and not logo
                   and str(customer if name_allowed and customer else descriptor).lower() not in (story or "").lower(),
@@ -638,6 +657,9 @@ def _flow_from_architecture(spec, channel="partner_print"):
     # The return pipe carries the primary result's label (the write-back's, else the first
     # destination's): that destination's box does not say it a second time.
     piped = None if writeback else (model["destinations"][0] if model["destinations"] else None)
+    if piped is not None and piped in only_receive:
+        # the box the return arrow ends at sits last in the column, level with that arrow
+        only_receive = [d for d in only_receive if d is not piped] + [piped]
     destinations = [{"name": d["name"],
                      "note": (d["data"] or None) if (notes_on and d is not piped) else None}
                     for d in only_receive[:MAX_DEST_BOXES]]
@@ -669,6 +691,7 @@ def _flow_from_architecture(spec, channel="partner_print"):
     return {
         "source": source,
         "destinations": destinations,
+        "to_dest": bool(piped is not None and len(only_receive) <= MAX_DEST_BOXES),   # the arrow back ends at its own box
         "to_platform_label": sources[0]["data"],
         "from_platform_label": primary["data"],
         "platform": {"label": platform_label, "boxes": boxes},
@@ -699,7 +722,7 @@ BLOCK_PATTERNS = [
     ("solution.heading", "pitch-left", r'<h2 class="sec">(The solution.*?)</h2>'),
     ("solution.chips", "pitch-left", r'<div class="kpis">(.*?)</div>\s*<p>'),
     ("solution.para", "pitch-left", r'<div class="kpis">.*?</div>\s*<p>(.*?)</p>'),
-    ("data-flow", "pitch-left", r'<div class="arch">(.*)'),
+    ("data-flow", "pitch-left", r'<div class="arch(?: [\w-]+)*">(.*)'),
     ("sell.bullets", "sell", r'<ul class="dash">(.*?)</ul>'),
     ("sell.chips", "sell", r'<div class="(?:chips|vert-lines)">(.*)'),
     ("proof.story", "proof", r'<div class="proof-head">.*?<p>(.*?)</p>'),

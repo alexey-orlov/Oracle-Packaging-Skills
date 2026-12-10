@@ -83,6 +83,10 @@
   .arch .ofs-col .ofs { flex: 1; }
   .arch .ofs small { font-size: 6.2pt; color: #4C5156; line-height: 1.25; display: block; margin-top: 0.8mm; }
   .arch .pipes { display: flex; flex-direction: column; justify-content: center; gap: 2.4mm; }
+  /* the result goes to a box of its own (no write-back): the arrow in leaves level with the source's
+     name and the arrow back ends level with the receiving box, the last one in the column */
+  .arch.to-dest .pipes { justify-content: space-between; padding-bottom: 3.1mm; }
+  .arch.to-dest .ofs-col .ofs.dest { flex: 0 0 auto; }
   .pipe-lbl { font-size: 6.1pt; color: #4C5156; text-align: center; margin-bottom: 0.8mm; line-height: 1.2; }
   .pipe { position: relative; height: 0.35mm; background: #4A8FBC; }
   .pipe.right::after { content: ""; position: absolute; right: -0.1mm; top: -1.4mm; border-left: 2.2mm solid #4A8FBC; border-top: 1.6mm solid transparent; border-bottom: 1.6mm solid transparent; }
@@ -202,7 +206,7 @@
           {{/ solution.has_chips }}
           <p>{{ solution.text }}</p>
           {{# data_flow }}
-          <div class="arch">
+          <div class="arch{{# to_dest }} to-dest{{/ to_dest }}">
             <div class="ofs-col">
               <div class="ofs"><b>{{ source.name }}</b>{{# source.note }}<small>{{ source.note }}</small>{{/ source.note }}</div>
               {{# destinations }}<div class="ofs dest"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div>{{/ destinations }}
