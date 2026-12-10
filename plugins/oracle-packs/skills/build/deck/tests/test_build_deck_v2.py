@@ -65,7 +65,7 @@ def texts(slide) -> str:
             for row in shp.table.rows:
                 for cell in row.cells:
                     out.append(cell.text)
-    return "\n".join(out)
+    return "\n".join(out).replace("\u00a0", " ")   # a no-break space reads as a space
 
 
 def rounded(slide) -> int:

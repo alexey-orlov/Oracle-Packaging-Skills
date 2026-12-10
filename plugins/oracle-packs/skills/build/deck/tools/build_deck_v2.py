@@ -96,6 +96,25 @@ def article(name) -> str:
     return "an" if first and first in "aeiou" else "a"
 
 
+NBSP = "\u00a0"
+
+
+def keep_whole(names, sep: str, max_words: int = 4, max_chars: int = 30) -> str:
+    """`names` joined by `sep`, each short name held on one line: its spaces become
+    no-break spaces, so a line breaks between names, never inside one (2026-12-10:
+    "Microsoft / Copilot" and "Object / Storage" on the architecture slide). A name
+    longer than `max_words` words or `max_chars` characters keeps its spaces, since
+    on its own it may need more than a line. The one-pager's strip does the same."""
+    out = []
+    for name in names:
+        name = clean(name)
+        if name and len(name.split()) <= max_words and len(name) <= max_chars:
+            name = name.replace(" ", NBSP)
+        if name:
+            out.append(name)
+    return sep.join(out)
+
+
 # --------------------------------------------------------------------------
 # Small text utilities (content only — nothing here touches formatting)
 # --------------------------------------------------------------------------
@@ -1042,12 +1061,13 @@ class Build:
         app_name, app_sub = model["app"]["name"], model["app"]["line"]
 
         engine_text = ex.find_id(slide, s["architecture.engine.text"])
-        engine_name = model["engine"]["name"]
+        # The dot stays with the name before it, so a line never opens on "·".
+        engine_name = keep_whole(model["engine"]["name"].split(" · "), NBSP + "· ")
         engine_sub = model["engine"]["line"]
 
         infra = ex.by_id(slide, s["architecture.infra"])
         infra_name = model["platform"]["label"]
-        infra_sub = ", ".join(model["platform"]["services"])
+        infra_sub = keep_whole(model["platform"]["services"], ", ")
 
         plan = self.flow_plan()
         geom = self.reflow_platform(slide, s, plan,
@@ -1124,7 +1144,8 @@ class Build:
                 continue
             pt = ex.run_pt(shp, i, 0) or 11.0
             bold = ex.run_bold(shp, i, 0)
-            total += wrap_count(clean(text), pt, inner, bold) * pt * 1.22 / 72.0
+            kept = re.sub(r"[^\S\u00a0]+", " ", str(text)).strip()   # no-break spaces stay
+            total += wrap_count(kept, pt, inner, bold) * pt * 1.22 / 72.0
         return total + pad_h
 
     def reflow_platform(self, slide, s: dict, plan: dict, boxes) -> dict:

@@ -382,7 +382,11 @@ class Doc:
 
     def __init__(self, path: str, lines, labels=None, assets=None, kind="text"):
         self.path = path
-        self.lines = list(lines)
+        # A no-break space holds a name on one line (the deck's architecture slide
+        # does it); for every check it is a space. One character for one, so every
+        # offset stays where it was.
+        self.lines = [str(line).replace("\u00a0", " ").replace("\u202f", " ")
+                      for line in lines]
         self.labels = labels or {}
         self.assets = assets or []
         self.kind = kind

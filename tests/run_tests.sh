@@ -1253,6 +1253,24 @@ assert b.article("Application management agents") == "an"
 assert b.article("Workforce optimization") == "a"
 assert b.article("") == "a"
 print("ok")' "$PLUGIN/skills/build/deck/tools"
+      run_case "a short product name never breaks across lines" 0 \
+        "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+sys.path.insert(0, sys.argv[2])
+import build_deck_v2 as b
+from deckkit import wrap_count, text_width_in
+nb = "\u00a0"
+got = b.keep_whole(["Oracle AI Agent Studio for Fusion Applications", "Microsoft Copilot",
+                    "OpenAI Codex"], nb + "\u00b7 ")
+assert got == ("Oracle AI Agent Studio for Fusion Applications" + nb + "\u00b7 Microsoft"
+               + nb + "Copilot" + nb + "\u00b7 OpenAI" + nb + "Codex"), repr(got)
+assert b.keep_whole(["Object Storage", "Identity and Access Management"], ", ") == (
+    "Object" + nb + "Storage, Identity" + nb + "and" + nb + "Access" + nb + "Management")
+# measured as PowerPoint sets it: a held pair moves to the next line whole
+w = (text_width_in("aaaa bbbb", 12) + text_width_in("aaaa bbbb cccc", 12)) / 2
+assert wrap_count("aaaa bbbb cccc dddd", 12, w) == 2
+assert wrap_count("aaaa bbbb" + nb + "cccc dddd", 12, w) == 3
+print("ok")' "$PLUGIN/skills/build/deck/tools" "$PLUGIN/shared/tools"
     else
       bad "the deck did not build from the fixture"
       DECK=""

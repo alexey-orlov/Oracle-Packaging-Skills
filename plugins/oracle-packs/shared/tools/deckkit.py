@@ -10,6 +10,7 @@ skill. One copy, in shared/tools, beside the spec loader it reads through.
 from __future__ import annotations
 
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -194,7 +195,9 @@ def wrap_count(s: str, pt: float, box_w_in: float, bold: bool = False) -> int:
     if box_w_in <= 0:
         return 999
     lines, cur = 1, ""
-    for word in s.split():
+    # A line breaks at a space, never at a no-break space: a name held whole with
+    # U+00A0 ("Microsoft Copilot") is measured as the one word PowerPoint keeps it.
+    for word in re.split(r"[^\S\u00a0]+", s.strip()):
         trial = word if not cur else cur + " " + word
         if text_width_in(trial, pt, bold) <= box_w_in:
             cur = trial

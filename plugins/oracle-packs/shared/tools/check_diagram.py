@@ -85,8 +85,9 @@ def read_deck(path: Path) -> dict:
                     continue
                 if not shape.has_text_frame:
                     continue
-                paragraphs = [p.text.strip() for p in shape.text_frame.paragraphs
-                              if p.text.strip()]
+                # A no-break space only holds a name on one line; it is still a space.
+                paragraphs = [p.text.replace("\u00a0", " ").strip()
+                              for p in shape.text_frame.paragraphs if p.text.strip()]
                 if not paragraphs:
                     continue
                 texts.extend(paragraphs)
