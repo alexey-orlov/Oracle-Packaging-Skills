@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Lay the candidates out as one labelled sheet the owner can look at.
 
-    contact_sheet.py <dir> --out <sheet.png> [--label-from json] [--title "..."]
-                     [--max-width 2400] [--slots today,tomorrow]
+    contact_sheet.py <dir> --out <sheet.png> [--spec <pack-spec.md>] [--label-from json]
+                     [--title "..."] [--max-width 2400] [--slots today,tomorrow]
 
-One row per slot, the candidates lettered A / B / C across it, each with one caption line naming the
+One row per slot, headed in the owner's words ("The icon for Utilities", "Before: the work today"),
+never the slot's code; `--spec` supplies the industries' names. The candidates are lettered
+A / B / C across each row, each with one caption line naming the
 creator, the source and the licence. Icons are drawn twice per cell — white on the deck's dark panel
 and ink on a light ground — because that is how they will actually appear, and an icon that reads in
 one and not the other is a bad choice that a single preview would hide.
@@ -23,7 +25,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from visuals_common import EXIT_OK, EXIT_USAGE, eprint, read_sidecar  # noqa: E402
+from visuals_common import (  # noqa: E402
+    EXIT_OK, EXIT_USAGE, eprint, load_spec, read_sidecar, slot_title,
+)
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -170,7 +174,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--title", default="")
     ap.add_argument("--max-width", type=int, default=2400)
     ap.add_argument("--slots", default="", help="comma-separated slots to include (default: all)")
+    ap.add_argument("--spec", default="", help="the pack spec, so each industry's row carries its name")
     args = ap.parse_args(argv)
+    spec = load_spec(args.spec) if args.spec else None
 
     only = [s.strip() for s in args.slots.split(",") if s.strip()] or None
     rows = collect(args.directory, args.label_from, only)
@@ -200,7 +206,7 @@ def main(argv: list[str]) -> int:
 
     y = title_h
     for slot, items in rows.items():
-        draw.text((margin, y + 8), slot, font=f_row, fill=INK)
+        draw.text((margin, y + 8), slot_title(slot, spec), font=f_row, fill=INK)
         draw.line([margin, y + head_h - 10, width - margin, y + head_h - 10], fill=RULE, width=2)
         for i, rec in enumerate(items[:per_row]):
             x = margin + i * (cw + gap)

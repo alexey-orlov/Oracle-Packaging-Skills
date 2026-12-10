@@ -31,7 +31,7 @@ This step searches openly licensed sources, puts three candidates per picture in
 
        shared/tools/py tools/suggest_icons.py "<industry>" --context "<its 'what matters here' line>"
        shared/tools/py tools/fetch_icon.py <name> --out <dir> --slot vertical:<i>
-       shared/tools/py tools/contact_sheet.py <dir> --out <sheet.png>
+       shared/tools/py tools/contact_sheet.py <dir> --out <sheet.png> --spec <spec>
 
 3. **The two photographs.** *Cards: `photos.md` and `sources.md`.* Build the search terms from the pack's own words — the current way of working for `today`, the person using the solution for `tomorrow` — and read the pair on the sheet before asking.
 

@@ -69,18 +69,21 @@ SLOT_KINDS = {
         "spec_path": "deck.images.cover",
         "artifact": "sales deck (the title slide, right half)",
         "repeats": "one",
+        "title": "The cover picture",
     },
     "today": {
         "kind": "photo",
         "spec_path": "deck.images.today",
         "artifact": "sales deck (today → tomorrow, left)",
         "repeats": "one",
+        "title": "Before: the work today",
     },
     "tomorrow": {
         "kind": "photo",
         "spec_path": "deck.images.tomorrow",
         "artifact": "sales deck (today → tomorrow, right)",
         "repeats": "one",
+        "title": "After: the work with the solution",
     },
     # The delivered customer's own logo. Owner-supplied, never searched: a company's mark is a
     # trademark, not an openly licensed picture, and the only copy we may use is the one that came
@@ -91,6 +94,7 @@ SLOT_KINDS = {
         "spec_path": "deck.images.customer_logo",
         "artifact": "sales deck (the proof slide, and today → tomorrow)",
         "repeats": "one",
+        "title": "The customer's logo",
     },
     # Reserved, not yet asked for by any builder. Keeping it here means the one-pager step is a
     # spec key away rather than a change to every tool.
@@ -99,6 +103,7 @@ SLOT_KINDS = {
         "spec_path": "one_pager.images.hero",
         "artifact": "sales one-pager (the banner)",
         "repeats": "one",
+        "title": "The one-pager's banner picture",
     },
 }
 
@@ -125,6 +130,22 @@ def parse_slot(slot: str) -> tuple[str, int | None]:
 def slot_kind(slot: str) -> str:
     base, _ = parse_slot(slot)
     return SLOT_KINDS[base]["kind"]
+
+
+def slot_title(slot: str, spec: dict | None = None) -> str:
+    """The slot as the owner reads it on a sheet, never its code: 'vertical:0' is the icon for the
+    first industry, named from the spec when one is given."""
+    try:
+        base, idx = parse_slot(slot)
+    except ValueError:
+        return slot
+    if base == "vertical":
+        verticals = (spec or {}).get("verticals") or []
+        entry = verticals[idx] if idx < len(verticals) else None
+        if isinstance(entry, dict) and entry.get("name"):
+            return f"The icon for {entry['name']}"
+        return f"The icon for industry {idx + 1}"
+    return SLOT_KINDS[base].get("title") or slot
 
 
 def slot_spec_path(slot: str) -> str:

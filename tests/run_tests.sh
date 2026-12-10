@@ -142,6 +142,21 @@ print(value)
 sys.exit(0 if value == "test-key" else 1)' "$VISUALS_TOOLS"
 expect "the key" "test-key"
 
+# The contact sheet heads each row in the owner's words, never the slot's code: the
+# industries by their names from the spec, the photographs by what they are for.
+run_case "the contact sheet names its rows, never their codes" 0 \
+  "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+from visuals_common import slot_title
+spec = {"verticals": [{"name": "Utilities"}, {"name": "Public sector"}]}
+got = [slot_title("vertical:0", spec), slot_title("vertical:1", spec), slot_title("vertical:3", spec),
+       slot_title("vertical:0"), slot_title("today"), slot_title("tomorrow")]
+want = ["The icon for Utilities", "The icon for Public sector", "The icon for industry 4",
+        "The icon for industry 1", "Before: the work today", "After: the work with the solution"]
+assert got == want, got
+print("row titles ok")' "$VISUALS_TOOLS"
+expect "row titles" "row titles ok"
+
 # ------------------------------- the feature list's page count: verified, or said so
 # The page count is verified by Pages on a Mac, else by LibreOffice, and the report
 # names which. With neither, the report must carry a WARNING line — a build that stays
