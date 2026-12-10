@@ -1002,6 +1002,54 @@ if re.search(r'<p class="caveat">\s*Estimated', body):
 print("footnote of the marked price; duration marked; caveat said once")
 PYOPREAD
     expect "the one-pager words" "caveat said once"
+
+    # The executive summary's three package lines are peers (2026-12-09): one type size for
+    # all, a line too long for that size takes the brief's short line for its package
+    # (`one_pager.tier_scope`) instead of being set smaller, and an indicative length
+    # carries the price's mark, as on the deck and the one-pager.
+    if "$PY" -c "import pptx" >/dev/null 2>&1; then
+      run_case "the executive summary sets the package lines in one size and marks an indicative length" 0 \
+        "$PY" - "$TOOLS" "$WORK/pack/pack-spec.opwords.md" "$WORK/exec-words" \
+          "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" <<'PYEXECWORDS'
+import os, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import packspec
+from pptx import Presentation
+spec = packspec.load(sys.argv[2])[0]
+work = sys.argv[3]
+os.makedirs(work, exist_ok=True)
+tiers = spec["packages"]["tiers"]
+long_line = ("Every site, region and business unit in one programme, with results tracked per unit, "
+             "a recommended plan for each of them, scored scenarios beside it and a yearly review "
+             "of what changed, agreed with every team that takes part in the work.")
+short_line = "Every site and unit, with a plan for each."
+tiers[-1]["scope_line"] = long_line
+spec.setdefault("one_pager", {}).setdefault("tier_scope", {})[str(tiers[-1]["id"])] = short_line
+path = os.path.join(work, "pack-spec.md")
+open(path, "w", encoding="utf-8").write(packspec.dump(spec))
+built = subprocess.run([sys.executable, sys.argv[4], path, "--out", work], capture_output=True, text=True)
+if built.returncode:
+    sys.exit("the executive summary did not build: " + (built.stderr or built.stdout)[-300:])
+slide = Presentation(os.path.join(work, "workforce-optimization-exec-summary.pptx")).slides[0]
+boxes = [(sh.text_frame.text, [r.font.size.pt for p in sh.text_frame.paragraphs for r in p.runs if r.font.size])
+         for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip()]
+texts = [t for t, _ in boxes]
+if any(long_line[:40] in t for t in texts):
+    sys.exit("the long package line is on the slide, not its short form")
+sizes = []
+for want in [str(t.get("scope_line") or "").rstrip(". ")[:30] for t in tiers[:-1]] + [short_line]:
+    hit = [s for t, s in boxes if t.startswith(want) and s]
+    if not hit:
+        sys.exit("a package line is missing: %r" % want)
+    sizes.append(hit[0][0])
+if len(set(sizes)) != 1:
+    sys.exit("the package lines are set in different sizes: %r" % sizes)
+if not any(t.strip().endswith("weeks*") for t in texts):
+    sys.exit("the indicative length carries no mark")
+print("one size for the package lines; short form used; length marked")
+PYEXECWORDS
+      expect "the executive summary's package lines" "length marked"
+    fi
   else
     bad "could not write the one-pager words variant"
   fi

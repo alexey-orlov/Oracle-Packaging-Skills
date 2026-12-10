@@ -254,6 +254,35 @@ def block_packages(s, spec: Spec, fit: FitLog) -> tuple[bool, bool]:
     rh = (PANEL_H_BOT - gap * (n - 1)) / n
     price_w, text_w = 1.55, w - 1.55 - 0.40
     star = shown = False
+
+    # The three scope lines are peers: one type size for all. A line too long for the size
+    # its peers take is replaced by the brief's short line for that package (the one-pager's
+    # `tier_scope`), never set smaller on its own row.
+    sh = rh - 0.28
+    success = spec.pov_success_line()
+
+    def scope_of(t, short=False):
+        tid = str(t.get("id") or "").strip()
+        text = str(t.get("scope_line") or "")
+        if short:
+            text = str((spec.get("one_pager.tier_scope") or {}).get(tid) or text)
+        # The technical criteria ride the PoV tier's own scope — the one place on this
+        # slide where "when is the proof done?" is the reader's question.
+        if success and tid == "pov":
+            text = (text.rstrip(". ") + ". " + success).strip() if text else success
+        return text
+
+    scopes = [scope_of(t) for t in tiers]
+    sizes = [autofit_pt(sc, text_w, sh, 8, 6, max_lines=3) for sc in scopes]
+    if sizes and min(sizes) < max(sizes):
+        for i, t in enumerate(tiers):
+            if sizes[i] < max(sizes):
+                shorter = scope_of(t, short=True)
+                if shorter != scopes[i] and autofit_pt(shorter, text_w, sh, 8, 6, max_lines=3) > sizes[i]:
+                    scopes[i] = shorter
+                    sizes[i] = autofit_pt(shorter, text_w, sh, 8, 6, max_lines=3)
+    peer_pt = min(sizes) if sizes else 8
+
     for i, t in enumerate(tiers):
         y = PANEL_Y_BOT + i * (rh + gap)
         shade = [C["blue"], C["blue_light"], C["hairline_alt"]][min(i, 2)]
@@ -262,14 +291,7 @@ def block_packages(s, spec: Spec, fit: FitLog) -> tuple[bool, bool]:
         textbox(s, x + 0.20, y + 0.07, text_w, 0.20,
                 [{"t": label, "sz": 10, "b": True, "color": C["ink"]}])
         fit.add(1, f"tier {i+1} name", label, 10, text_w, 0.20, bold=True, max_lines=1)
-        scope = str(t.get("scope_line") or "")
-        # The technical criteria ride the PoV tier's own scope — the one place on this
-        # slide where "when is the proof done?" is the reader's question.
-        success = spec.pov_success_line()
-        if success and str(t.get("id") or "").strip() == "pov":
-            scope = (scope.rstrip(". ") + ". " + success).strip() if scope else success
-        sh = rh - 0.28
-        spt = autofit_pt(scope, text_w, sh, 8, 6, max_lines=3)
+        scope, spt = scopes[i], peer_pt
         textbox(s, x + 0.20, y + 0.26, text_w, sh,
                 [{"t": scope, "sz": spt, "color": C["muted"]}])
         fit.add(1, f"tier {i+1} scope", scope, spt, text_w, sh, max_lines=3)
@@ -289,6 +311,9 @@ def block_packages(s, spec: Spec, fit: FitLog) -> tuple[bool, bool]:
             absent_line(s, fit, px, y + 0.09, price_w, "Services price: to be defined",
                         f"tier {i+1} price")
         duration = fmt_duration(t, tbd="")
+        if duration and specfmt_module().duration_is_indicative(t):
+            duration += "*"       # an indicative length carries the price's mark, as on the deck
+            star = True
         if duration:
             textbox(s, px, y + 0.32, price_w, 0.18,
                     [{"t": duration, "sz": 8.5, "color": C["muted"], "align": "r"}])
