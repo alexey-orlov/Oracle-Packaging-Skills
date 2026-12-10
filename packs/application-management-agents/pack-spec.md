@@ -151,14 +151,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
   - The security team's sign-off for each connector
   - Azure DevOps or Jira as the work board
 
-| Category | Feature | Status | From tier | Specificity | Note | Oracle product | Source |
-|---|---|---|---|---|---|---|---|
-| Service and customer records | Service records, contacts and their history read | partial | integration | (none) | Shown in the concept demo; built with the team in its first engagement. | oracle-b2c-service | concept-app; proposal-deck slide 5 |
-| Service and customer records | Customer records and suspected duplicates read | partial | integration | (none) | Shown in the concept demo; built with the team in its first engagement. | oracle-fusion-customer-data-management | concept-app; proposal-deck slides 5, 11 |
-| Quotes, rules and integrations | Quotes, revisions, pricing rules and rate tables read | partial | integration | (none) | Shown in the concept demo; built with the team in its first engagement. | oracle-cpq | concept-app; proposal-deck slides 5, 10 |
-| Quotes, rules and integrations | Rule decisions read for a case | partial | integration | (none) | Shown in the concept demo; built with the team in its first engagement. | oracle-intelligent-advisor | concept-app; proposal-deck slides 5, 11; reading rule documents through an API is open question rules-api |
-| Quotes, rules and integrations | Integration runs and their errors read | partial | integration | (none) | Shown in the concept demo; built with the team in its first engagement. | oracle-integration | concept-app; proposal-deck slides 5, 11 |
-| Work board | Work board items read and created | partial | integration | (none) | Shown in the concept demo on Azure DevOps; built with the team in its first engagement. Jira is proposed. |  | concept-app; proposal-deck slide 5; research-brief: The workflow, generalized |
+| Category | Feature | Status | From tier | Specificity | Oracle product | Source |
+|---|---|---|---|---|---|---|
+| Service and customer records | Service records, contacts and their history read | partial | integration | (none) | oracle-b2c-service | concept-app; proposal-deck slide 5 |
+| Service and customer records | Customer records and suspected duplicates read | partial | integration | (none) | oracle-fusion-customer-data-management | concept-app; proposal-deck slides 5, 11 |
+| Quotes, rules and integrations | Quotes, revisions, pricing rules and rate tables read | partial | integration | (none) | oracle-cpq | concept-app; proposal-deck slides 5, 10 |
+| Quotes, rules and integrations | Rule decisions read for a case | partial | integration | (none) | oracle-intelligent-advisor | concept-app; proposal-deck slides 5, 11; reading rule documents through an API is open question rules-api |
+| Quotes, rules and integrations | Integration runs and their errors read | partial | integration | (none) | oracle-integration | concept-app; proposal-deck slides 5, 11 |
+| Work board | Work board items read and created | partial | integration | (none) |  | concept-app; proposal-deck slide 5; research-brief: The workflow, generalized |
 
 ### Investigation
 
@@ -167,14 +167,14 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
   - The map of which integration serves which record, and what each custom error code means
   - The customer's own rule, rate-table and status names
 
-| Category | Feature | Status | From tier | Customization | Specificity | Note | Oracle product | Source |
-|---|---|---|---|---|---|---|---|---|
-| Evidence across the apps | Failed request traced across the apps | partial | pov | Built per engagement from the map of which integration serves which record | customer | Shown in the concept demo; built with the team in its first engagement. |  | concept-app; proposal-video; proposal-deck slide 9 |
-| Evidence across the apps | Quote price explained line by line | partial | pov | The customer's rule and rate-table names | customer | Shown in the concept demo; built with the team in its first engagement. | oracle-cpq | concept-app; proposal-deck slide 10; whether every quoting site shows which rule priced each line is open question cpq-rule-trace |
-| Evidence across the apps | Failed integration runs grouped by cause | partial | pov | Built per engagement from the map of which integration serves which record | customer | Shown in the concept demo; built with the team in its first engagement. | oracle-integration | concept-app; proposal-video; proposal-deck slide 11 |
-| Evidence across the apps | Investigation started by a failure alert | roadmap | scaling |  | (none) |  |  | research-brief: What the other vendors ship; user:2026-12-10 |
-| Cause and pattern | Cause stated, a source per claim, past cases | partial | pov |  | (none) | Shown in the concept demo; built with the team in its first engagement. |  | concept-app; proposal-video |
-| Cause and pattern | Problem record drafted when a cause recurs | partial | pov |  | (none) | The concept demo flags a recurring cause; the problem record (the recurring cause logged once, so it gets fixed) is built with the team in its first engagement. |  | concept-app; user:2026-12-10 |
+| Category | Feature | Status | From tier | Customization | Specificity | Oracle product | Source |
+|---|---|---|---|---|---|---|---|
+| Evidence across the apps | Failed request traced across the apps | partial | pov | Built per engagement from the map of which integration serves which record | customer |  | concept-app; proposal-video; proposal-deck slide 9 |
+| Evidence across the apps | Quote price explained line by line | partial | pov | The customer's rule and rate-table names | customer | oracle-cpq | concept-app; proposal-deck slide 10; whether every quoting site shows which rule priced each line is open question cpq-rule-trace |
+| Evidence across the apps | Failed integration runs grouped by cause | partial | pov | Built per engagement from the map of which integration serves which record | customer | oracle-integration | concept-app; proposal-video; proposal-deck slide 11 |
+| Evidence across the apps | Investigation started by a failure alert | roadmap | scaling |  | (none) |  | research-brief: What the other vendors ship; user:2026-12-10 |
+| Cause and pattern | Cause stated, a source per claim, past cases | partial | pov |  | (none) |  | concept-app; proposal-video |
+| Cause and pattern | Problem record drafted when a cause recurs | partial | pov |  | (none) |  | concept-app; user:2026-12-10 |
 
 ### Change drafting
 
@@ -186,11 +186,11 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | Category | Feature | Status | From tier | Customization | Specificity | Note | Oracle product | Source |
 |---|---|---|---|---|---|---|---|---|
-| Fixes | Proposed changes, each with its reason | partial | pov |  | (none) | Shown in the concept demo; built with the team in its first engagement. |  | concept-app; proposal-video |
-| Fixes | Failed runs marked safe, retried on approval | partial | pov | Retry rules set per integration with the customer | customer | Recommended only in the proof of value; retried on approval, after a check that a retry won't send the same record twice, in the Integration package | oracle-integration | concept-app; research-brief: What happens when things go wrong; user:2026-12-10 |
-| Fixes | Extension code and rule changes drafted | roadmap | integration |  | (none) | Service-app extensions, quoting rules and eligibility rules: claimed in the proposal, not shown. |  | proposal-deck slides 7, 9-11 |
-| Build tasks and tests | Request turned into build tasks with acceptance criteria | partial | pov |  | (none) | Shown in the concept demo, with questions for the product owner; built with the team in its first engagement. |  | concept-app; proposal-video; proposal-deck slide 9 |
-| Build tasks and tests | Test cases for every drafted change | roadmap | pov |  | (none) | Claimed in the proposal, not shown; built with the team in its first engagement. |  | proposal-deck slides 4, 9; user:2026-12-10 |
+| Fixes | Proposed changes, each with its reason | partial | pov |  | (none) |  |  | concept-app; proposal-video |
+| Fixes | Failed runs marked safe, retried on approval | partial | pov | Retry rules set per integration with the customer | customer | Proof of value recommends retries only; retries on approval come with Integration. | oracle-integration | concept-app; research-brief: What happens when things go wrong; user:2026-12-10; note shortened for the feature list's footnote |
+| Fixes | Custom code and rule changes drafted | roadmap | integration |  | (none) |  |  | proposal-deck slides 7, 9-11 |
+| Build tasks and tests | Request turned into build tasks with acceptance criteria | partial | pov |  | (none) |  |  | concept-app; proposal-video; proposal-deck slide 9 |
+| Build tasks and tests | Test cases for every drafted change | roadmap | pov |  | (none) |  |  | proposal-deck slides 4, 9; user:2026-12-10 |
 | Build tasks and tests | Quarterly Oracle update checked on the test site | roadmap | scaling |  | (none) |  |  | research-brief: The workflow, generalized; user:2026-12-10 |
 
 ### Approvals and guardrails
@@ -203,24 +203,24 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | Category | Feature | Status | From tier | Specificity | Note | Oracle product | Source |
 |---|---|---|---|---|---|---|---|
-| Approval | Every change waits for a named person's approval | partial | pov | (none) | Shown in the concept demo; built in the proof of value and moved into the connectors in the Integration package. |  | concept-app; proposal-deck slide 13 |
+| Approval | Every change waits for a named person's approval | partial | pov | (none) |  |  | concept-app; proposal-deck slide 13 |
 | Approval | Approval routed by role, never to the requester | roadmap | integration | (none) |  |  | research-brief: What happens when things go wrong; user:2026-12-10 |
-| Approval | Record merges only as data-steward requests | roadmap | integration | (none) | Sent to the data steward (the person who owns customer data), never a one-click merge: no undo is documented. | oracle-fusion-customer-data-management | research-brief: What happens when things go wrong; user:2026-12-10 |
-| Data protection and record | Personal data masked before the AI tool | partial | pov | (none) | Shown in the concept demo for one contact; masking in free text and on test sites is built with the team in its first engagement. |  | concept-app; proposal-deck slide 13; research-brief: What happens when things go wrong |
-| Data protection and record | Every step logged against person and ticket | partial | pov | (none) | Shown in the concept demo; built in the proof of value and moved into the connectors in the Integration package. |  | concept-app; proposal-video; proposal-deck slide 13 |
-| Data protection and record | Test sites first, read-only first, through Oracle Integration | roadmap | integration | (none) | The concept demo keeps quoting changes on a test site; scoped read-only access through Oracle Integration is proposed, not shown. | oracle-integration | proposal-deck slides 5, 11, 13; concept-app |
+| Approval | Record merges only as data-steward requests | roadmap | integration | (none) |  | oracle-fusion-customer-data-management | research-brief: What happens when things go wrong; user:2026-12-10 |
+| Data protection and record | Personal data masked before the AI tool | partial | pov | (none) | Free text masked in the proof of value; test sites masked from Integration. |  | concept-app; proposal-deck slide 13; research-brief: What happens when things go wrong; note shortened for the feature list's footnote |
+| Data protection and record | Every step logged against person and ticket | partial | pov | (none) |  |  | concept-app; proposal-video; proposal-deck slide 13 |
+| Data protection and record | Test sites first, read-only first, through Oracle Integration | roadmap | integration | (none) |  | oracle-integration | proposal-deck slides 5, 11, 13; concept-app |
 
 ### Agent tools and adoption
 
 - **Stage:** Adopt
 - **Customization in this area:**
-  - The team's own AI tool
+  - The team's own AI tool: Microsoft Copilot, OpenAI Codex or Oracle AI Agent Studio for Fusion Applications
   - The team, its baseline and its internal AI champion
 
-| Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
-|---|---|---|---|---|---|---|---|
-| Agent tools | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool | engine | Microsoft Copilot, OpenAI Codex or Oracle AI Agent Studio for Fusion Applications; agent instructions kept in the customer's repository, portable across the three. The concept demo is a standalone mock, not any of the three. | proposal-deck slides 5, 8, 12, 15 |
-| Adoption | Baseline, training, measurement on own tickets | roadmap | pov | The team's baseline and its champion | customer |  | proposal-deck slides 14, 15 |
+| Category | Feature | Status | From tier | Customization | Specificity | Source |
+|---|---|---|---|---|---|---|
+| Agent tools | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool | engine | proposal-deck slides 5, 8, 12, 15 |
+| Adoption | Baseline, training, measurement on own tickets | roadmap | pov | The team's baseline and its champion | customer | proposal-deck slides 14, 15 |
 
 ## Workflow
 
