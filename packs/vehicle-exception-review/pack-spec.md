@@ -90,6 +90,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **How the entities differ:** The pump session (pump and litres) is checked against the till sale, or against the amount prepaid; losses are reported by staff today.
 - **Note:** Standing rests on a working demo on scripted data; nothing is delivered. In the US, prepay has cut drive-offs, so US sales lead with the other four site types.
 - **Source:** research-brief: The industries; .scratch/research/industries.md; user:2026-12-10
+- **Icon:**
+  - **File:** visuals/vertical-0-gas-station-ink.png
+  - **Name:** gas-station
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/gas-station
+  - **File, white:** visuals/vertical-0-gas-station-white.png
 
 ### Truck stops
 
@@ -102,6 +110,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **What matters here:** The truck against its card; the fuel dispensed against the sale; a record the fleet can audit.
 - **How the entities differ:** Tractor and trailer are read together, and the fleet card is approved before fuelling, so the check is the truck, not the payment.
 - **Source:** research-brief: The industries; .scratch/research/industries.md
+- **Icon:**
+  - **File:** visuals/vertical-1-truck-ink.png
+  - **Name:** truck
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/truck
+  - **File, white:** visuals/vertical-1-truck-white.png
 
 ### EV charging hubs
 
@@ -114,6 +130,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **What matters here:** A petrol car in the bay; a car left after charging; a charging card used on another car.
 - **How the entities differ:** The session is the charge (kilowatt-hours and idle minutes), paid by an app or card token rather than at a till.
 - **Source:** research-brief: The industries; .scratch/research/industries.md
+- **Icon:**
+  - **File:** visuals/vertical-2-charging-pile-ink.png
+  - **Name:** charging-pile
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/charging-pile
+  - **File, white:** visuals/vertical-2-charging-pile-white.png
 
 ### Car washes
 
@@ -126,6 +150,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **What matters here:** A plate not on the plan; a second car following through the gate; frames kept for damage claims.
 - **How the entities differ:** Most revenue comes from memberships, so the record is the plan tied to a plate, checked at the gate.
 - **Source:** research-brief: The industries; .scratch/research/industries.md
+- **Icon:**
+  - **File:** visuals/vertical-3-droplets-ink.png
+  - **Name:** droplets
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/droplets
+  - **File, white:** visuals/vertical-3-droplets-white.png
 
 ### Truck yards
 
@@ -139,6 +171,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **How the entities differ:** The record is a dock appointment (a booked slot at a loading dock) in the yard or warehouse software, Oracle's included; the money is waiting-time and damage bills between companies.
 - **Note:** Fit check of 10 Dec 2026: fits with changes. 3PL means third-party logistics providers, who run warehouses for other companies. Port and rail terminal gates are out: installed reading portals already make the check. Damage and seal detection stay out of the proof: no ready-made models.
 - **Source:** research-brief: How far the pack stretches; .scratch/research/asset-logistics.md
+- **Icon:**
+  - **File:** visuals/vertical-4-building-warehouse-ink.png
+  - **Name:** building-warehouse
+  - **Source:** Tabler Icons
+  - **Creator:** Tabler Icons
+  - **Licence:** MIT
+  - **Source URL:** https://tabler.io/icons/icon/building-warehouse
+  - **File, white:** visuals/vertical-4-building-warehouse-white.png
 
 ### Held out
 
@@ -768,6 +808,22 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
   - **Email:** RnDrequest@softserveinc.com
   - **Note:** Pack owner and the site product lead: Dmytro Dudchenko, AI Product Manager.
 - **Source:** naming-and-clearance §3; user:2026-12-10
+
+### Deck
+
+- **Images:**
+  - **Today:**
+    - **File:** visuals/today-A-cctv-camera.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Alex Knight
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/cctv-camera-1VZ50RICYR
+  - **Tomorrow:**
+    - **File:** visuals/tomorrow-A-tablet-in-hand.jpg
+    - **Source:** Openverse / stocksnap
+    - **Creator:** Marc Chouinard
+    - **Licence:** CC0 1.0
+    - **Source URL:** https://stocksnap.io/photo/ipad-tablet-4SGERWWL1U
 
 ### Provenance
 
