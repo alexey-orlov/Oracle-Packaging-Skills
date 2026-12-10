@@ -35,13 +35,12 @@ Managers of fuel stations, charging hubs, car washes and truck yards can't check
 
 ### Solution
 
-Staff now review one short list of the visits that don't match a payment, card or booking, each with its camera frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
+Staff now review one short list of the unmatched visits, each with its camera frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
 
 - **Problem points:**
-  - **Drive-offs:** a car leaves the pump or charger unpaid, often noticed only when the takings don't add up
-  - **Misused cards and memberships:** a company fuel card or a car-wash membership pays for a vehicle it was not issued to
-  - **Charges without proof:** fees for cars left at chargers, damage claims and truck waiting bills are argued without images
-  - **Wrong accusations:** honest drivers reported over a misread plate
+  - **Drive-offs:** a car leaves the pump or charger without paying
+  - **Misused cards and memberships:** used for a vehicle they don't cover
+  - **Charges without proof:** fees and damage claims argued without images
 - **Today:** Staff catch an unpaid visit or a misused card only if they see it happen, or when the day's takings don't add up; each case is pieced together by hand from the camera recorder and the till, and disputed charges are settled on someone's word.
 - **Tomorrow:** Each vehicle is recognised on arrival and its visit is checked against the payment, card or booking it should have produced; only the exceptions reach staff, each with its frames and records, and a person decides before anyone is charged. Operations see losses, repeat offenders and false alerts per site.
 - **Reframe:** Review the exceptions, not the cameras
@@ -477,7 +476,6 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Figure:** -
 - **Direction:** down
 - **Label:** Revenue written off
-- **One-pager label:** Revenue written off to unpaid visits and misused cards
 - **Chip:** Revenue written off ↓
 - **Source:** request-form (outcomes: lower fuel losses); user:2026-12-10
 
@@ -557,7 +555,8 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Value for Oracle and NVIDIA:** Every station network that {customer} brings would add OCI consumption: its visits and outcomes in Oracle Autonomous AI Lakehouse, its frames in OCI Object Storage, its model retraining on OCI GPU Instances. Every station would add an NVIDIA edge device running NVIDIA's vehicle and plate models.
 - **Value for the client:** {Customer} would add the check to the station software it sells. Its stations would then review only the cars with no matching payment, each with its camera frames and pump session, instead of finding the cases by hand.
 - **Anchor line:** Runs on OCI: site events and outcomes in Oracle Autonomous AI Lakehouse, models retrained in OCI Data Science; video stays on site.
-- **Source:** user:2026-12-10 (6-week proof of value, price to be confirmed); research-brief
+- **Source:** user:2026-12-10 (6-week proof of value, price to be confirmed); research-brief; build: one-pager fit, 2026-12-10
+- **Legend:** ◐ pilot scope · ● included · ●● across countries
 
 ### PoV Jumpstart · S
 
@@ -668,9 +667,9 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 
 ### Why it sells for the partner
 
-- **OCI with every site:** Each network adds OCI consumption site by site: visits and outcomes in the lakehouse, frames in storage, retraining on GPU instances.
-- **A door into logistics:** At truck yards each gate visit is checked against its booked dock slot. Where slots are booked in Oracle Fusion Cloud Supply Chain and Manufacturing (SCM), by file in the proof of value and live in the Integration package, the yard becomes a camera use case for Oracle's supply-chain customers.
-- **One provider, many networks:** The network buys, and its site-software provider opens the session and payment data, so both agree before the proof of value. One set of connectors then serves every network the provider runs.
+- **OCI with every site:** Each site adds OCI consumption: visits in the lakehouse, frames in storage, retraining on GPU instances.
+- **A door into logistics:** For Oracle Fusion Cloud Supply Chain and Manufacturing (SCM) customers with truck yards, each gate visit is checked against its dock slot in SCM, from the Integration package.
+- **One provider, many networks:** A network of sites buys; its site-software provider must share the session and payment data. One set of connectors then serves every network on that software.
 - **A contained start:** One pilot site on file exports for six weeks, before any live connector.
 
 ## Proof
@@ -682,6 +681,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Divergence line:** A demo on scripted data, built for a fuel-station software provider; a proof of value would give the first measured results.
 - **Source:** request-form; console-demo; explainer-video; architecture; user:2026-12-10
 - **Proof headline:** Every car matched to its pump session and its payment: results to follow
+- **Proof story, anonymized:** Stations lose fuel to cars that leave unpaid; the solution matches each car's pump session to its till payment.
 
 ## Open questions
 
@@ -825,6 +825,16 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Seller lead:** What Vehicle exception review gives a seller that a custom project does not.
 - **Layers subtitle:** How Vehicle exception review is layered: from the infrastructure it runs on to the customer's own rules.
 - **Source:** build: deck fit and editorial pass, 2026-12-10
+
+### One-pager
+
+- **Sub:** short
+- **Source:** build: one-pager fit and editorial, 2026-12-10
+- **Proof caveat:** To be measured in the proof of value; today a demo on scripted data, built for a fuel-station software provider.
+- **Tier scope:**
+  - **Integration:** One network live in one country.
+  - **Scaling:** Across countries and site types.
+- **Infrastructure row label:** Infrastructure, monthly by use
 
 ### Provenance
 
