@@ -640,7 +640,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 
 - **Consumption on the customer's own data:** GPU, database and search on OCI for every project added
 - **An Oracle anchor in the account:** Oracle Primavera P6 schedules and Oracle Fusion Cloud ERP cost records, where the customer has them
-- **A door to Integration:** live feeds from Oracle Primavera P6, Oracle Fusion Cloud ERP and Oracle Primavera Unifier
+- **A door to Integration:** live feeds from the customer's Oracle systems
 - **A contained start:** file exports only during the proof
 
 ### What each buyer gets
@@ -797,7 +797,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Sub:** short
 - **Tier scope:**
   - **PoV:** Two or three past projects' exports, each team's questions answered.
-  - **Integration:** Live feeds, today's quotes and team capacity beside the history, access by team.
+  - **Integration:** Live feeds, today's quotes and team capacity, access by team.
   - **Scaling:** Every project and business unit, with a recommended work split.
 - **Source:** kickoff-v5; user:2026-12-09
 
