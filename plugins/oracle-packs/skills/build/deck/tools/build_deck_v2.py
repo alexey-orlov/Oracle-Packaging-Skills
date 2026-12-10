@@ -88,6 +88,14 @@ def partner_label(stack) -> str:
     return "VALUE FOR ORACLE"
 
 
+def article(name) -> str:
+    """"an" before a name that opens on a vowel, else "a": the subline once read "a
+    Application management agents implementation" (2026-12-10). By the first letter,
+    since pack names are words, not acronyms read letter by letter."""
+    first = str(name or "").strip()[:1].lower()
+    return "an" if first and first in "aeiou" else "a"
+
+
 # --------------------------------------------------------------------------
 # Small text utilities (content only — nothing here touches formatting)
 # --------------------------------------------------------------------------
@@ -1012,7 +1020,7 @@ class Build:
         ex.fill_text(ex.by_id(slide, s["title"]), "ARCHITECTURE")
         sub = ex.by_id(slide, s["architecture.subline"])
         sub_text = clean(self.spec.get("deck.architecture_sub")) or (
-            f"Reference architecture for a {self.spec.name()} implementation")
+            f"Reference architecture for {article(self.spec.name())} {self.spec.name()} implementation")
         gate = model.get("gate")
         if gate:
             # The human gate rides the subline as a small caption — the slide has no
@@ -1254,6 +1262,17 @@ class Build:
         v_gap, flow_sep = 0.25, 0.62
         tall = max(len(sources), len(dests), 1)
         node_h = (band_bottom - band_top - v_gap * (tall - 1)) / tall
+        # Two write-back systems one above the other: at the reference's separation
+        # each pair's lines run into the next row's and the labels pile up (2026-12-10:
+        # six two-way systems on one slide). The pair then keeps inside its own row,
+        # half a row apart, and every label gets the height it has there, so the fit
+        # report flags a label that needs more lines than fit.
+        pitch = node_h + v_gap
+        lab_cap = lab_h
+        pairs = [bool(n["in"]) and bool(n["out"]) for n in sources]
+        if any(a and b for a, b in zip(pairs, pairs[1:])) and pitch / 2 < flow_sep:
+            flow_sep = pitch / 2
+            lab_cap = min(lab_h, flow_sep - 0.08)
 
         def column(n: int) -> list[float]:
             """The tops of `n` boxes, centred in the band."""
@@ -1272,7 +1291,7 @@ class Build:
         def label(x: float, y: float, w: float, text: str, tag: str) -> None:
             """The data on the arrow, sitting just above its own line."""
             w = max(w, 0.7)
-            h = min(max(self.text_height(protos["label"], [text], w), 0.18), lab_h)
+            h = min(max(self.text_height(protos["label"], [text], w), 0.18), lab_cap)
             lab = ex.clone_shape(slide, protos["label"], x, y - h - 0.06, w, h)
             ex.fill_text(lab, text)
             self.log(8, tag, lab, text)

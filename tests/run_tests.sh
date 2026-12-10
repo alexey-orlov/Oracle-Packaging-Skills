@@ -1210,6 +1210,49 @@ print(json.dumps(stack))')"
       LAST="$("$PY" "$PLUGIN/skills/build/deck/tools/lint_deck.py" \
                "$NONV/workforce-optimization-sales-deck.pptx" --spec "$NONV/pack-spec.md" 2>&1)"
       expect "the deck check on a pack with no NVIDIA part" "proof slide's four labels"
+      # Six two-way systems on one architecture slide: each pair keeps inside its own
+      # row, so no two arrow labels overlap (2026-12-10: at the reference's separation
+      # eleven labels piled on each other).
+      CROWD="$WORK/crowded"
+      mkdir -p "$CROWD"
+      cp "$WORK/pack/pack-spec.md" "$CROWD/pack-spec.md"
+      "$PY" - "$TOOLS" "$CROWD/pack-spec.md" <<'PYCROWD'
+import json, subprocess, sys
+tools, path = sys.argv[1], sys.argv[2]
+def get(key):
+    out = subprocess.run([sys.executable, tools + "/packspec.py", "get", path, key],
+                         check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+names = ["Desk one", "Desk two", "Desk three", "Desk four", "Desk five", "Desk six"]
+rows = {}
+for side, data in (("inputs", "records in"), ("outputs", "changes back")):
+    model = get("architecture." + side)[0]
+    rows[side] = [dict(model, system=n, data=data) for n in names]
+for side, value in rows.items():
+    subprocess.run([sys.executable, tools + "/packspec.py", "set", path,
+                    "architecture." + side, json.dumps(value)], check=True, capture_output=True)
+PYCROWD
+      "$PY" "$PLUGIN/skills/build/deck/tools/build_deck_v2.py" "$CROWD/pack-spec.md" --out "$CROWD" >/dev/null 2>&1
+      run_case "six two-way systems: no two arrow labels overlap" 0 \
+        "$PY" -c 'import sys
+from pptx import Presentation
+slide = Presentation(sys.argv[1]).slides[7]
+labels = [sh for sh in slide.shapes if sh.has_text_frame
+          and sh.text_frame.text.strip() in ("records in", "changes back")]
+if len(labels) != 12:
+    sys.exit("expected 12 arrow labels, found %d" % len(labels))
+spans = sorted((sh.top, sh.top + sh.height) for sh in labels)
+over = sum(1 for a, b in zip(spans, spans[1:]) if b[0] < a[1])
+print("%d label(s) overlap the next" % over)
+sys.exit(1 if over else 0)' "$CROWD/workforce-optimization-sales-deck.pptx"
+      run_case "the subline takes an before a vowel" 0 \
+        "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import build_deck_v2 as b
+assert b.article("Application management agents") == "an"
+assert b.article("Workforce optimization") == "a"
+assert b.article("") == "a"
+print("ok")' "$PLUGIN/skills/build/deck/tools"
     else
       bad "the deck did not build from the fixture"
       DECK=""
@@ -1342,6 +1385,21 @@ repeats = [t for t in texts if t.endswith(tail) and t[:-len(tail)].casefold() in
 bare = [t for t in texts if t.casefold() == specfmt.FIGURELESS_PHRASE.casefold()]
 print(f"repeated: {repeats}" if repeats else f"{len(bare)} tile(s) say only how they will be measured")
 sys.exit(0 if bare and not repeats else 1)
+EOF
+    # the one-pager's strip, from the same figure-less brief (HTML only)
+    run_case "a figure-less tile on the one-pager does not repeat its name" 0 \
+      "$PY" - "$WORK/figureless" "$PLUGIN/skills/build/one-pager/tools/build_one_pager.py" <<'EOF'
+import html, os, re, subprocess, sys
+work = sys.argv[1]
+subprocess.run([sys.executable, sys.argv[2], os.path.join(work, "pack-spec.md"),
+                "--out", os.path.join(work, "op"), "--no-pdf"], capture_output=True)
+page = open(os.path.join(work, "op", "workforce-optimization-one-pager-partner_print.html"),
+            encoding="utf-8").read()
+tiles = re.findall(r'<div class="num num-text">(.*?)</div>\s*(?:<div class="lbl">(.*?)</div>)?', page, re.S)
+same = lambda a, b: html.unescape(a).strip().casefold() == html.unescape(b).strip().casefold()
+repeats = [(n, l) for n, l in tiles if l and same(n, l)]
+print(f"repeated: {repeats}" if repeats else f"{len(tiles)} figure-less tile(s), none repeats its name")
+sys.exit(0 if tiles and not repeats else 1)
 EOF
   fi
 fi
