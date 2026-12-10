@@ -31,7 +31,7 @@ Both the Pexels and the Unsplash licences allow commercial use and ask for no at
 
 ### Choosing well
 
-- **Landscape, at least 1600 px wide, no text or watermark inside the picture.** Deck frames are wide; a portrait crops to nothing, and baked-in text cannot be translated or corrected.
+- **Landscape, at least 1600 px wide, no text or watermark inside the picture.** Deck frames are wide; a portrait crops to nothing, and baked-in text cannot be translated or corrected. The width is measured on the downloaded file, never taken from the listing: Openverse lists StockSnap photos by their 960-px preview, so the search fetches StockSnap's full-size file through the photo page's Free Download, and drops any copy that comes back narrower.
 - **Identifiable people are a decision.** Prefer pictures where nobody's face reads as endorsing the product. A public-domain press photograph of named individuals is legally usable and still wrong for a sales slide.
 - **The two today → tomorrow photographs are one pair.** Same era, same register, both landscape. An archive photograph opposite a modern one reads as a joke rather than a contrast.
 - **`cover` (the title slide's photograph: the industry at work, wide, no text), `today` is the pain in the current way of working** — the desk, the paperwork, the manual step; never a picture of software. **`tomorrow` is the person using the solution** — the plan reviewed, the decision made.

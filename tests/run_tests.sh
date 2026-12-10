@@ -157,6 +157,41 @@ assert got == want, got
 print("row titles ok")' "$VISUALS_TOOLS"
 expect "row titles" "row titles ok"
 
+# A photo is measured on the file it downloaded, not on the listing: a copy narrower than the
+# minimum is dropped, and a StockSnap photo comes through the page's Free Download at full size,
+# never its 960-px preview (2026-12-10: every pack's photos so far were those previews).
+run_case "a photo is measured on the file, and StockSnap comes at full size" 0 \
+  "$PY" -c 'import io, os, sys, tempfile
+sys.path.insert(0, sys.argv[1])
+import search_photos as sp
+from PIL import Image
+def jpeg(w, h):
+    buf = io.BytesIO()
+    Image.effect_noise((w, h), 64).convert("RGB").save(buf, "JPEG", quality=75)
+    return buf.getvalue()
+calls = []
+def fake_get(url, timeout=40):
+    calls.append(("get", url))
+    return jpeg(960, 640)
+def fake_form(page):
+    calls.append(("form", page))
+    return jpeg(2400, 1600)
+sp.http_get, sp.stocksnap_full = fake_get, fake_form
+out = tempfile.mkdtemp()
+listing = dict(title="Preview only", source="Openverse / wikimedia", source_url="https://example.org/p",
+               download_url="https://example.org/p.jpg", width=5000, height=3000, creator="-")
+assert sp.download(dict(listing), out, "today", "A", 1600) is None
+rec = dict(listing, title="Full size", source="Openverse / stocksnap",
+           source_url="https://stocksnap.io/photo/x-ABC",
+           download_url="https://cdn.stocksnap.io/img-thumbs/960w/ABC.jpg")
+path = sp.download(rec, out, "today", "B", 1600)
+assert path and os.path.exists(path), path
+assert (rec["width"], rec["height"]) == (2400, 1600), (rec["width"], rec["height"])
+assert ("form", "https://stocksnap.io/photo/x-ABC") in calls, calls
+assert not any(url.endswith("ABC.jpg") for _kind, url in calls), calls
+print("photo size ok")' "$VISUALS_TOOLS"
+expect "photo size" "photo size ok"
+
 # ------------------------------- the feature list's page count: verified, or said so
 # The page count is verified by Pages on a Mac, else by LibreOffice, and the report
 # names which. With neither, the report must carry a WARNING line — a build that stays

@@ -10,6 +10,11 @@ page, the creator and the licence. Only licences that permit commercial use with
 accepted (CC0, Public Domain Mark, the Pexels License, the Unsplash License); a result under any
 other licence is dropped before it is downloaded, with a line on stderr saying so.
 
+Every file is measured after download, and one narrower than `--min-width` is dropped with a line
+saying so: a source's listing gives the original's size, not always the size of the copy it serves.
+Openverse lists StockSnap photos by their 960-px preview, so a StockSnap photo is fetched through
+the page's own Free Download form, which serves the full-size file to anyone, with no account.
+
 Exit codes: 0 candidates written · 1 the sources answered and had nothing · 2 everything found was
 under a licence we may not use · 3 a source could not be reached (say "deferred", never "not
 found") · 1 also for usage errors.
@@ -18,13 +23,18 @@ found") · 1 also for usage errors.
 from __future__ import annotations
 
 import argparse
+import http.cookiejar
+import io
 import os
+import re
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from visuals_common import (  # noqa: E402
-    EXIT_DEFERRED, EXIT_OK, Deferred, PHOTO_LICENCES,
+    EXIT_DEFERRED, EXIT_OK, USER_AGENT, Deferred, PHOTO_LICENCES,
     eprint, http_get, http_json, keychain, provenance_record,
     slugify, write_sidecar,
 )
@@ -53,7 +63,7 @@ def search_openverse(terms: str, want: int, min_width: int, orientation: str) ->
         data = http_json(
             "https://api.openverse.org/v1/images/"
             f"?q={urllib.parse.quote_plus(used)}&license=cc0,pdm&license_type=commercial"
-            f"&size=large&page_size={max(want * 6, 12)}"
+            f"&size=large&page_size={min(max(want * 6, 12), 20)}"   # 20: anonymous ceiling
         )
         if data.get("results"):
             break
@@ -170,7 +180,56 @@ AUTO_ORDER = ["pexels", "unsplash", "openverse"]
 
 # ----------------------------------------------------------------------------------------- run
 
-def download(rec: dict, out_dir: str, slot: str, letter: str) -> str | None:
+STOCKSNAP_FORM = re.compile(r'<form action="(/photo/download)" method="POST">(.*?)</form>', re.S)
+HIDDEN_FIELD = re.compile(r'<input type="hidden" name="([^"]+)" value="([^"]*)"')
+
+
+def is_stocksnap(rec: dict) -> bool:
+    return ((rec.get("source") or "").lower().endswith("/ stocksnap")
+            and "stocksnap.io/photo/" in (rec.get("source_url") or ""))
+
+
+def stocksnap_full(page_url: str) -> bytes:
+    """The full-size file behind a StockSnap photo page: the page's Free Download form, posted with
+    the page's own anti-forgery token in the same cookie session, as the button does. Raises
+    Deferred on the network's fault and FileNotFoundError when the page or its form is gone."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    headers = {"User-Agent": USER_AGENT}
+    try:
+        page = opener.open(urllib.request.Request(page_url, headers=headers), timeout=40)
+        html = page.read().decode("utf-8", "replace")
+        form = STOCKSNAP_FORM.search(html)
+        if not form:
+            raise FileNotFoundError(f"{page_url} has no download form")
+        fields = dict(HIDDEN_FIELD.findall(form.group(2)))
+        post = urllib.request.Request(urllib.parse.urljoin(page_url, form.group(1)),
+                                      data=urllib.parse.urlencode(fields).encode(), method="POST",
+                                      headers={**headers, "Referer": page_url})
+        with opener.open(post, timeout=60) as resp:
+            return resp.read()
+    except FileNotFoundError:
+        raise
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise FileNotFoundError(f"{page_url} — not there (404).")
+        if exc.code == 429:
+            raise Deferred(f"{page_url} rate-limited us (429). Try again in a few minutes.")
+        raise Deferred(f"{page_url} answered {exc.code}.")
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise Deferred(f"could not reach {urllib.parse.urlparse(page_url).netloc}: {exc}")
+
+
+def pixel_size(blob: bytes) -> tuple[int, int] | None:
+    """The file's own width and height, or None when it is not a picture Pillow can read."""
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(blob)) as img:
+            return img.size
+    except Exception:                           # noqa: BLE001 -- any unreadable file is skipped
+        return None
+
+
+def download(rec: dict, out_dir: str, slot: str, letter: str, min_width: int = 0) -> str | None:
     url = rec.get("download_url")
     if not url or url == "-":
         return None
@@ -180,7 +239,11 @@ def download(rec: dict, out_dir: str, slot: str, letter: str) -> str | None:
     name = f"{slugify(slot)}-{letter}-{slugify(rec.get('title') or 'photo', 32)}{ext}"
     path = os.path.join(out_dir, name)
     try:
-        blob = http_get(url, timeout=40)
+        if is_stocksnap(rec):
+            blob = stocksnap_full(rec["source_url"])
+            rec["download_url"] = rec["source_url"] + " (the page's Free Download)"
+        else:
+            blob = http_get(url, timeout=40)
     except Deferred as exc:
         eprint(f"  could not download {letter}: {exc}")
         return None
@@ -190,6 +253,15 @@ def download(rec: dict, out_dir: str, slot: str, letter: str) -> str | None:
     if len(blob) < 8000:
         eprint(f"  candidate {letter} came back suspiciously small ({len(blob)} bytes); skipped")
         return None
+    size = pixel_size(blob)
+    if size is None:
+        eprint(f"  candidate {letter} is not a picture we can read; skipped")
+        return None
+    if size[0] < min_width:
+        eprint(f"  candidate {letter} ({rec.get('title') or 'photo'}): the source serves only a "
+               f"{size[0]}-px copy, narrower than {min_width}; skipped")
+        return None
+    rec["width"], rec["height"] = size
     with open(path, "wb") as fh:
         fh.write(blob)
     rec["file"] = path
@@ -216,11 +288,13 @@ def main(argv: list[str]) -> int:
     found: list[dict] = []
     deferred: list[str] = []
     reached_any = False
+    # Gather spares: a candidate whose served copy turns out too narrow is dropped at download.
+    pool = args.n * 3
     for name in order:
-        if len(found) >= args.n:
+        if len(found) >= pool:
             break
         try:
-            hits = SOURCES[name](args.terms, args.n - len(found), args.min_width, args.orientation)
+            hits = SOURCES[name](args.terms, pool - len(found), args.min_width, args.orientation)
             reached_any = True
         except Deferred as exc:
             deferred.append(f"{name}: {exc}")
@@ -232,7 +306,7 @@ def main(argv: list[str]) -> int:
             if h.get("download_url") not in seen:
                 found.append(h)
                 seen.add(h.get("download_url"))
-            if len(found) >= args.n:
+            if len(found) >= pool:
                 break
 
     if not reached_any:
@@ -243,10 +317,13 @@ def main(argv: list[str]) -> int:
         return EXIT_DEFERRED
 
     written = []
-    for i, rec in enumerate(found[: args.n]):
-        p = download(rec, args.out, args.slot, LETTERS[i])
+    for rec in found:
+        if len(written) >= args.n:
+            break
+        letter = LETTERS[len(written)]
+        p = download(rec, args.out, args.slot, letter, args.min_width)
         if p:
-            written.append((LETTERS[i], rec, p))
+            written.append((letter, rec, p))
 
     print(f"slot: {args.slot}   terms: {args.terms}")
     for letter, rec, path in written:
