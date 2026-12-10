@@ -1,6 +1,6 @@
 # The delivered case
 
-**What this is.** The pack's proof slide: the one engagement actually delivered, told in the reference deck's composition — the customer's logo, a headline stating the outcome, three stat tiles, and four blocks labelled CONTEXT · SOLUTION · VALUE FOR ORACLE + NVIDIA · VALUE FOR CLIENT. It is the deck's strongest slide, and only because it is specific about **their business**.
+**What this is.** The pack's proof slide: the one engagement actually delivered, told in the reference deck's composition — the customer's logo, a headline stating the outcome, three stat tiles, and four blocks labelled CONTEXT · SOLUTION · VALUE FOR ORACLE [+ NVIDIA] · VALUE FOR CLIENT. It is the deck's strongest slide, and only because it is specific about **their business**.
 
 **Checks the draft must pass**
 

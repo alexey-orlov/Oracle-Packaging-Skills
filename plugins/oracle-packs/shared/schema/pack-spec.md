@@ -642,7 +642,7 @@ A metric defined and measured per engagement but with no cleared headline number
 | `packages.why_it_sells_for_the_partner[]` | `### Why it sells for the partner` | the seller block on partner-facing artifacts; text, or `label` and `text` |
 | `packages.what_each_buyer_gets` — `operator`, `payer` | `### What each buyer gets` | |
 | `packages.anchor_line` | `Anchor line` | the Oracle anchor in one line |
-| `packages.value_for_partner` | `Value for Oracle and NVIDIA` | the proof slide's VALUE FOR ORACLE + NVIDIA block; falls back to `anchor_line` |
+| `packages.value_for_partner` | `Value for Oracle and NVIDIA` | the proof slide's VALUE FOR ORACLE block, labelled VALUE FOR ORACLE + NVIDIA where a stack layer's vendor is NVIDIA; falls back to `anchor_line` |
 | `packages.value_for_client` | `Value for the client` | the proof slide's VALUE FOR CLIENT block; falls back to `problem_solution.solution` |
 | `packages.target_oci_consumption` | `Target OCI consumption` | per tier when known |
 | `packages.capability_handling_legend` | `Legend` | |

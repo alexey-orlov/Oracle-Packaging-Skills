@@ -24,7 +24,7 @@
 
 **5 Proof.** `meta.source_engagement.{context, delivered}` · `packages.value_for_{partner, client}` · `deck.proof_headline` · `kpis[]` · `deck.images.customer_logo`.
 
-- **The delivered case in the reference's composition**, specific to that engagement: logo, headline, three stat tiles, four blocks labelled CONTEXT · SOLUTION · VALUE FOR ORACLE + NVIDIA · VALUE FOR CLIENT, the reference's labels.
+- **The delivered case in the reference's composition**, specific to that engagement: logo, headline, three stat tiles, four blocks labelled CONTEXT · SOLUTION · VALUE FOR ORACLE [+ NVIDIA] · VALUE FOR CLIENT, the reference's labels.
 - **The tiles are never empty:** cleared figures, else the metrics measured, with baselines.
 - The logo only where the channel clears the name and a file is named; otherwise `anonymized_descriptor`.
 - **One** metric set, its attribution and caveat line. **Peer claims all or none:** a metric excluded from this channel drops the strip.

@@ -77,6 +77,17 @@ LEVEL_GLYPH = {"partial": "◐", "included": "●", "advanced": "●●", "none"
 EMPTY_MARKS = {"", "-", "--", "—", "–", "n/a"}
 
 
+def partner_label(stack) -> str:
+    """The proof slide's partner block names NVIDIA only where the pack has an NVIDIA part:
+    a stack layer whose vendor is NVIDIA, where the schema puts every NVIDIA component.
+    A pack with none says VALUE FOR ORACLE (2026-12-10: application-management-agents has
+    no NVIDIA component and would have printed VALUE FOR ORACLE + NVIDIA)."""
+    for layer in stack or []:
+        if isinstance(layer, dict) and "nvidia" in str(layer.get("vendor") or "").lower():
+            return "VALUE FOR ORACLE + NVIDIA"
+    return "VALUE FOR ORACLE"
+
+
 # --------------------------------------------------------------------------
 # Small text utilities (content only — nothing here touches formatting)
 # --------------------------------------------------------------------------
@@ -628,7 +639,7 @@ class Build:
         content = [
             ("CONTEXT", context),
             ("SOLUTION", solution),
-            ("VALUE FOR ORACLE + NVIDIA", for_partner),
+            (partner_label(self.spec.get("architecture.stack")), for_partner),
             ("VALUE FOR CLIENT", for_client),
         ]
         for i, block in enumerate(blocks):

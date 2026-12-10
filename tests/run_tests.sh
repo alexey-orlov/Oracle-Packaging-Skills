@@ -1088,6 +1088,23 @@ PYEXECWORDS
     if [ -f "$DECK" ]; then
       run_case "the deck's architecture slide draws the model" 0 \
         "$PY" "$TOOLS/check_diagram.py" "$MODEL" --deck "$DECK"
+      # the proof's partner block names NVIDIA only where the pack has an NVIDIA part
+      # (2026-12-10: a pack with no NVIDIA component would have printed "+ NVIDIA")
+      run_case "an NVIDIA pack's proof block is labelled for Oracle and NVIDIA" 0 \
+        "$PY" -c 'import sys
+from pptx import Presentation
+texts = [sh.text_frame.text.strip() for s in Presentation(sys.argv[1]).slides
+         for sh in s.shapes if sh.has_text_frame]
+print(sorted(t for t in texts if t.startswith("VALUE FOR")))
+sys.exit(0 if "VALUE FOR ORACLE + NVIDIA" in texts else 1)' "$DECK"
+      run_case "a pack with no NVIDIA part labels the block for Oracle only" 0 \
+        "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import build_deck_v2 as b
+assert b.partner_label([{"vendor": "SoftServe"}, {"vendor": "Oracle"}]) == "VALUE FOR ORACLE"
+assert b.partner_label([{"vendor": "NVIDIA"}]) == "VALUE FOR ORACLE + NVIDIA"
+assert b.partner_label(None) == "VALUE FOR ORACLE"
+print("ok")' "$PLUGIN/skills/build/deck/tools"
     else
       bad "the deck did not build from the fixture"
       DECK=""
