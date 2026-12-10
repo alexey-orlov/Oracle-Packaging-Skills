@@ -56,6 +56,9 @@ WarPol                  # WarPol.Info: the forecourt pack's source demo
 ~WPI                    # WarPol.Info's own short name
 Orlen                   # a station network in the source demo's branded cut
 Leclerc                 # likewise (E.Leclerc)
+SSEN                    # the application management agents pack's source proposal
+Scottish and Southern   # SSEN's full name (Scottish and Southern Electricity Networks)
+Kinloch Road            # a named development in that source's concept demo
 
 # --- Our own internal names -------------------------------------------------
 GigaCloud               # never appears in any Oracle artifact
