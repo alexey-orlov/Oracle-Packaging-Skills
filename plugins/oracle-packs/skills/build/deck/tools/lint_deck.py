@@ -226,12 +226,15 @@ def expectations(spec_path, channel, header_arg):
     """Everything the checks compare against. Missing spec -> only what is known."""
     exp = {"header": header_arg, "name": None, "tier_line": None, "verticals": 0,
            "inputs": 0, "outputs": [], "engine_products": [], "have_spec": False,
-           "channel": channel, "name_allowed": False, "customer_logo": ""}
+           "channel": channel, "name_allowed": False, "customer_logo": "",
+           "partner_label": None}
     if not spec_path:
         return exp
     from deckkit import Spec, product_name
+    from build_deck_v2 import partner_label    # the builder's own rule, one home
     spec = Spec.load(spec_path, channel=channel)
     exp["have_spec"] = True
+    exp["partner_label"] = partner_label(spec.get("architecture.stack"))
     exp["name"] = spec.name()
     exp["name_allowed"] = bool(spec.customer_name_allowed())
     logo = (spec.get("deck.images") or {}).get("customer_logo")
@@ -468,6 +471,8 @@ def run_checks(deck_path, exp, geometry, reference: bool = False):
 
     for i, quad in enumerate(proof_cfg.get("quadrants") or [], start=1):
         want = str(quad.get("label", ""))
+        if want.startswith("VALUE FOR ORACLE") and exp.get("partner_label"):
+            want = exp["partner_label"]     # NVIDIA only where the pack has an NVIDIA part
         sp = shape_at(proof, quad.get("at") or {}, tol)
         got = shape_text(sp).strip() if sp is not None else ""
         if not got:

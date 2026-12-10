@@ -1194,6 +1194,22 @@ assert b.partner_label([{"vendor": "SoftServe"}, {"vendor": "Oracle"}]) == "VALU
 assert b.partner_label([{"vendor": "NVIDIA"}]) == "VALUE FOR ORACLE + NVIDIA"
 assert b.partner_label(None) == "VALUE FOR ORACLE"
 print("ok")' "$PLUGIN/skills/build/deck/tools"
+      # The deck's own check expects the builder's label: a pack with no NVIDIA part
+      # built clean and then failed its check on "VALUE FOR ORACLE" (2026-12-10).
+      NONV="$WORK/no-nvidia"
+      mkdir -p "$NONV"
+      cp "$WORK/pack/pack-spec.md" "$NONV/pack-spec.md"
+      STACK="$("$PY" "$TOOLS/packspec.py" get "$NONV/pack-spec.md" architecture.stack | "$PY" -c 'import json, sys
+stack = json.load(sys.stdin)
+for layer in stack:
+    if "nvidia" in str(layer.get("vendor", "")).lower():
+        layer["vendor"] = "Oracle"
+print(json.dumps(stack))')"
+      "$PY" "$TOOLS/packspec.py" set "$NONV/pack-spec.md" architecture.stack "$STACK" >/dev/null 2>&1
+      "$PY" "$PLUGIN/skills/build/deck/tools/build_deck_v2.py" "$NONV/pack-spec.md" --out "$NONV" >/dev/null 2>&1
+      LAST="$("$PY" "$PLUGIN/skills/build/deck/tools/lint_deck.py" \
+               "$NONV/workforce-optimization-sales-deck.pptx" --spec "$NONV/pack-spec.md" 2>&1)"
+      expect "the deck check on a pack with no NVIDIA part" "proof slide's four labels"
     else
       bad "the deck did not build from the fixture"
       DECK=""
@@ -1389,7 +1405,7 @@ sys.exit(1 if bad else 0)'
 
 # Every write-back rides the strip's one return arrow. A pack writing back to five
 # systems once printed the first one's data only, and check_diagram failed the page on
-# the other four (2026-12-10). The box's own system leads unnamed, the others by name.
+# the other four (2026-12-10). Each is named, the box's own system first.
 run_case "the strip's return arrow carries every write-back" 0 \
   env PYTHONPATH="$TOOLS:$PLUGIN/skills/build/one-pager/tools" "$PY" -c 'import sys
 import build_one_pager as op
@@ -1406,7 +1422,7 @@ op.architecture_model = lambda spec, channel="partner_print": model([
     {"name": "Rules app", "data": "rule fixes", "writeback": True},
     {"name": "Work board", "data": "build tasks", "writeback": True}])
 label = op._flow_from_architecture({})["from_platform_label"]
-if label != "build tasks; Rules app: rule fixes": bad.append("several: %r" % label)
+if label != "Work board: build tasks; Rules app: rule fixes": bad.append("several: %r" % label)
 op.architecture_model = lambda spec, channel="partner_print": model([
     {"name": "Work board", "data": "build tasks", "writeback": True}])
 label = op._flow_from_architecture({})["from_platform_label"]

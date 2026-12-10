@@ -686,15 +686,14 @@ def _flow_from_architecture(spec, channel="partner_print"):
     if len(writebacks) > 1:
         # Every write-back rides the one return pipe, which ends in the source box: a
         # write-back left off it is an output the picture drops (2026-12-10: four of a
-        # pack's five fell off). The box's own system leads unnamed; each other one is
-        # named, in the order the box names them, as the box's own note does.
+        # pack's five fell off). Each is named, the box's own system first, then in the
+        # order the box names them: an unnamed first part read as no system's.
         order = {s["name"]: i for i, s in enumerate(sources)}
         rest = sorted((d for d in writebacks if d is not primary),
                       key=lambda d: order.get(d["name"], len(order)))
         def named(d):
             return f"{d['name']}: {d['data']}" if d["data"] else d["name"]
-        lead = primary["data"] if primary["name"] == sources[0]["name"] else named(primary)
-        back_label = "; ".join([lead] + [named(d) for d in rest])
+        back_label = "; ".join(named(d) for d in [primary] + rest)
 
     boxes = [{"name": model["app"]["name"],
               "note": model["app"]["line"] if notes_on else None},
