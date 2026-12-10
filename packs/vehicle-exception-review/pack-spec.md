@@ -293,10 +293,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Site device and cameras | the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them | vehicle events and selected frames | live from the proof of value |
-| Site controller | the pump, charger, wash or gate controller | service sessions: start, stop, quantity | file export in the proof of value; live connector in the Integration package |
-| Till and payment systems | the till, the payment app, the fleet-card processor | payments, fleet-card and membership records | file export in the proof of value; live connector in the Integration package |
-| Yard or warehouse software | Oracle Fusion Cloud SCM or another vendor's | dock appointments | file export in the proof of value; API in the Integration package |
-| Watch list | the network's own list | flagged plates | file import in the proof of value; API in the Integration package |
+| Tills, site controllers and booking systems | the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software (Oracle Fusion Cloud SCM or another vendor's); the network's watch list | sessions, payments, cards, bookings and flagged plates | file exports in the proof of value; live connectors in the Integration package |
 
 ### 1. Recognize the vehicle and check the watch list
 
@@ -360,7 +357,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 ### 6. Recover and settle disputes
 
 - **Actor:** human
-- **Human in the loop:** yes
+- **Human in the loop:** no
 - **Covers:** the evidence pack, the hand-off to the recovery partner, disputes over idle fees, damage and waiting time
 - **Description:** The manager decides to pursue or write off a case; to pursue, they send an evidence pack (frames, timeline and records) to the network's recovery partner or the police, or use it to settle a disputed idle fee, damage claim or waiting-time bill.
 - **If it fails:** Debt collection itself: not covered, handed to the network's partner.
@@ -370,7 +367,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 ### 7. Learn across the network
 
 - **Actor:** system
-- **Human in the loop:** yes
+- **Human in the loop:** no
 - **Covers:** losses, repeat offenders and false alerts per site; retraining on outcomes; model versions; release to the site devices
 - **Description:** Every site's events, frames and outcomes land in one store. Operations see losses, repeat offenders and false alerts per site; the outcomes become labels to retrain the vehicle and plate models, and the data team approves each model before it reaches the site devices.
 - **If it fails:** A bad model release: staged release and rollback, Integration package.
@@ -380,9 +377,8 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Review screen | on a back-office PC or tablet | alerts with their frames and records; outcomes | from the proof of value |
-| Staff devices and the till | the site's own alert channel | alerts on arrival and on departure | review screen only in the proof of value; pushed to staff devices and the till in the Integration package |
-| Recovery partner or police | and the other party in a dispute | evidence pack: frames, timeline and records per case | from the proof of value |
+| Review screen, staff devices and the till | a back-office PC or tablet; staff phones and the till | alerts with their frames and records | review screen from the proof of value; staff devices and the till in the Integration package |
+| Recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
 | Oracle Analytics | where the network already reports in it (optional) | losses, repeat offenders and false alerts per site | Integration package |
 | Site device and cameras | the edge device at each site | approved vehicle and plate models | installed by hand in the proof of value; staged release in the Integration package |
 
@@ -402,10 +398,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 | System | Detail | Data | Tier |
 |---|---|---|---|
 | Site device and cameras | the cameras over the pumps, chargers, wash gates or yard gates, and the edge device that reads them | vehicle events and selected frames | live from the proof of value |
-| Site controller | the pump, charger, wash or gate controller | service sessions: start, stop, quantity | file export in the proof of value; live connector in the Integration package |
-| Till and payment systems | the till, the payment app, the fleet-card processor | payments, fleet-card and membership records | file export in the proof of value; live connector in the Integration package |
-| Yard or warehouse software | Oracle Fusion Cloud SCM or another vendor's | dock appointments | file export in the proof of value; API in the Integration package |
-| Watch list | the network's own list | flagged plates | file import in the proof of value; API in the Integration package |
+| Tills, site controllers and booking systems | the pump, charger, wash or gate controller; the till, payment app and fleet-card processor; the yard or warehouse software (Oracle Fusion Cloud SCM or another vendor's); the network's watch list | sessions, payments, cards, bookings and flagged plates | file exports in the proof of value; live connectors in the Integration package |
 
 ### Stack, top to bottom
 
@@ -413,7 +406,7 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 
 - **Name:** Vehicle exception review by SoftServe
 - **Vendor:** SoftServe
-- **Summary:** ties each vehicle to its visit, checks it against its records, puts the exceptions in front of staff
+- **Summary:** checks each visit against its records; flags exceptions
 - **Items:** Visit matching and rules per site; Review screen and outcomes; Evidence pack; Network view
 
 #### Vision on the site device
@@ -421,9 +414,9 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Name:** NVIDIA AI Enterprise
 - **Vendor:** NVIDIA
 - **Catalog id:** `nvidia-ai-enterprise`
-- **Summary:** vehicle detection, plate reading and tracking, on the site device at each site, not in OCI
-- **Items:** Vehicle detection and tracking; Plate reading; Video pipeline on the site device
-- **Note:** Closest catalogued product. The site device (NVIDIA Jetson), its video pipeline (DeepStream) and the toolkit that trains the vehicle and plate models (TAO) have no catalog entry; a change request was filed on 10 Dec 2026. The engine runs on the site device, outside OCI, and the diagram draws it there.
+- **Summary:** runs on site devices; models trained in OCI
+- **Items:** NVIDIA AI Enterprise
+- **Note:** Closest catalogued product. The site device (NVIDIA Jetson), its video pipeline (DeepStream) and the toolkit that trains the vehicle and plate models (TAO) have no catalog entry; a change request was filed on 10 Dec 2026. The models are trained in OCI and run on the site device; the drawing keeps the engine in the OCI box and says so in its line.
 
 #### Infrastructure
 
@@ -431,25 +424,14 @@ Operations and loss-prevention leads at networks of sites where every vehicle vi
 - **Vendor:** Oracle
 - **Catalog id:** oci-compute; oci-gpu-instances; oci-object-storage; oracle-autonomous-ai-lakehouse; oci-data-integration; oci-data-science; oci-iam; oci-vcn
 - **Summary:** runs the review app, keeps every site's events and outcomes in one store, retrains and versions the models; approved models go from OCI Data Science to the site devices
-- **Items:**
-  - OCI Compute
-  - OCI GPU Instances (NVIDIA A10)
-  - OCI Object Storage
-  - Oracle Autonomous AI Lakehouse
-  - OCI Data Integration
-  - OCI Data Science
-  - OCI Identity and Access Management
-  - OCI Virtual Cloud Network
+- **Items:** OCI Compute; OCI GPU Instances; OCI Object Storage; Oracle Autonomous AI Lakehouse; OCI Data Science
 
 ### Outputs
 
 | System | Detail | Data | Tier |
 |---|---|---|---|
-| Review screen | on a back-office PC or tablet | alerts with their frames and records; outcomes | from the proof of value |
-| Staff devices and the till | the site's own alert channel | alerts on arrival and on departure | review screen only in the proof of value; pushed to staff devices and the till in the Integration package |
-| Recovery partner or police | and the other party in a dispute | evidence pack: frames, timeline and records per case | from the proof of value |
-| Oracle Analytics | where the network already reports in it (optional) | losses, repeat offenders and false alerts per site | Integration package |
-| Site device and cameras | the edge device at each site | approved vehicle and plate models | installed by hand in the proof of value; staged release in the Integration package |
+| Review screen, staff devices and the till | a back-office PC or tablet; staff phones and the till | alerts with their frames and records | review screen from the proof of value; staff devices and the till in the Integration package |
+| Recovery partner or police | and the other party in a dispute | evidence pack sent for each case pursued | from the proof of value |
 
 ### Notes
 
