@@ -650,8 +650,11 @@ def _flow_from_architecture(spec, channel="partner_print"):
 
     # -- the destinations. Every system that only receives gets its own box, with the
     # data it receives on it; a system the pack also reads is a write-back and keeps
-    # the source box, as on the deck.
-    writeback = next((d for d in model["destinations"] if d["writeback"]), None)
+    # the source box, as on the deck. The primary write-back is the box's own system
+    # where that system is one.
+    writebacks = [d for d in model["destinations"] if d["writeback"]]
+    writeback = next((d for d in writebacks if d["name"] == sources[0]["name"]),
+                     writebacks[0] if writebacks else None)
     only_receive = [d for d in model["destinations"] if not d["writeback"]]
     # The return pipe carries the primary result's label (the write-back's, else the first
     # destination's): that destination's box does not say it a second time.
@@ -678,6 +681,19 @@ def _flow_from_architecture(spec, channel="partner_print"):
     # The return pipe carries the pack's primary result: the write-back where the pack
     # has one (the pipe then ends in the source box), otherwise the first destination's.
     primary = writeback or model["destinations"][0]
+    back_label = primary["data"]
+    if len(writebacks) > 1:
+        # Every write-back rides the one return pipe, which ends in the source box: a
+        # write-back left off it is an output the picture drops (2026-12-10: four of a
+        # pack's five fell off). The box's own system leads unnamed; each other one is
+        # named, in the order the box names them, as the box's own note does.
+        order = {s["name"]: i for i, s in enumerate(sources)}
+        rest = sorted((d for d in writebacks if d is not primary),
+                      key=lambda d: order.get(d["name"], len(order)))
+        def named(d):
+            return f"{d['name']}: {d['data']}" if d["data"] else d["name"]
+        lead = primary["data"] if primary["name"] == sources[0]["name"] else named(primary)
+        back_label = "; ".join([lead] + [named(d) for d in rest])
 
     boxes = [{"name": model["app"]["name"],
               "note": model["app"]["line"] if notes_on else None},
@@ -692,7 +708,7 @@ def _flow_from_architecture(spec, channel="partner_print"):
         "destinations": destinations,
         "to_dest": bool(piped is not None and len(only_receive) <= MAX_DEST_BOXES),   # the arrow back ends at its own box
         "to_platform_label": sources[0]["data"],
-        "from_platform_label": primary["data"],
+        "from_platform_label": back_label,
         "platform": {"label": platform_label, "boxes": boxes},
     }
 

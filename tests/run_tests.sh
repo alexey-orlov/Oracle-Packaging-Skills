@@ -1379,6 +1379,33 @@ if pts[0]["text"] != "file exports only during" + nb + "the" + nb + "proof": bad
 print("\n".join(bad) or "tails bound")
 sys.exit(1 if bad else 0)'
 
+# Every write-back rides the strip's one return arrow. A pack writing back to five
+# systems once printed the first one's data only, and check_diagram failed the page on
+# the other four (2026-12-10). The box's own system leads unnamed, the others by name.
+run_case "the strip's return arrow carries every write-back" 0 \
+  env PYTHONPATH="$TOOLS:$PLUGIN/skills/build/one-pager/tools" "$PY" -c 'import sys
+import build_one_pager as op
+def model(dests):
+    return {"sources": [{"name": "Work board", "data": "tickets"},
+                        {"name": "Quoting app", "data": "quotes"},
+                        {"name": "Rules app", "data": "rule decisions"}],
+            "destinations": dests,
+            "app": {"name": "Pack by SoftServe", "line": "does it"},
+            "engine": {"name": "Engine", "line": "runs it"},
+            "platform": {"label": "Oracle Cloud Infrastructure", "services": ["Object Storage"]}}
+bad = []
+op.architecture_model = lambda spec, channel="partner_print": model([
+    {"name": "Rules app", "data": "rule fixes", "writeback": True},
+    {"name": "Work board", "data": "build tasks", "writeback": True}])
+label = op._flow_from_architecture({})["from_platform_label"]
+if label != "build tasks; Rules app: rule fixes": bad.append("several: %r" % label)
+op.architecture_model = lambda spec, channel="partner_print": model([
+    {"name": "Work board", "data": "build tasks", "writeback": True}])
+label = op._flow_from_architecture({})["from_platform_label"]
+if label != "build tasks": bad.append("one: %r" % label)
+print("\n".join(bad) or "every write-back on the arrow")
+sys.exit(1 if bad else 0)'
+
 # ------------------------------------ the listing inserter writes the kit-links entry
 # Site round 12 moved every kit link into links.json at the site's root, and the
 # site's checker fails a product with no entry there, so the inserter writes one in
