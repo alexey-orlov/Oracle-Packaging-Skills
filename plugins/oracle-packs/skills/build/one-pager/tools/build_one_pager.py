@@ -411,8 +411,15 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
         # where the figures will stand (as the deck does) — never an empty strip.
         for kpi in kpis[:3]:
             chip = re.sub(r"\s*[↑↓]\s*$", "", str(kpi.get("chip") or kpi.get("name") or "")).strip()
+            label = str(kpi.get("one_pager_label") or kpi.get("label") or kpi.get("name", "")).strip()
+            # the tile's headline already names the metric: its caption never repeats it,
+            # and a caption that only extends the name keeps just the extension
+            if label.casefold() == chip.casefold():
+                label = ""
+            elif label.casefold().startswith(chip.casefold() + " "):
+                label = label[len(chip) + 1:]
             stats.append({"figure": chip, "prefix": None, "suffix": None, "text": True,
-                          "label": kpi.get("one_pager_label") or kpi.get("label") or kpi.get("name", "")})
+                          "label": label})
         if not caveats:
             caveats.append(specfmt.FIGURELESS_CAVEAT)   # once, under the strip, not per tile; the executive summary's words
     # A caveat every tile's label already carries in brackets ("… (estimated)") is not

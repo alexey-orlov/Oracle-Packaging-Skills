@@ -271,7 +271,7 @@
       <div class="stats">
         {{# proof.stats }}<div class="stat">
           <div class="num{{# text }} num-text{{/ text }}">{{# prefix }}<small>{{ prefix }}</small> {{/ prefix }}{{ figure }}{{# suffix }} <small>{{ suffix }}</small>{{/ suffix }}</div>
-          <div class="lbl">{{ label }}</div>
+          {{# label }}<div class="lbl">{{ label }}</div>{{/ label }}
         </div>{{/ proof.stats }}
       </div>
       {{# proof.caveat }}<p class="caveat">{{ proof.caveat }}</p>{{/ proof.caveat }}
