@@ -52,6 +52,10 @@ FreeTech
 NATO
 Eriks
 OMV
+WarPol                  # WarPol.Info: the forecourt pack's source demo
+~WPI                    # WarPol.Info's own short name
+Orlen                   # a station network in the source demo's branded cut
+Leclerc                 # likewise (E.Leclerc)
 
 # --- Our own internal names -------------------------------------------------
 GigaCloud               # never appears in any Oracle artifact
