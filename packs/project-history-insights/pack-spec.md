@@ -48,9 +48,9 @@ Each team asks about its draft and sees how similar work was split, delivered, p
 - **Note:** The owner's pick of 2026-12-09 from the second, broader set of candidates (the first three were each one slice of the job).
 - **Source:** user:2026-12-09
 - **Problem points:**
-  - **Kept in people's heads:** what past work cost leaves with the estimator.
+  - **Kept in people's heads:** past work's real cost leaves with the estimator.
   - **Records don't link:** each system names the same work differently.
-  - **Every team asks around:** three teams chase the same colleagues.
+  - **Every team asks around:** the same colleagues, by email and phone.
 
 ## Who buys it
 
