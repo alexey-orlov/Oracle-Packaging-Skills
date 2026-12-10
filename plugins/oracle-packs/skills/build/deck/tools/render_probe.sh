@@ -42,6 +42,8 @@ done
 have() { command -v "$1" >/dev/null 2>&1 && echo "$1"; }
 
 QL=$(have qlmanage)
+PPT=""; [ -d "/Applications/Microsoft PowerPoint.app" ] && PPT="/Applications/Microsoft PowerPoint.app"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 SOFFICE=$(have soffice); [ -z "$SOFFICE" ] && SOFFICE=$(have libreoffice)
 [ -z "$SOFFICE" ] && [ -x "/Applications/LibreOffice.app/Contents/MacOS/soffice" ] \
   && SOFFICE="/Applications/LibreOffice.app/Contents/MacOS/soffice"
@@ -63,6 +65,7 @@ fi
 if [ "$JSON" = "1" ]; then
   printf '{\n'
   printf '  "qlmanage": "%s",\n' "${QL:-}"
+  printf '  "powerpoint": "%s",\n' "${PPT:-}"
   printf '  "soffice": "%s",\n' "${SOFFICE:-}"
   printf '  "pdftoppm": "%s",\n' "${PDFTOPPM:-}"
   printf '  "pdftotext": "%s",\n' "${PDFTOTEXT:-}"
@@ -77,6 +80,7 @@ fi
 
 echo "Renderers found"
 echo "---------------"
+printf '  %-14s %s\n' "PowerPoint"  "${PPT:-— not found (macOS; the one renderer that also proves the file opens)}"
 printf '  %-14s %s\n' "qlmanage"    "${QL:-— not found (macOS only; elsewhere LibreOffice renders)}"
 printf '  %-14s %s\n' "soffice"     "${SOFFICE:-— not found (LibreOffice: the renderer off macOS)}"
 printf '  %-14s %s\n' "pdftoppm"    "${PDFTOPPM:-— not found (poppler)}"
@@ -93,6 +97,20 @@ D="${DECK:-<deck.pptx>}"
 echo "How to render a contact sheet with what is here"
 echo "----------------------------------------------"
 n=0
+
+if [ -n "$PPT" ]; then
+  n=$((n+1))
+  cat <<EOF
+$n. PowerPoint itself (macOS, an activated install): true fonts and backgrounds,
+   and the only path that proves the file opens with no repair prompt
+     mkdir -p "$OUTDIR"
+     "$HERE/pp_open_test.sh" "$D" "$OUTDIR/deck.pdf"
+     ${PDFTOPPM:+pdftoppm -r 110 -png "$OUTDIR/deck.pdf" "$OUTDIR/slide"}
+   Read the verdict line: OPENS-CLEAN, or NEEDS-REPAIR (the file is damaged: fix
+   the build, never ship it), or TIMEOUT. An unactivated PowerPoint is View Only
+   and exports nothing. The script works on its own copy and closes only that.
+EOF
+fi
 
 if [ -n "$QL" ]; then
   n=$((n+1))
