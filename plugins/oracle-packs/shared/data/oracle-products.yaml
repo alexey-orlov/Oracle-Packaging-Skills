@@ -16,7 +16,7 @@
 # `fetched` date below. Re-verify before shipping: Oracle is mid-rebrand
 # (AI World 2025 wave) and page names move.
 
-version: 2026-10-01
+version: 2026-12-10
 fetched: 2026-10-01
 vendors: [Oracle, NVIDIA]
 
@@ -593,10 +593,67 @@ products:
     layer: application
     what_it_is: Oracle's customer-service application suite, the parent of Fusion Field Service, covering agent desktop and self-service.
     typical_role_in_a_pack: source-system
-    aliases: ["Oracle Service", "Oracle Service Cloud", "Fusion Service"]
-    not_this: ["Oracle RightNow", "Oracle Service Cloud (RightNow)"]
+    aliases: ["Oracle Service", "Fusion Service", "Oracle Fusion Service"]
+    not_this: ["Oracle Service Cloud", "OSvC", "Oracle RightNow", "Oracle B2C Service"]
     url: https://www.oracle.com/cx/service/
     verified: true
+    notes: "'Oracle Service Cloud' (OSvC) is the RightNow lineage, now Oracle B2C Service (oracle-b2c-service), not this product (corrected 2026-12-10)."
+
+  - id: oracle-b2c-service
+    name: Oracle B2C Service
+    short: B2C Service
+    vendor: Oracle
+    family: cx-apps
+    layer: application
+    what_it_is: Oracle's high-volume consumer customer-service application (formerly Oracle Service Cloud, from RightNow) — incidents, contacts, knowledge, chat and the Customer Portal, reached over its Connect REST API and ROQL queries.
+    typical_role_in_a_pack: source-system
+    aliases: ["Oracle Service Cloud", "OSvC", "Oracle RightNow", "B2C Service"]
+    not_this: ["Oracle Fusion Cloud Service", "Fusion Service", "OSvC"]
+    url: https://docs.oracle.com/en/cloud/saas/b2c-service/use.html
+    verified: false
+    notes: "Name from the Oracle Help Center (product docs hub 'Oracle B2C Service', checked 2026-12-10); oracle.com refuses automated reads, so the product page H1 is unverified. Never 'OSvC' or 'Service Cloud' externally."
+
+  - id: oracle-cpq
+    name: Oracle Configure, Price, Quote (CPQ)
+    short: Oracle CPQ
+    vendor: Oracle
+    family: cx-apps
+    layer: application
+    what_it_is: Oracle's quoting application — product configuration, pricing rules, rate tables and quote documents, with BML scripting, reached over its REST APIs.
+    typical_role_in_a_pack: source-system
+    aliases: ["Oracle CPQ", "Oracle CPQ Cloud", "BigMachines", "Oracle Configure, Price, and Quote Cloud"]
+    not_this: ["Oracle Subscription Management", "Oracle Sales"]
+    url: https://www.oracle.com/cx/sales/cpq/
+    verified: false
+    notes: "Name from the Oracle Help Center (docs titles 'Oracle Configure, Price, Quote (CPQ)', checked 2026-12-10); product page H1 unverified. 'CPQ' is Oracle's own abbreviation, used after the first full mention."
+
+  - id: oracle-intelligent-advisor
+    name: Oracle Intelligent Advisor
+    short: Intelligent Advisor
+    vendor: Oracle
+    family: cx-apps
+    layer: application
+    what_it_is: Oracle's policy rules application — rules written from policy documents become decisions, eligibility checks and guided interviews, served as decision services.
+    typical_role_in_a_pack: source-system
+    aliases: ["Oracle Policy Automation", "OPA", "OIA"]
+    not_this: ["OIA", "Oracle Digital Assistant"]
+    url: https://docs.oracle.com/en/cloud/saas/intelligent-advisor/
+    verified: false
+    notes: "Name from the Oracle Help Center, checked 2026-12-10; formerly Oracle Policy Automation. Never 'OIA' externally."
+
+  - id: oracle-fusion-customer-data-management
+    name: Oracle Fusion Customer Data Management
+    short: Customer Data Management
+    vendor: Oracle
+    family: fusion-apps
+    layer: application
+    what_it_is: Oracle's customer master on Fusion — one record per customer across apps, with duplicate identification, merge requests reviewed by a data steward, and address verification.
+    typical_role_in_a_pack: source-system
+    aliases: ["Oracle Customer Data Management", "CDM", "Customer Data Management Cloud"]
+    not_this: ["CDM", "Oracle Customer Hub (UCM)"]
+    url: https://docs.oracle.com/en/cloud/saas/customer-data-management/
+    verified: false
+    notes: "Docs titles read 'Oracle Fusion Cloud Customer Experience — Customer Data Management (CDM)' (checked 2026-12-10); product page H1 unverified. Never 'CDM' externally."
 
   - id: oracle-fusion-cloud-erp
     name: Oracle Fusion Cloud ERP
