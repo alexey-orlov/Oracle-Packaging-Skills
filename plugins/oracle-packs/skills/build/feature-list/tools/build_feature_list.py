@@ -606,6 +606,23 @@ def footnote_marks(rows):
     return marks, notes
 
 
+def category_scope(members):
+    """Every distinct scope line of a category's features, in feature order.
+
+    A compact row stands for all its features, so it carries each one's customization line:
+    showing only the first hid the 'built per engagement' lines -- the priced scope -- of
+    the rest (2026-12-10). A line that only opens another ("Reusable" before "Reusable;
+    thresholds set per site") says nothing the longer one doesn't, and is dropped.
+    """
+    lines = []
+    for member in members:
+        for item in member["scope"]:
+            if item not in lines:
+                lines.append(item)
+    return [item for item in lines
+            if not any(other != item and other.startswith(item) for other in lines)]
+
+
 def compact_rows(rows):
     """One row per category, features listed inline -- the ladder's last two rungs."""
     grouped = []
@@ -615,7 +632,7 @@ def compact_rows(rows):
             "area": area,
             "category": category,
             "features": members,
-            "scope": members[0]["scope"],
+            "scope": category_scope(members),
         })
     return grouped
 

@@ -221,6 +221,21 @@ for mode, tier in (("compact", False), ("full", True), ("full", False)):
 print("area column ok")' "$FL_TOOLS"
 expect "area column" "area column ok"
 
+# A compact row carries every feature's customization line, not the first one's: the
+# first-only row hid the priced "built per engagement" lines (2026-12-10).
+run_case "a compact row keeps each feature's customization line" 0 \
+  "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import build_feature_list as bfl
+row = lambda feature, scope: {"area": "A", "category": "C", "feature": feature, "scope": scope}
+rows = [row("one", ["Reusable"]), row("two", ["Built per engagement: a connector per till"]),
+        row("three", ["Reusable; thresholds set per site"]), row("four", ["Reusable"])]
+[group] = bfl.compact_rows(rows)
+assert group["scope"] == ["Built per engagement: a connector per till",
+                          "Reusable; thresholds set per site"], group["scope"]
+print("compact scope ok")' "$FL_TOOLS"
+expect "compact scope" "compact scope ok"
+
 # The first deny-list entry, used wherever a test needs a name that must not ship.
 DENY_NAME="$(sed -e 's/#.*//' -e 's/^~//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
              "$TOOLS/denylist.txt" | grep -v '/' | grep -v '^$' | head -1)"
