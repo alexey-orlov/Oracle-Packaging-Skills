@@ -654,7 +654,7 @@ Heads of estimating and capital projects who bid and budget from memory.
 - **Context:** {Customer} prices competitive tenders and decides, for every work package, how to split the work and whether its own crews or a specialist subcontractor delivers it. What similar work packages really cost sits with separate teams and in separate project files, reached by emails, calls and manual searches.
 - **Delivered:** {Customer}'s tendering, planning and cost-control teams will upload a draft bid, for piling or waterproofing work, and ask what to check before pricing. Each answer will show whether {Customer}'s own crews or a specialist subcontractor delivered similar work before, at what rates and time, linked to the records its experts review.
 - **Divergence from the pack:** The source case is one contractor's three teams and two past projects (a third is added in discovery), with the 11 of 32 work types that compare across both, on file exports, with a lightweight app; it also carries a post-award track (plan against actual), which stays with Plan vs actual investigation. The pack generalizes to contractors and asset owners in five industries, with configurable teams, work types and delivery routes, and adds live feeds, year-and-place adjustment and today's market (Integration) and a recommended structure with scored scenarios (Scaling). The source case's next-phase list also names sourcing options, scope sheets per work package, a responsibility matrix and generated tender documents; the pack leaves them to the team's own tools. Only the contractor side is being built. The engagement kicked off in December 2026: no results yet, and its three targets are still to be agreed with the customer.
-- **Divergence line:** The source case is one contractor's bids, checked against two past projects; in delivery, no results yet.
+- **Divergence line:** The first engagement is one contractor's bids, checked against two past projects; in delivery, no results yet.
 - **Source:** kickoff-v5 slides 1-8, 19-26; dmytro-note; user:2026-12-09
 - **Proof headline:** {Customer} will check every draft bid against its past projects' records
 - **Vertical case:** Construction and EPC contractors
@@ -664,9 +664,9 @@ Heads of estimating and capital projects who bid and budget from memory.
 ## Next steps
 
 1. **Run the first engagement:** Discovery in December 2026; results at acceptance, about April 2027.
-2. **Agree the measures:** Confirm the three targets with the customer before evaluation.
-3. **Brief Oracle's construction team:** Position it beside Oracle's own construction analytics.
-4. **Scope the owner side:** Pick one asset owner to map contracts, final costs and claims.
+2. **Agree the measures:** Confirm the three figures with the customer before evaluation.
+3. **Brief Oracle's construction team:** Position the app beside Oracle's own construction analytics.
+4. **Scope the asset-owner side:** Pick one asset owner to map contracts, final costs and claims.
 
 ## Open questions
 
