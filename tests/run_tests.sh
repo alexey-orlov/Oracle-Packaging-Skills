@@ -1311,6 +1311,39 @@ print("picked icon on the industries slide" if want in blobs else f"not found am
 sys.exit(0 if want in blobs else 1)
 EOF
   fi
+
+  # a proof tile with no figure yet names its metric once: the caption under the name
+  # says only how it will be measured (2026-12-10: "Revenue written off" sat over
+  # "Revenue written off: to be measured in the proof of value")
+  if [ -n "$DECK" ]; then
+    run_case "a figure-less proof tile does not repeat its name" 0 \
+      "$PY" - "$TOOLS" "$WORK/pack/pack-spec.md" "$WORK/figureless" \
+        "$PLUGIN/skills/build/deck/tools/build_deck_v2.py" <<'EOF'
+import os, re, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import packspec, specfmt
+from pptx import Presentation
+spec, _ = packspec.load(sys.argv[2])
+work = sys.argv[3]
+os.makedirs(work, exist_ok=True)
+for k in spec["kpis"]:
+    if k.get("kind") == "business":
+        k["figure"] = "-"
+        for key in ("figure_status", "caveat", "attribution"):
+            k.pop(key, None)
+        k["label"] = re.sub(r"\s*[↑↓→]+\s*$", "", k.get("chip") or "") or k["name"]
+open(os.path.join(work, "pack-spec.md"), "w", encoding="utf-8").write(packspec.dump(spec))
+subprocess.run([sys.executable, sys.argv[4], os.path.join(work, "pack-spec.md"),
+                "--out", os.path.join(work, "deck")], check=True, capture_output=True)
+deck = Presentation(os.path.join(work, "deck", "workforce-optimization-sales-deck.pptx"))
+texts = [sh.text_frame.text.strip() for sh in deck.slides[4].shapes if sh.has_text_frame]
+tail = ": " + specfmt.FIGURELESS_PHRASE
+repeats = [t for t in texts if t.endswith(tail) and t[:-len(tail)].casefold() in {x.casefold() for x in texts}]
+bare = [t for t in texts if t.casefold() == specfmt.FIGURELESS_PHRASE.casefold()]
+print(f"repeated: {repeats}" if repeats else f"{len(bare)} tile(s) say only how they will be measured")
+sys.exit(0 if bare and not repeats else 1)
+EOF
+  fi
 fi
 
 # ------------------------------------------ the figure-less metric caveat, one wording

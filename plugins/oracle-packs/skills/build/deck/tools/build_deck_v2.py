@@ -695,8 +695,11 @@ class Build:
                 label = clean(kpi.get("label") or kpi.get("formula") or kpi.get("name"))
             else:   # the metric's name where the figure will stand, and what it measures
                 figure = re.sub(r"\s*[↑↓→]+\s*$", "", clean(kpi.get("chip"))) or clean(kpi.get("name"))
-                label = (clean(kpi.get("label") or kpi.get("name"))
-                         + ": " + specfmt_module().FIGURELESS_PHRASE)   # the one-pager's and the executive summary's words; no em-dash in prose
+                what = clean(kpi.get("label") or kpi.get("name"))
+                phrase = specfmt_module().FIGURELESS_PHRASE   # the one-pager's and the executive summary's words; no em-dash in prose
+                # the tile's headline already names the metric: its caption never repeats it
+                label = (phrase[:1].upper() + phrase[1:] if what.casefold() == figure.casefold()
+                         else f"{what}: {phrase}")
             v = ex.by_id(slide, stat["value"])
             l = ex.by_id(slide, stat["label"])
             ex.fill_text(v, figure)
