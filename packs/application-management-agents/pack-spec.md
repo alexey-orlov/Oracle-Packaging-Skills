@@ -219,7 +219,7 @@ Heads of customer applications whose one team keeps the Oracle customer-service 
 
 | Category | Feature | Status | From tier | Customization | Specificity | Source |
 |---|---|---|---|---|---|---|
-| Agent tools | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool | engine | proposal-deck slides 5, 8, 12, 15 |
+| Agent tools | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool: Microsoft Copilot, OpenAI Codex or Oracle AI Agent Studio for Fusion Applications | engine | proposal-deck slides 5, 8, 12, 15 |
 | Adoption | Baseline, training, measurement on own tickets | roadmap | pov | The team's baseline and its champion | customer | proposal-deck slides 14, 15 |
 
 ## Workflow
