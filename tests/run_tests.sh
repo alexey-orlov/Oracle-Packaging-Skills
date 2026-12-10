@@ -1032,6 +1032,14 @@ EOF
   if [ -f "$OP" ]; then
     run_case "the one-pager's strip draws the model" 0 \
       "$PY" "$TOOLS/check_diagram.py" "$MODEL" --one-pager "$OP"
+    # The app and the engine are styled apart (2026-12-10: both boxes were drawn alike,
+    # and the architecture reviewer failed the drawing rule that sets them apart).
+    if grep -q 'class="obox app"' "$OP" && grep -q 'class="obox engine"' "$OP"; then
+      ok "the strip styles the app and the engine apart"
+    else
+      LAST="$(grep -o 'class="obox[^"]*"' "$OP")"
+      bad "the strip styles the app and the engine apart"
+    fi
   else
     bad "the one-pager did not build from the fixture"
   fi

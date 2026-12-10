@@ -373,6 +373,7 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
             flow["destinations"] = [flow.pop("destination")]   # an older explicit block
         for index, box in enumerate(flow.get("platform", {}).get("boxes", [])):
             box["sep"] = index > 0
+            box.setdefault("role", "app" if index == 0 else "engine")   # the template styles the two apart
 
     # --- proof strip: one metric set, business metrics only, attribution by channel
     kpis = sales_kpis(spec)
@@ -701,7 +702,8 @@ def _flow_from_architecture(spec, channel="partner_print"):
               "note": model["engine"]["line"] if notes_on else None}]
     platform_label = "<br>".join(
         html.escape(part) for part in
-        (model["platform"]["label"], ", ".join(model["platform"]["services"])) if part)
+        (model["platform"]["label"], ", ".join(model["platform"]["services"])) if part
+    ).replace(" ", "&nbsp;").replace(",&nbsp;", ", ")   # a service name never breaks across lines; the list breaks between names
 
     return {
         "source": source,

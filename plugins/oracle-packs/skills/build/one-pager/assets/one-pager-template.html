@@ -97,6 +97,10 @@
   .oci-inner .obox { flex: 1 1 0; background: #FFFFFF; border: 0.25mm solid #A9D3F1; border-radius: 1.5mm; padding: 1.3mm 1.6mm; text-align: center; display: flex; flex-direction: column; justify-content: center; }
   .obox b { font-size: 7pt; line-height: 1.2; }
   .obox small { font-size: 6.1pt; color: #4C5156; display: block; margin-top: 0.6mm; line-height: 1.22; }
+  /* the app and the engine differ in weight and shape, never tint alone (architecture-diagram.md, rule 7) */
+  .oci-inner .obox.app { border: 0.45mm solid #1485C3; }
+  .oci-inner .obox.engine { border-radius: 0.4mm; }
+  .oci-inner .obox.engine b { font-weight: 600; }
   .oci-link { align-self: center; color: #1485C3; font-size: 8.5pt; font-weight: 700; }
   .kpis { display: flex; gap: 2mm; margin: 0.4mm 0 2.2mm; }
   .kpi { background: #E4F1FA; color: #0F6DA0; font-size: 7.3pt; font-weight: 600; border-radius: 10mm; padding: 1.4mm 3.2mm 1.2mm; }
@@ -224,7 +228,7 @@
             <div class="oci">
               {{# platform.label }}<div class="oci-label">{{& platform.label }}</div>{{/ platform.label }}
               <div class="oci-inner">
-                {{# platform.boxes }}{{# sep }}<div class="oci-link">&#8596;</div>{{/ sep }}<div class="obox"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div>{{/ platform.boxes }}
+                {{# platform.boxes }}{{# sep }}<div class="oci-link">&#8596;</div>{{/ sep }}<div class="obox {{ role }}"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div>{{/ platform.boxes }}
               </div>
             </div>
           </div>
