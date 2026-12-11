@@ -11,4 +11,4 @@
 5. **No partner-standing claim** — no tier, no award, no status; joint delivery may be said. **Nothing internal ships**: no internal taxonomy, company, product, file name, path, meeting date, operating number or personal mailbox. The only contact is a named person plus a shared practice mailbox.
 6. **Canonical vocabulary.** The platform chip carries the vendor's own product name, verbatim and unabbreviated. **Commitments are enforced, not written**: a duration, a price or a promise is flagged for delivery sign-off, never settled on the builder's say-so.
 
-Prices and tiers: `entry-jumpstart`.
+Prices and tiers: `entry-delivery`.

@@ -26,7 +26,7 @@ lint_spec.py          validates a pack spec against the schema
 lint_artifact.py      clearance, naming, vocabulary, prices and figures per channel
 check_consistency.py  every artifact of a pack against its spec, and the spec it was built from
 build_diagram.py      the pack's ONE architecture model, for all three pictures
-check_diagram.py      the deck, the one-pager and the site figure against that model
+check_diagram.py      the deck, the one-pager and the site's strip against that model
 denylist.txt          the customer names and marks that must never ship (internal)
 packlint.py           shared library — the spec through packspec.py, the catalog with line numbers, text extraction, reporting
 context_budget.py     a skill's per-step reading budget and per-card word caps, against its cards manifest
@@ -211,7 +211,7 @@ become real instead of skipped.
 | ART201 / ART202 | a count, total or ceiling / a negation or gap ("so far", "yet") |
 | ART203 / ART204 / ART205 | packaging vocabulary / operating-model vocabulary / internal taxonomy |
 | ART206 | packaging vocabulary inside the pack's one-liner — **every** channel, internal included (needs `--spec`) |
-| ART301 / ART302 / ART303 | a EUR figure with no disclaimer within 200 characters / a non-PoV price on the customer site / any price inside a demo |
+| ART301 / ART302 / ART303 | a EUR figure with no disclaimer within 200 characters / a price on the customer site, which carries none since its round 22 / a price inside a demo, which carries none either. Both read an amount as a price when it equals a package price in the spec or a price word (a tier's name included) stands within 60 characters of it; any other amount is a result or the scenario's own data (a fuel fill, a cost per visit). On a demo ART301 reads only the amounts that read as prices |
 | ART401 / ART402 / ART403 | "proven" with no `delivered_result` figure beside it / a non-canonical tier name / an S/M/L size tag on a customer-facing channel |
 | ART900 / ART901 | a file was skipped / a check needs `--spec` or the catalog (warnings) |
 
@@ -268,11 +268,11 @@ app box without the pack's name. Rules: `shared/references/architecture-diagram.
 
 ```
 shared/tools/py shared/tools/check_diagram.py <spec> \
-        --deck <pptx> --one-pager <html> --site <diagrams.js> --slug <slug>
+        --deck <pptx> --one-pager <html> --site <site>/site/data/content.js --slug <slug>
 ```
 
 Reads the picture back out of each artifact — the deck's architecture slide (found by its
-title), the one-pager's `.arch` strip, the site's `SITE_DIAGRAMS[slug]` — and asserts that
+title), the one-pager's `.arch` strip, the site entry's `technology.diagram` (read from content.js through node, or a `--strip` JSON; a pre-round-22 site's `SITE_DIAGRAMS[slug]`) — and asserts that
 every node name the artifact should carry is there **exactly**, that the arrow labels are on
 the deck and the one-pager, and that no artifact draws a box the model has never heard of.
 Exit 1 is drift: rebuild the artifact from the model, never edit the picture in the file.

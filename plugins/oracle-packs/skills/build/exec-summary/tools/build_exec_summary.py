@@ -219,10 +219,9 @@ def block_proof(s, spec: Spec, fit: FitLog):
     # With no figure yet there is nothing to attribute: the fallback line "proof of value
     # at <customer>" then claimed a proof of value that never ran (2026-12-10, a pack built
     # from a demo on scripted data). The footnote's divergence line says where the case
-    # comes from; an attribution the brief writes itself still prints.
-    explicit = any((k.get("attribution") or {}).get("otherwise")
-                   or (k.get("attribution") or {}).get("named_when_allowed") for k in sales)
-    if not named and (elsewhere or explicit or any(spec.has_figure(k) for k in sales)):
+    # comes from; an attribution the brief writes itself still prints. The one-pager's
+    # proof line decides by the same test (specfmt.proof_attributable).
+    if not named and (elsewhere or specfmt_module().proof_attributable(sales, spec.has_figure)):
         attribution = f"Figures from {said}." if elsewhere else spec.kpi_attribution()
         textbox(s, x + 0.20, PANEL_Y_TOP + 0.10, w - 0.40, 0.24,
                 [{"t": attribution, "sz": 8, "color": C["muted"]}])
@@ -629,13 +628,8 @@ def build_slide(prs, layout, spec: Spec, fit: FitLog, title: str | None):
               "divergence footnote is omitted (the internal note is never printed); add the line "
               "through the spec skill's proof card", file=sys.stderr)
     if div:
-        # A divergence line written as a full sentence stands alone; the run-in prefix
-        # is for a fragment. "…engagement: Not the first client's results" read as a
-        # sentence cut in half (2026-09-23).
-        line = str(div).strip()
-        standalone = bool(line) and line[:1].isupper() and line.endswith((".", "!", "?"))
-        bits.append(line if standalone
-                    else f"Pack scope differs from the delivered engagement: {line}")
+        # a full sentence stands alone; a fragment gets the run-in prefix (shared with the one-pager)
+        bits.append(specfmt_module().divergence_sentence(div))
     tail = " ".join(b for b in bits if b)
     textbox(s, 0.42, FOOTNOTE_Y, 12.50, 0.30,
             [{"t": tail, "sz": 8, "color": C["muted_light"]}])

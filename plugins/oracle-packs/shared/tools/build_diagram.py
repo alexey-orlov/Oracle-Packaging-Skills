@@ -385,6 +385,38 @@ def build_model(spec: dict, channel: str = "partner_print") -> dict:
     }
 
 
+def prose_words(spec) -> set:
+    """Every word the brief writes in lower case in its prose. Ids, slugs, file names and
+    addresses are left out (a word joined to a hyphen, underscore, digit or a dot inside a
+    name is not prose); a word that ends a sentence is ("… checks the tills.")."""
+    words, stack = set(), [spec]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and " " in item:
+            words.update(re.findall(r"(?<![\w.@/-])[a-z]+(?![\w@/-]|\.\w)", item))
+    return words
+
+
+def inline_name(name, words) -> str:
+    """A system's name inside a sentence ("with tills, site controllers and …"), as the
+    one-pager's strip and the site's strip print it after "with". Its first letter goes to
+    lower case only where the brief itself writes that word in lower case (`words`, from
+    `prose_words`): a common noun then reads as one, while a product name, which the brief
+    always capitalizes, keeps its capital (2026-12-10: "with Tills, site controllers …")."""
+    first = re.match(r"[A-Za-z]+", name or "")
+    parts = re.findall(r"[A-Za-z]+", name or "")
+    # A Title Case name is a proper name whatever its first word: "Customer Data
+    # Management" keeps its capital though the brief writes "customer" (2026-12-10).
+    proper = any(w[:1].isupper() for w in parts[1:])
+    if first and first.group(0)[1:].islower() and first.group(0).lower() in words and not proper:
+        return name[0].lower() + name[1:]
+    return name
+
+
 def load_model(path, channel: str = "partner_print") -> dict:
     """The model for a pack spec (`pack-spec.md`, built for `channel`), or a model file
     as `--out` writes it (read as it is). The checkers take either; the renderers call

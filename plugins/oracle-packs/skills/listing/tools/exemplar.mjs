@@ -12,12 +12,14 @@
  * entry from the site's own data files and writes it where the run says, normally
  * the pack's `<work>/.scratch/exemplar.js`.
  *
- * WHAT IT WRITES — four blocks, in the order tools/insert-product.mjs reads them:
+ * WHAT IT WRITES — three blocks, in the order tools/insert-product.mjs reads them:
  *   1  the SITE_CONTENT.products[] entry        (manifest paths.content)
  *   2  its SITE_CONFIG.products switch block    (paths.config)
- *   3  its SITE_DIAGRAMS figure                 (paths.diagrams)
- *   4  its links.json kit-links entry, as a comment (paths.links)
- * Each block is serialized with JSON.stringify. Block 4 keeps only `interactiveDemo`
+ *   3  its links.json kit-links entry, as a comment (paths.links)
+ * The architecture picture is inside block 1, as the entry's `technology.diagram`:
+ * the strip the site draws since its round 22, when the separate SITE_DIAGRAMS
+ * figure and the manifest's paths.diagrams were retired. Each block is serialized
+ * with JSON.stringify. Block 3 keeps only `interactiveDemo`
  * (the walkthrough's canonical path); its five link values are written as "": they are
  * account-bound or the owner's private links. The site's content-case overlay is applied
  * as at load, so strings read as the site renders them. Otherwise nothing is altered. A
@@ -28,7 +30,7 @@
  *     (shared/tools/denylist.txt), matched as a whole word, case-insensitively.
  *     The refusal names the entry by its line in the list, never in full;
  *   - write when an input is missing: the manifest's exemplarProduct or one of
- *     its four paths, or the product's entry in any of the four files.
+ *     its three paths, or the product's entry in any of the three files.
  *
  * INPUTS
  *   --site <dir>   the site root, a folder holding site.manifest.json.
@@ -40,8 +42,8 @@
  * The site's data files are evaluated in one sandbox ({ window: {} }), as the
  * site's own tools/sync-links.js does: <publishRoot>/assets/brand.js when it
  * exists, then paths.content, its sibling content-case.js when present (the
- * site's sentence-case overlay), paths.config and paths.diagrams. links.json is
- * parsed as JSON.
+ * site's sentence-case overlay) and paths.config. links.json is parsed as JSON.
+ * A paths.diagrams that an older manifest still names is ignored.
  *
  * Exit 0 written, current, or --check clean · 1 refused, or --check found drift ·
  * 2 an input missing or not found. Dependency-free: any Node ≥ 14.
@@ -98,7 +100,7 @@ const slug = manifest.exemplarProduct;
 const paths = manifest.paths || {};
 const round = (manifest.contract || {}).round;
 if (typeof slug !== "string" || !slug) die(1, "site.manifest.json names no exemplarProduct");
-["content", "config", "diagrams", "links"].forEach((key) => {
+["content", "config", "links"].forEach((key) => {
   if (typeof paths[key] !== "string" || !paths[key]) die(1, "site.manifest.json has no paths." + key);
 });
 if (round === undefined || round === null || round === "") die(1, "site.manifest.json has no contract.round");
@@ -110,7 +112,6 @@ const onDisk = (rel) => {
 };
 const CONTENT = onDisk(paths.content);
 const CONFIG = onDisk(paths.config);
-const DIAGRAMS = onDisk(paths.diagrams);
 const LINKS = onDisk(paths.links);
 const BRAND = join(SITE, paths.publishRoot || "site", "assets", "brand.js");
 
@@ -119,7 +120,7 @@ const BRAND = join(SITE, paths.publishRoot || "site", "assets", "brand.js");
 const CASE = join(dirname(CONTENT), "content-case.js");
 const box = { window: {}, console: { log() {}, warn() {}, error() {} } };
 vm.createContext(box);
-[BRAND, CONTENT, CASE, CONFIG, DIAGRAMS].forEach((file) => {
+[BRAND, CONTENT, CASE, CONFIG].forEach((file) => {
   if ((file === BRAND || file === CASE) && !existsSync(file)) return;
   const rel = relative(SITE, file);
   try { vm.runInContext(readFileSync(file, "utf8"), box, { filename: rel }); }
@@ -136,10 +137,6 @@ if (!entry) die(1, 'no products[] entry with slug "' + slug + '" in ' + paths.co
 const configs = W.SITE_CONFIG && W.SITE_CONFIG.products;
 const config = isMap(configs) && Object.prototype.hasOwnProperty.call(configs, slug) ? configs[slug] : null;
 if (!isMap(config)) die(1, 'no SITE_CONFIG.products["' + slug + '"] switch block in ' + paths.config);
-
-const diagrams = W.SITE_DIAGRAMS;
-const diagram = isMap(diagrams) && Object.prototype.hasOwnProperty.call(diagrams, slug) ? diagrams[slug] : null;
-if (!isMap(diagram)) die(1, 'no SITE_DIAGRAMS["' + slug + '"] figure in ' + paths.diagrams);
 
 let links;
 try { links = JSON.parse(readFileSync(LINKS, "utf8")); }
@@ -173,9 +170,9 @@ const SEGMENTS = [
       " *",
       " * WHAT THIS IS",
       " *   One entry of `window.SITE_CONTENT.products[]` exactly as the live site stores it,",
-      " *   plus the three things that travel with it: its `window.SITE_CONFIG.products[<slug>]`",
-      " *   switch block, its `window.SITE_DIAGRAMS[<slug>]` architecture figure, and its",
-      " *   kit-links entry in the site's `links.json`.",
+      " *   plus the two things that travel with it: its `window.SITE_CONFIG.products[<slug>]`",
+      " *   switch block and its kit-links entry in the site's `links.json`. The architecture",
+      " *   picture is the entry's own `technology.diagram`.",
       " *",
       " * HOW TO USE IT",
       " *   This file is the SPEC, not a template to paraphrase. Per the exemplar rule: when you",
@@ -186,7 +183,7 @@ const SEGMENTS = [
       " *   load, re-casing the few pre-rebrand capitals. A new entry stores sentence case directly.",
       " *",
       " * WHAT WAS BLANKED",
-      " *   Block 4's five link values, always written as \"\": account-bound URLs (the artifact,",
+      " *   Block 3's five link values, always written as \"\": account-bound URLs (the artifact,",
       " *   the recording) or the owner's private document links, never constants here; only",
       " *   `interactiveDemo`, the canonical path, is kept. Nothing else is altered. The tool",
       " *   refuses to write when the text contains a name on the practice",
@@ -195,7 +192,7 @@ const SEGMENTS = [
       " *",
       " * NOTE ON THE FILE EXTENSION",
       " *   `.js` so an editor highlights it. It is a fragment, not a loadable module: the entry is a",
-      " *   single array element, and the four blocks below belong to four different files (block 4,",
+      " *   single array element, and the three blocks below belong to three different files (block 3,",
       " *   a JSON entry, is shown as a comment). Keys are quoted because each block is serialized as",
       " *   JSON; the site's own files write them bare, and both evaluate the same.",
       " */",
@@ -209,7 +206,9 @@ const SEGMENTS = [
     text: banner([
       "1 · window.SITE_CONTENT.products[] — one entry",
       "Insert before the closing `]` of `products: [` in " + paths.content,
-      "(tools/insert-product.mjs --entry does the splice)."
+      "(tools/insert-product.mjs --entry does the splice). For a new pack its",
+      "technology.diagram is printed by tools/diagram_to_site.py <spec> --strip",
+      "from the pack's architecture model, never written by hand."
     ]) + "\n" + block(entry, "    ", "") + ",\n\n"
   },
   {
@@ -221,26 +220,14 @@ const SEGMENTS = [
       "(tools/insert-product.mjs --config-entry). " + Object.keys(config).length + " keys at contract round " + round + ",",
       "every one present; an empty string means \"do not render that control\",",
       "and a boolean is a real boolean, never a quoted \"false\". No link to a kit",
-      "artifact lives here: those are in links.json (block 4)."
+      "artifact lives here: those are in links.json (block 3)."
     ]) + "\n" + block(config, "    ", key + ": ") + ",\n\n"
   },
   {
-    name: "block 3 (the " + paths.diagrams + " figure)",
-    value: diagram,
-    text: banner([
-      "3 · window.SITE_DIAGRAMS[\"<slug>\"] — the architecture figure",
-      "Insert into " + paths.diagrams + ". For a new pack it is generated from the",
-      "pack's architecture model by tools/diagram_to_site.py, never written by",
-      "hand; it is shown here so the shape is in one place. `layout` is \"flow\"",
-      "(sources → an OCI group → a human approval target) or \"hub\" (a platform",
-      "hub with items); `target` is always the human gate."
-    ]) + "\n" + block(diagram, "  ", key + ": ") + ",\n\n"
-  },
-  {
-    name: "block 4 (the " + paths.links + " entry)",
+    name: "block 3 (the " + paths.links + " entry)",
     value: linkEntry,
     text: banner([
-      "4 · links.json products[\"<slug>\"] — the kit-links entry",
+      "3 · links.json products[\"<slug>\"] — the kit-links entry",
       "Written by `tools/insert-product.mjs --links`; shown here so the shape is in",
       "one place. " + paths.links + " sits at the site repo's root, outside the publish",
       "root, and is never published. Each key stays \"\" until its artifact exists;",
@@ -307,7 +294,7 @@ if (CHECK) {
   const got = norm(current).split("\n");
   let line = 0;
   while (line < want.length && line < got.length && want[line] === got[line]) line++;
-  let where = "after block 4 (the file on disk has extra lines)";
+  let where = "after block 3 (the file on disk has extra lines)";
   let start = 0;
   for (const s of SEGMENTS) {
     const size = s.text.split("\n").length - 1;
@@ -325,4 +312,4 @@ if (same) {
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, TEXT, "utf8");
 console.log("exemplar: wrote " + OUT + " from the site's " + label +
-  " (block 4: " + BLANKED.join(", ") + " blanked)");
+  " (block 3: " + BLANKED.join(", ") + " blanked)");

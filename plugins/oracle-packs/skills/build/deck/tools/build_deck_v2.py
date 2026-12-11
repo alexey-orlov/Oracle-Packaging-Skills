@@ -25,8 +25,11 @@ import argparse
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
+
+from pptx.oxml.ns import qn
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -67,6 +70,10 @@ HEADER_BRAND = "Oracle AI & Data Solutions"
 # The retired lockup, in every casing it has been written in, anywhere in the header —
 # the owner found it as "OCI accelerators" mid-string, not only as a prefix (2026-09-23).
 LEGACY_HEADER_RE = re.compile(r"OCI\s+AI\s+Accelerators?|OCI\s+accelerators?", re.IGNORECASE)
+# The house separator between the family name and the pack's name, as the executive
+# summary prints it: " · ", never a dash (no em-dash in printed copy).
+HEADER_SEP = " · "
+HEADER_DASH_RE = re.compile(r"\s+[—–]\s+")
 
 TIER_ORDER = ("pov", "integration", "scaling")
 TIER_DEFAULT_GLYPH = {"pov": "◐", "integration": "●", "scaling": "●●"}
@@ -214,6 +221,154 @@ def log_cell(fit: FitLog, slide_no: int, label: str, cell, text: str,
 
 
 # --------------------------------------------------------------------------
+# The panel behind the text: the measured text must end inside it
+# --------------------------------------------------------------------------
+#
+# The line budget above checks a frame against itself, and a text box auto-sized to
+# its content is never short of room. What a reader sees is the filled panel or card
+# the frame sits on: in the Vehicle exception review build the fourth problem point
+# ran below slide 2's PROBLEM panel while the report read clean (2026-12-10). So
+# every measured frame that sits on a panel is also measured as a whole (every
+# paragraph at its own size, bullet indents and spacing included) and its text must
+# end inside that panel.
+
+PANEL_TOL_IN = 0.03
+
+
+@dataclass
+class PanelFit:
+    """A fit-log entry: the measured text of one frame against the panel behind it."""
+    slide: int
+    label: str
+    text: str
+    panel: str
+    text_top: float
+    text_bottom: float
+    panel_top: float
+    panel_bottom: float
+
+    def evaluate(self) -> tuple[bool, str]:
+        below = self.text_bottom - self.panel_bottom
+        above = self.panel_top - self.text_top
+        where = f"its panel {self.panel}"
+        if below > PANEL_TOL_IN:
+            return False, (f"text runs {below:.2f} in below {where} (text ends at "
+                           f"{self.text_bottom:.2f} in, the panel at {self.panel_bottom:.2f} in)")
+        if above > PANEL_TOL_IN:
+            return False, (f"text starts {above:.2f} in above {where} (text from "
+                           f"{self.text_top:.2f} in, the panel from {self.panel_top:.2f} in)")
+        return True, f"text ends {self.text_bottom:.2f} in, inside {where} (to {self.panel_bottom:.2f} in)"
+
+
+def frame_text_height(shp) -> float:
+    """Inches the frame's text takes, every paragraph as it is set: its own size and
+    weight, its left indent, its spacing, and a blank paragraph's own line."""
+    from deckkit import LINE_FACTOR, wrap_count
+    tf = shp.text_frame
+    inner = ex.to_in(shp.width) - ex.to_in(tf.margin_left) - ex.to_in(tf.margin_right)
+    total = 0.0
+    for p in tf.paragraphs:
+        size = next((r.font.size.pt for r in p.runs if r.font.size is not None), None)
+        if size is None:
+            end = p._p.find(qn("a:endParaRPr"))
+            size = float(end.get("sz")) / 100.0 if end is not None and end.get("sz") else 11.0
+        bold = bool(p.runs[0].font.bold) if p.runs else False
+        ppr = p._p.find(qn("a:pPr"))
+        indent = ex.to_in(int(ppr.get("marL", 0))) if ppr is not None else 0.0
+        width = max(inner - indent, 0.3)
+        spacing = p.line_spacing
+        per_line = (size * LINE_FACTOR * spacing if isinstance(spacing, float)
+                    else spacing.pt if spacing is not None else size * LINE_FACTOR) / 72.0
+        lines = sum(wrap_count(seg, size, width, bold) for seg in (p.text or "").split("\v"))
+        total += lines * per_line
+        for gap in (p.space_before, p.space_after):
+            if gap is not None:
+                total += gap.pt / 72.0
+    return total
+
+
+def text_extent(shp) -> tuple[float, float]:
+    """Top and bottom of the measured text on the slide, in inches, by the frame's anchor."""
+    tf = shp.text_frame
+    top, h = ex.to_in(shp.top), ex.to_in(shp.height)
+    need = frame_text_height(shp)
+    body = tf._txBody.find(qn("a:bodyPr"))
+    anchor = (body.get("anchor") if body is not None else None) or "t"
+    if anchor == "ctr":
+        mid = top + ex.to_in(tf.margin_top) + (h - ex.to_in(tf.margin_top) - ex.to_in(tf.margin_bottom)) / 2
+        return mid - need / 2, mid + need / 2
+    if anchor == "b":
+        bottom = top + h - ex.to_in(tf.margin_bottom)
+        return bottom - need, bottom
+    start = top + ex.to_in(tf.margin_top)
+    return start, start + need
+
+
+def panel_behind(shp):
+    """The filled panel or card the frame sits on: the smallest solid-filled shape
+    below it in the stacking order that holds the frame's centre line and its top.
+    None when the frame sits on the slide itself."""
+    from pptx.enum.dml import MSO_FILL
+    if shp._element.getparent() is None or not hasattr(shp, "_parent"):
+        return None
+    x, y, w, _ = ex.frame_in(shp)
+    cx = x + w / 2
+    best, best_area = None, None
+    for cand in shp._parent:                        # stacking order, back to front
+        if cand._element is shp._element:
+            break
+        if getattr(cand, "shape_type", None) != 1:
+            continue
+        try:
+            if cand.fill.type != MSO_FILL.SOLID:
+                continue
+        except Exception:
+            continue
+        px, py, pw, ph = ex.frame_in(cand)
+        if pw * ph > 0.8 * 13.333 * 7.5:            # a slide-wide background, not a panel
+            continue
+        if not (px <= cx <= px + pw and py - PANEL_TOL_IN <= y <= py + ph):
+            continue
+        if best_area is None or pw * ph < best_area:
+            best, best_area = cand, pw * ph
+    return best
+
+
+def check_panels(fit: FitLog, measured: list) -> None:
+    """Add one PanelFit per measured top-level frame that sits on a panel, measured with
+    the deck's own face (Replica LL TT) where this machine has it, and say which face."""
+    from deckkit import measuring_brand_face, metric_font_source, fit_safety
+    with measuring_brand_face() as face:
+        source = metric_font_source() if face else None
+        margin = int(round((fit_safety(False) - 1) * 100)) if face else None
+        _check_panels(fit, measured)
+    fit.header_extra = (f"panel check: {source} (the deck's own face, +{margin}% safety)" if face
+                        else "panel check: the same stand-in (the deck's own face is not on this machine)")
+
+
+def _check_panels(fit: FitLog, measured: list) -> None:
+    seen = set()
+    for slide_no, label, shp in measured:
+        key = (slide_no, id(shp._element))
+        if key in seen or shp._element.getparent() is None:
+            continue
+        seen.add(key)
+        if shp.__class__.__name__ == "GroupShape" or not getattr(shp, "has_text_frame", False) \
+                or not clean(shp.text_frame.text):
+            continue
+        if shp._element.getparent().tag != qn("p:spTree"):
+            continue                                # a group's child: its frame is in child space
+        panel = panel_behind(shp)
+        if panel is None:
+            continue
+        t, b_ = text_extent(shp)
+        _, py, _, ph = ex.frame_in(panel)
+        name = f"'{panel.name}' (id {panel.shape_id})"
+        fit.entries.append(PanelFit(slide_no, label + " ⊂ panel", shp.text_frame.text, name,
+                                    t, b_, py, py + ph))
+
+
+# --------------------------------------------------------------------------
 # Icons
 # --------------------------------------------------------------------------
 
@@ -303,6 +458,7 @@ class Build:
         self.fit = fit
         self.icons = icons
         self.notes: list[str] = []
+        self.measured: list = []           # (slide, label, shape) of every logged frame
         self.diagram: list[str] = []
         self._diagram_model: dict | None = None
         self.orig: dict[tuple[int, int], list[str]] = {}
@@ -340,6 +496,7 @@ class Build:
             w_in: float | None = None) -> None:
         paras = self.orig.get((slide_no, shp.shape_id))
         original = paras[para] if paras and para < len(paras) else None
+        self.measured.append((slide_no, label, shp))
         log_shape(self.fit, slide_no, label, shp, text, para, run, original, pt, w_in)
 
     def logc(self, slide_no: int, label: str, cell, text: str, col_w: float,
@@ -1632,8 +1789,13 @@ def running_header(spec: Spec) -> tuple[str, str | None]:
             template = LEGACY_HEADER_RE.sub(HEADER_BRAND, template)
             note = (f"running header: the spec still carries the retired "
                     f"'{m.group(0)}' lockup — rewritten to '{HEADER_BRAND}'.")
+        if HEADER_DASH_RE.search(template):
+            template = HEADER_DASH_RE.sub(HEADER_SEP, template)
+            dash_note = ("running header: the spec separates it with a dash — printed "
+                         "with the house separator ' · '.")
+            note = f"{note} {dash_note}" if note else dash_note
     else:
-        template = HEADER_BRAND + " — {name}"
+        template = HEADER_BRAND + HEADER_SEP + "{name}"
     try:
         return template.format(name=spec.name()), note
     except Exception:
@@ -1657,6 +1819,7 @@ def build(spec: Spec, exemplar_path: Path, slots_path: Path, out_dir: Path,
     b.snapshot(slides)
     header, header_note = running_header(spec)
     if header_note:
+        print("build_deck_v2: " + header_note, file=sys.stderr)
         b.note(header_note)
     header_id = slots["header"]["id"]
     for i, slide in enumerate(slides, 1):
@@ -1686,6 +1849,8 @@ def build(spec: Spec, exemplar_path: Path, slots_path: Path, out_dir: Path,
             raise
         except Exception as exc:                    # keep a partial deck rather than nothing
             b.note(f"s{i + 1} ({label}) failed: {exc.__class__.__name__}: {exc}")
+    # Last, on the final geometry: each measured frame's text ends inside its panel.
+    check_panels(fit, b.measured)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{spec.get('meta.slug', 'pack')}-sales-deck.pptx"

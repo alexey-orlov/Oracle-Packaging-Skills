@@ -230,7 +230,7 @@ def expectations(spec_path, channel, header_arg):
            "partner_label": None}
     if not spec_path:
         return exp
-    from deckkit import Spec, product_name
+    from deckkit import Spec
     from build_deck_v2 import partner_label    # the builder's own rule, one home
     spec = Spec.load(spec_path, channel=channel)
     exp["have_spec"] = True
@@ -244,8 +244,10 @@ def expectations(spec_path, channel, header_arg):
     tiers = [str(t.get("name", "")) for t in (spec.get("packages.tiers") or [])]
     exp["tier_line"] = " · ".join(t for t in tiers if t)
     if not exp["header"]:
-        tpl = spec.get("deck.running_header") or "Oracle AI & Data Solutions — {name}"
-        exp["header"] = tpl.format(name=spec.name())
+        # The builder's own rule, one home: "Oracle AI & Data Solutions · <pack name>",
+        # a retired lockup or a dash separator in the brief rewritten as it prints.
+        from build_deck_v2 import running_header
+        exp["header"] = running_header(spec)[0]
     exp["verticals"] = min(len(spec.get("verticals") or []), 4)
     exp["inputs"] = min(len(spec.get("architecture.inputs") or []), 3)
     for entry in (spec.get("architecture.outputs") or []):
@@ -255,16 +257,17 @@ def expectations(spec_path, channel, header_arg):
             sysname = str(entry or "").split(" — ")[0].strip()
         if sysname and sysname not in exp["outputs"]:
             exp["outputs"].append(sysname)
-    for layer in (spec.get("architecture.stack") or []):
-        if "engine" not in str(layer.get("layer", "")).lower():
-            continue
-        raw = layer.get("catalog_ids") or layer.get("catalog_id") or []
-        if isinstance(raw, (str, bytes)):
-            raw = [raw]
-        for cid in raw:
-            nm = product_name(str(cid)).strip()
-            if nm:
-                exp["engine_products"].append(nm)
+    # The engine as the builder places it: the one architecture model's engine names
+    # (the layer build_diagram picks by its catalog id, whatever the layer is called:
+    # "Camera analysis on site" names no "engine"), never a word in the layer's title.
+    import build_diagram
+    try:
+        names = build_diagram.build_model(spec.data, channel=channel)["engine"]["name"]
+        exp["engine_products"] = [n.strip() for n in names.split(" · ") if n.strip()]
+    except build_diagram.DiagramError:
+        # The builder refuses such a brief; still name what the engine layer carries.
+        exp["engine_products"] = [n for n in build_diagram.engine_names(
+            build_diagram.engine_layer(spec.data), []) if n]
     return exp
 
 

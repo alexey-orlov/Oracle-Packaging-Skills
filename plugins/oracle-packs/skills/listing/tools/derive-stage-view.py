@@ -2,6 +2,10 @@
 """derive-stage-view.py — build the listing's `technology.capabilities[]` stage
 view from a pack spec's `capabilities[]`.
 
+    RETIRED FOR THE CURRENT SITE: the mini-site dropped `technology.capabilities`
+    in its round 22, and the listing no longer calls this tool. It is kept only for
+    a site older than round 22.
+
     python3 derive-stage-view.py packs/<slug>/pack-spec.md
     python3 derive-stage-view.py pack-spec.md --map "Allocation rules=Plan,Review=Approve" --out caps.js
     python3 derive-stage-view.py pack-spec.json --format json

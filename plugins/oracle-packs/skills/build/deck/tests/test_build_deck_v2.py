@@ -42,10 +42,15 @@ def check(condition: bool, message: str) -> None:
         failures.append(message)
 
 
-def build(spec: Path, out: Path) -> tuple[int, str]:
+LAST_STDERR = ""
+
+
+def build(spec: Path, out: Path, *extra: str) -> tuple[int, str]:
+    global LAST_STDERR
     proc = subprocess.run(
-        [sys.executable, str(BUILDER), str(spec), "--out", str(out)],
+        [sys.executable, str(BUILDER), str(spec), "--out", str(out), *extra],
         capture_output=True, text=True)
+    LAST_STDERR = proc.stderr
     return proc.returncode, proc.stdout + proc.stderr
 
 
@@ -93,8 +98,10 @@ def run_fixture(tmp: Path) -> None:
     # The running header: the retired lockup never ships, and slide 1 has none.
     for i, slide in enumerate(slides[1:], 2):
         body = texts(slide)
-        check("Oracle AI & Data Solutions — Workforce optimization" in body,
-              f"slide {i} does not carry the current running header")
+        check("Oracle AI & Data Solutions · Workforce optimization" in body,
+              f"slide {i} does not carry the current running header, with the house ' · '")
+        check("Oracle AI & Data Solutions —" not in body,
+              f"slide {i} separates the running header with a dash")
         check("OCI AI Accelerators" not in body,
               f"slide {i} still carries the retired OCI AI Accelerators lockup")
 
@@ -137,6 +144,7 @@ def run_fixture(tmp: Path) -> None:
 def run_variability(tmp: Path) -> None:
     out = tmp / "variability"
     rc, log = build(VARIABILITY, out)
+    proc_stderr = LAST_STDERR
     check(rc == 0, f"variability build exited {rc}, not 0:\n{log}")
     check("no overflow" in log, f"variability fit report is not clean:\n{log}")
     deck = out / "contract-intelligence-sales-deck.pptx"
@@ -144,6 +152,14 @@ def run_variability(tmp: Path) -> None:
     prs = Presentation(str(deck))
     slides = list(prs.slides)
     check(len(slides) == 10, f"{len(slides)} slides, expected 10")
+
+    # The brief's own header still carries " — {name}": printed with the house
+    # separator, and the build says so once on stderr.
+    for i, slide in enumerate(slides[1:], 2):
+        check("Oracle AI & Data Solutions · Contract Intelligence" in texts(slide),
+              f"slide {i}: a brief's ' — ' header is not printed with ' · '")
+    check(proc_stderr.count("house separator") == 1,
+          f"the dash-header rewrite is not one stderr note:\n{proc_stderr}")
 
     # 3 verticals -> one greyed empty card, never a gap.
     icons = [shp for shp in slides[2].shapes if shp.shape_type == 13]
@@ -254,12 +270,111 @@ def run_figureless(tmp: Path) -> None:
     check(not ragged, f"detailed cells space their glyph unevenly: {ragged[:3]}")
 
 
+def shape_by_id(slide, shape_id: int):
+    return next((shp for shp in all_shapes(slide) if shp.shape_id == shape_id), None)
+
+
+def box(shp) -> tuple[float, float, float, float]:
+    """left, top, right, bottom in inches (a top-level shape or group)."""
+    E = 914400.0
+    return (shp.left / E, shp.top / E, (shp.left + shp.width) / E, (shp.top + shp.height) / E)
+
+
+def engine_variant(tmp: Path, tag: str, vendor: str, summary: str) -> Path:
+    """The variability fixture with its engine layer's vendor and summary replaced."""
+    from deckkit import packspec_module
+    import build_diagram
+    packspec = packspec_module()
+    spec = packspec.load(VARIABILITY)[0]
+    eng = build_diagram.engine_layer(spec)
+    eng["vendor"] = vendor
+    eng["summary"] = summary
+    path = tmp / f"{tag}-pack-spec.md"
+    problems = packspec.roundtrip_problems(spec, str(path))
+    check(not problems, f"the {tag} variant does not round-trip: {problems[:1]}")
+    path.write_text(packspec.dump(spec), encoding="utf-8")
+    return path
+
+
+def run_hosted_engine_off_platform(tmp: Path) -> None:
+    """Decision pinned (2026-12-10): an engine the pack hosts stays inside the platform
+    frame on slide 8, even when part of it runs elsewhere — Vehicle exception review's
+    NVIDIA AI Enterprise "runs on site devices; models trained in OCI". Only an engine
+    whose vendor is the customer's own choice stands outside the frame; its line says
+    where it runs."""
+    import json
+    slots = json.loads((SKILL / "assets" / "exemplar" / "slots.json").read_text())
+    s = slots["slides"]["architecture"]["slots"]
+    summary = "runs on site devices; models trained in OCI"
+    cases = (("hosted-engine", "NVIDIA", True), ("customer-engine", "Customer's choice", False))
+    for tag, vendor, inside in cases:
+        path = engine_variant(tmp, tag, vendor, summary)
+        out = tmp / tag
+        rc, log = build(path, out)
+        check(rc == 0, f"{tag} build exited {rc}, not 0:\n{log}")
+        deck = out / "contract-intelligence-sales-deck.pptx"
+        if not deck.is_file():
+            check(False, f"{tag} deck was not written")
+            continue
+        slide = list(Presentation(str(deck)).slides)[7]
+        frame = shape_by_id(slide, s["architecture.container"])
+        engine = shape_by_id(slide, s["architecture.engine"])
+        text = shape_by_id(slide, s["architecture.engine.text"])
+        check(frame is not None and engine is not None and text is not None,
+              f"{tag}: slide 8 lost its frame or engine box")
+        if frame is None or engine is None or text is None:
+            continue
+        fl, ft, fr, fb = box(frame)
+        el, et, er, eb = box(engine)
+        within = fl - 0.01 <= el and er <= fr + 0.01 and ft - 0.01 <= et and eb <= fb + 0.01
+        if inside:
+            check(within, f"{tag}: an engine the pack hosts ({vendor}) is drawn outside the "
+                          f"platform frame: engine {box(engine)} vs frame {box(frame)}")
+        else:
+            check(et >= fb - 0.01, f"{tag}: a customer-chosen engine is not drawn below the frame")
+        line = text.text_frame.text.replace(" ", " ")
+        check(summary in line, f"{tag}: the engine box does not print its summary line "
+                               f"\"{summary}\"; it reads {line!r}")
+
+
+def run_panel_overrun(tmp: Path) -> None:
+    """Problem points long enough to run below slide 2's PROBLEM panel (the Vehicle
+    exception review build, 2026-12-10): the frame is auto-sized, so its own line budget
+    stays clean; the fit report must still name the slide, the slot and the panel."""
+    from deckkit import packspec_module
+    packspec = packspec_module()
+    spec = packspec.load(FIXTURE)[0]
+    tail = (", often for weeks before anyone at the site or in the network notices "
+            "the pattern and asks for the records")
+    points = spec["problem_solution"].get("problem_points") or []
+    spec["problem_solution"]["problem_points"] = [
+        ({**p, "text": p["text"] + tail} if isinstance(p, dict) else str(p) + tail)
+        for p in points] + [{"label": "Cases built by hand",
+                             "text": "each incident pieced together from several systems by a "
+                                     "manager who has a site to run and no time to do it" + tail}]
+    path = tmp / "overrun-pack-spec.md"
+    problems = packspec.roundtrip_problems(spec, str(path))
+    check(not problems, f"the overrun variant does not round-trip: {problems[:1]}")
+    path.write_text(packspec.dump(spec), encoding="utf-8")
+    rc, log = build(path, tmp / "overrun", "--fit-report")
+    check(rc == 1, f"a problem text below its panel still exits {rc}, not 1:\n{log}")
+    report = log.split("would overflow:", 1)[-1]
+    check("s 2 use_case.problem.body ⊂ panel" in report and "below its panel" in report,
+          f"the fit report does not name slide 2's problem text running below its panel:\n{log}")
+    check("(id 6)" in report, f"the fit report does not name the panel shape:\n{log}")
+    header = next((ln for ln in log.splitlines() if ln.startswith("Fit report")), "")
+    check("panel check:" in header,
+          f"the fit report's header does not say which face the panel check used: {header!r}")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         run_fixture(tmp)
         run_variability(tmp)
         run_figureless(tmp)
+        run_hosted_engine_off_platform(tmp)
+        run_panel_overrun(tmp)
     if failures:
         print(f"{len(failures)} of {checks} checks failed:")
         for f in failures:

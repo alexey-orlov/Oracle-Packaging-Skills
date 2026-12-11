@@ -246,22 +246,28 @@ def _fit(candidates, budget: int, where: str, warnings: list):
     return shortest
 
 
-def strip(model: dict, warnings: list) -> dict:
-    """`technology.diagram` for the site: the one-pager's composition, the site's budgets."""
+def strip(model: dict, warnings: list, prose: set | None = None) -> dict:
+    """`technology.diagram` for the site: the one-pager's composition, the site's budgets.
+    `prose` is the brief's lower-case words (build_diagram.prose_words): a system named
+    after "with" takes the case the one-pager prints it in."""
+    import build_diagram
     sources = model.get("sources") or []
     dests = model.get("destinations") or []
     if not sources or not dests or not model.get("app") or not model.get("engine"):
         raise SystemExit(f"{PROG}: the model has no source, destination, app or engine to draw")
     first, others = sources[0], sources[1:]
 
-    def named(item):
-        return f"{item['name']}: {item['data']}" if item.get("data") else item["name"]
+    def named(item, inline=False):
+        name = build_diagram.inline_name(item["name"], prose or set()) if inline else item["name"]
+        return f"{name}: {item['data']}" if item.get("data") else name
 
-    # The source box: the first source, the others on its line (the one-pager's rule).
+    # The source box: the first source, the others on its line (the one-pager's rule),
+    # each named as the one-pager names it inside that sentence ("with tills, …").
     note = None
     if others:
-        note = _fit(["with " + "; ".join(named(s) for s in others),
-                     "with " + _names(others),
+        inline = [{"name": named({"name": s["name"]}, inline=True)} for s in others]
+        note = _fit(["with " + "; ".join(named(s, inline=True) for s in others),
+                     "with " + _names(inline),
                      _names(others)],
                     STRIP_BUDGET["source"], "the source box's line", warnings)
 
@@ -338,10 +344,20 @@ def main(argv=None) -> int:
         sys.stderr.write(f"{PROG}: cannot read {args.model}: {err}\n")
         return 2
 
+    # The brief's own lower-case words decide a name's case inside a sentence; a model
+    # file carries no brief, so its names keep the case they are stored in.
+    prose = set()
+    if args.strip and Path(args.model).suffix.lower() != ".json":
+        import packspec
+        prose = build_diagram.prose_words(packspec.load(Path(args.model))[0])
+
     warnings: list[str] = []
     slug = args.slug or model.get("slug") or "pack"
+    if not args.strip:
+        warnings.append("this is the retired SITE_DIAGRAMS figure, for a site older than round 22; "
+                        "a current site's entry takes --strip")
     try:
-        print(json.dumps(strip(model, warnings), indent=2, ensure_ascii=False) if args.strip
+        print(json.dumps(strip(model, warnings, prose), indent=2, ensure_ascii=False) if args.strip
               else figure(model, slug, warnings))
     except SystemExit as err:
         sys.stderr.write(f"{err}\n")

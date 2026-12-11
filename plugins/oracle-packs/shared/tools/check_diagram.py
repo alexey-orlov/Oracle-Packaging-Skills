@@ -3,11 +3,15 @@
 
     python3 shared/tools/check_diagram.py packs/<slug>/pack-spec.md \
             --deck out/deck.pptx --one-pager out/one-pager.html \
-            --site <site>/site/data/diagrams.js --slug <slug>
+            --site <site>/site/data/content.js --slug <slug>
+
+`--site` takes the site's content.js (or one entry file, or the JSON `diagram_to_site.py
+--strip` printed) and reads the entry's strip, `technology.diagram`, through node; a
+site older than round 22 is read from its data/diagrams.js figure instead.
 
 The model (shared/tools/build_diagram.py, built from the spec: `--channel` for the deck
 and the one-pager, the site's name variant for the site) is the picture; the deck slide,
-the one-pager's strip and the mini-site's figure are three levels of detail on it. This
+the one-pager's strip and the mini-site's strip are three levels of detail on it. This
 asserts they still are: every node the artifact should carry appears exactly, letter
 for letter, and no artifact draws a box the model has never heard of. A model file from
 `build_diagram.py --out` is read as it is, for every artifact.
@@ -19,10 +23,11 @@ What each artifact must carry
                 every destination, the app and the engine. Only the descriptive lines
                 are shorter: a system that only receives has its own box, one that the
                 pack also reads is a write-back and keeps the source box
-    site        every system the printed artifacts name — the app, the engine, the
-                first two sources (the flow figure draws two) and every destination,
-                which ride the target box's second line — plus the human gate, which
-                is what the target box itself is
+    site        the app, the engine, every source (the first is the strip's box, the
+                others ride its line) and a box for each system that only receives,
+                up to the two the strip holds; a write-back rides the pipe back into
+                the source box. (A pre-round-22 figure: the first two sources, every
+                destination and the human gate.)
 
 Findings print as `artifact: message`, then one summary line.
 
@@ -146,6 +151,57 @@ def read_site(path: Path, slug: str) -> dict:
             ([note.group(1)] if note else [])}
 
 
+# The site's content.js (or one entry file) is JavaScript: node evaluates it, as the
+# site's own checker does. content.js calls window.brandAsset() from the site's brand.js;
+# a stub that returns the fallback path is all the strip needs.
+_READ_STRIP_JS = r"""
+const vm = require("vm"), fs = require("fs");
+const [file, slug] = process.argv.slice(1);
+const src = fs.readFileSync(file, "utf8");
+const box = { window: { brandAsset: (key, fallback) => fallback } };
+vm.createContext(box);
+let entry;
+if (/window\.SITE_CONTENT\s*=/.test(src)) {
+  vm.runInContext(src, box);
+  entry = ((box.window.SITE_CONTENT || {}).products || []).find((p) => p && p.slug === slug);
+} else {
+  entry = vm.runInContext("(" + src + ")", box);
+}
+if (!entry || !entry.technology || !entry.technology.diagram) process.exit(3);
+process.stdout.write(JSON.stringify(entry.technology.diagram));
+"""
+
+
+def read_site_strip(path: Path, slug: str) -> dict:
+    """The slug's strip, `technology.diagram`, as the site draws it since its round 22:
+    read from the site's content.js or one entry file, or from the JSON that
+    `diagram_to_site.py --strip` printed."""
+    if path.suffix.lower() == ".json":
+        try:
+            strip = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as err:
+            raise Dependency(f"cannot read {path}: {err}")
+    else:
+        import subprocess
+        try:
+            out = subprocess.run(["node", "-e", _READ_STRIP_JS, str(path), slug],
+                                 capture_output=True, text=True)
+        except FileNotFoundError:
+            raise Dependency("reading the site's strip needs node (the site's checker needs it too)")
+        if out.returncode == 3:
+            raise Dependency(f"{path.name} holds no technology.diagram for \"{slug}\"")
+        if out.returncode:
+            raise Dependency(f"cannot read {path}: {out.stderr.strip()[:300]}")
+        strip = json.loads(out.stdout)
+    source, dests = strip.get("source") or {}, strip.get("destinations") or []
+    app, engine = strip.get("app") or {}, strip.get("engine") or {}
+    boxes = [source.get("name"), app.get("name"), engine.get("name")] + [d.get("name") for d in dests]
+    notes = [source.get("note"), strip.get("toPlatform"), strip.get("fromPlatform"),
+             app.get("note"), engine.get("note")] + [d.get("note") for d in dests]
+    return {"boxes": [b for b in boxes if b], "texts": [t for t in boxes + notes if t],
+            "destinations": [d.get("name") for d in dests if d.get("name")]}
+
+
 class Dependency(RuntimeError):
     """Something the check needs is missing or unreadable — a usage error, not drift."""
 
@@ -158,22 +214,26 @@ def clean_html(fragment: str) -> str:
 # the checks
 # ---------------------------------------------------------------------------
 
-def carried(name: str, blob: str) -> bool:
-    """The name as the model spells it. The one exception: on the one-pager's strip a
-    second source rides the first box after "with" (or after "; " when there are more),
-    where a common noun takes a lower-case first letter ("with tills, site controllers …").
-    Anywhere else the spelling is exact, so a renamed system is still caught."""
+def carried(name: str, blob: str, lists: bool = False) -> bool:
+    """The name as the model spells it. The one exception: on the one-pager's and the
+    site's strips a second source rides the first box after "with" (the one-pager puts
+    "; " before each further one), where a common noun takes a lower-case first letter
+    ("with tills; site controllers …"). The site's strip may list the names instead
+    ("with tills, site controllers and booking systems"), so `lists` also reads a name
+    after ", " or " and ". Anywhere else the spelling is exact, so a renamed system is
+    still caught."""
     if name in blob:
         return True
     inline = name[:1].lower() + name[1:]
-    return inline != name and re.search(r"(?:\bwith |; )" + re.escape(inline), blob) is not None
+    joins = r"(?:\bwith |; |, | and )" if lists else r"(?:\bwith |; )"
+    return inline != name and re.search(joins + re.escape(inline), blob) is not None
 
 
 def check(artifact: str, found: dict, must_carry, must_label, names: set,
-          findings: list) -> None:
+          findings: list, lists: bool = False) -> None:
     blob = "\n".join(found["texts"])
     for name in sorted(must_carry):
-        if not carried(name, blob):
+        if not carried(name, blob, lists):
             findings.append(f"{artifact}: the model's \"{name}\" is not on the picture "
                             f"(exactly, as the model spells it)")
     for label in sorted(must_label):
@@ -194,7 +254,7 @@ def main(argv=None) -> int:
                     help="the cut the deck and the one-pager were built for (default: partner_print)")
     ap.add_argument("--deck", type=Path, default=None, help="the sales deck (.pptx)")
     ap.add_argument("--one-pager", type=Path, default=None, help="the one-pager (.html)")
-    ap.add_argument("--site", type=Path, default=None, help="the site's data/diagrams.js")
+    ap.add_argument("--site", type=Path, default=None, help="the site's content.js, an entry file or a --strip JSON (a pre-round-22 site: its data/diagrams.js)")
     ap.add_argument("--slug", default=None, help="the site's product slug (default: the model's)")
     args = ap.parse_args(argv)
 
@@ -245,14 +305,37 @@ def main(argv=None) -> int:
 
         if args.site:
             slug = args.slug or site_model.get("slug") or ""
-            found = read_site(args.site, slug)
             site_sources = site_model.get("sources") or []
-            must = {site_model["app"]["name"], site_model["engine"]["name"]} | \
-                   {s["name"] for s in site_sources[:2]} | \
-                   {d["name"] for d in site_model.get("destinations") or []}
-            if site_model.get("gate"):
-                must.add(site_model["gate"]["name"])
-            check("site", found, {m for m in must if m}, [], model_names(site_model), findings)
+            try:
+                legacy = args.site.suffix.lower() != ".json" and re.search(
+                    r"\bwindow\.SITE_DIAGRAMS\s*=",
+                    args.site.read_text(encoding="utf-8", errors="replace")) is not None
+            except OSError as err:
+                raise Dependency(f"cannot read {args.site}: {err}")
+            if legacy:              # a site older than round 22: the diagrams.js figure
+                found = read_site(args.site, slug)
+                must = {site_model["app"]["name"], site_model["engine"]["name"]} | \
+                       {s["name"] for s in site_sources[:2]} | \
+                       {d["name"] for d in site_model.get("destinations") or []}
+                if site_model.get("gate"):
+                    must.add(site_model["gate"]["name"])
+            else:                   # the entry's own strip, technology.diagram
+                found = read_site_strip(args.site, slug)
+                # The app, the engine, every source (the first is the box, the others ride
+                # its line) and a box for each system that only receives, up to the two
+                # the strip holds; a write-back rides the pipe back into the source box.
+                only_receive = [d["name"] for d in site_model.get("destinations") or []
+                                if not d.get("writeback")]
+                must = {site_model["app"]["name"], site_model["engine"]["name"]} | \
+                       {s["name"] for s in site_sources}
+                if len(only_receive) <= 2:
+                    must |= set(only_receive)
+                elif len(found["destinations"]) < 2:
+                    findings.append(f"site: the strip draws {len(found['destinations'])} of the two "
+                                    f"destination boxes it holds, for a pack whose results go to "
+                                    f"{len(only_receive)} systems")
+            check("site", found, {m for m in must if m}, [], model_names(site_model), findings,
+                  lists=not legacy)
             checked.append(f"site ({slug})")
     except Dependency as err:
         sys.stderr.write(f"{PROG}: {err}\n")

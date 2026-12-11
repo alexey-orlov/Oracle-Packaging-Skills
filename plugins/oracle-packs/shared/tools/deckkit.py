@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -87,6 +88,39 @@ _SHIPPED_FACES = {
     True: str(PLUGIN_FONTS / "ReplicaLLTT-Bold.ttf"),
 }
 
+def _installed_brand_faces(bold: bool) -> list[str]:
+    """The brand face installed on this machine (a managed or user font folder), where the
+    plugin's fonts/ folder holds none. Installed copies carry a suffix ("ReplicaLLTT-
+    Regular_3955995154.ttf"), so the folders are globbed, not probed by one name."""
+    stem = "ReplicaLLTT-Bold" if bold else "ReplicaLLTT-Regular"
+    home = Path.home()
+    folders = [home / "Library" / "Fonts", Path("/Library/Fonts"), Path("/Library/Fonts/Managed"),
+               home / ".fonts", home / ".local" / "share" / "fonts", Path("/usr/share/fonts"),
+               Path("/usr/local/share/fonts"), Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"]
+    found: list[str] = []
+    for folder in folders:
+        try:
+            if folder.is_dir():
+                found += sorted(str(p) for p in folder.glob(f"**/{stem}*.[ot]tf"))
+        except OSError:
+            continue
+    return found
+
+
+def is_brand_face(path: str) -> bool:
+    """Is this metric file the brand face itself (shipped or installed), not a stand-in?"""
+    return Path(str(path)).name.lower().startswith("replicalltt-")
+
+
+def brand_face(bold: bool = False) -> str | None:
+    """The brand face's file on this machine: the plugin's shipped copy, else an installed
+    one, else None."""
+    if os.path.exists(_SHIPPED_FACES[bold]):
+        return _SHIPPED_FACES[bold]
+    found = _installed_brand_faces(bold)
+    return found[0] if found else None
+
+
 _FONT_CANDIDATES = {
     False: [  # regular
         _SHIPPED_FACES[False],
@@ -149,12 +183,31 @@ def _load_metric_font(pt: float, bold: bool):
     return f
 
 
+@contextmanager
+def measuring_brand_face():
+    """Measure with the brand face inside this block, wherever it is installed; yields its
+    file, or None (and the usual faces stay) when this machine has none. The line-budget
+    estimate keeps its own faces: its budgets were set against them."""
+    global _FONT_CANDIDATES, _font_cache, _font_source
+    faces = {b: brand_face(b) for b in (False, True)}
+    if not faces[False]:
+        yield None
+        return
+    saved = (_FONT_CANDIDATES, _font_cache, _font_source)
+    _FONT_CANDIDATES = {b: ([faces[b]] if faces[b] else []) + saved[0][b] for b in (False, True)}
+    _font_cache, _font_source = {}, {}
+    try:
+        yield faces[False]
+    finally:
+        _FONT_CANDIDATES, _font_cache, _font_source = saved
+
+
 def fit_safety(bold: bool = False) -> float:
     """The width margin on the face measured for this weight: SAFETY_SHIPPED on the shipped brand
     face, SAFETY on a stand-in."""
     if bold not in _font_source:
         _load_metric_font(10, bold)
-    return SAFETY_SHIPPED if _font_source.get(bold) == _SHIPPED_FACES[bold] else SAFETY
+    return SAFETY_SHIPPED if is_brand_face(_font_source.get(bold, "")) else SAFETY
 
 
 def metric_font_source() -> str:
@@ -170,6 +223,8 @@ def metric_font_line() -> str:
     margin = int(round((fit_safety(False) - 1) * 100))
     if source == _SHIPPED_FACES[False]:
         return f"metric: {source} (the shipped brand face)  (+{margin}% safety)"
+    if is_brand_face(source):
+        return f"metric: {source} (the brand face, installed on this machine)  (+{margin}% safety)"
     return f"metric stand-in: {source}  (+{margin}% safety)"
 
 
@@ -267,6 +322,7 @@ class FitEntry:
 class FitLog:
     entries: list[FitEntry] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    header_extra: str = ""        # a second measure's face, said on the header line
 
     def add(self, slide: int, label: str, text: str, pt: float, w_in: float,
             h_in: float, bold: bool = False, max_lines: int | None = None) -> None:
@@ -285,7 +341,8 @@ class FitLog:
         return out
 
     def report(self, verbose: bool = False) -> str:
-        lines = [f"Fit report — {metric_font_line()}"]
+        lines = [f"Fit report — {metric_font_line()}"
+                 + (f" · {self.header_extra}" if self.header_extra else "")]
         bad = self.problems()
         if verbose:
             for e in self.entries:

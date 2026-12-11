@@ -54,8 +54,14 @@ Rule codes
             is the line that travels into every other artifact (needs --spec)
   prices (§3)
     ART301  a EUR figure with no disclaimer or footnote marker within 200 characters
-    ART302  a non-PoV price on the customer site (needs --spec)
-    ART303  a price inside a demo — a walkthrough carries none
+            (on --channel demo, only a figure ART303 reads as a price)
+    ART302  a price on the customer site, which carries none since its round 22
+    ART303  a price inside a demo, which carries none either
+            ART302 and ART303 read an amount as a price when it equals a package
+            price in the spec or a price word stands beside it (price, per month,
+            subscription, licence, fixed price, proof of value, PoV, Jumpstart,
+            tier). Any other amount is a result or the scenario's own data (a
+            €55.90 fill, a cost per visit), never a price
   figures and tiers (§3)
     ART401  "proven" with no delivered_result figure beside it (needs --spec)
     ART402  a tier named anything but PoV Jumpstart / Integration / Scaling
@@ -94,6 +100,18 @@ PARTNER_STANDING = re.compile(
     r"|\bpartner\s+tier\b|\b(?:Platinum|Gold)\s+partner\b", re.IGNORECASE)
 
 NUM = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
+
+# In a demo or on the customer site an amount is the offer's price only when the spec
+# prices a package at it or a price word stands beside it; every other amount is a result
+# or the scenario's synthetic data (a fuel fill, a fee), which a walkthrough needs
+# (2026-12-10: the vehicle exception review demo had to format every € amount at load
+# time to pass a rule that flagged them all).
+PRICE_WORDS = re.compile(
+    r"\bprices?\b|\bpriced\b|\bpricing\b|\bper\s+(?:month|year)\b|\bsubscriptions?\b"
+    r"|\blicen[cs]e[sd]?\b(?!\s+plates?\b)|\bfixed[- ]price\b|\bproof[- ]of[- ]value\b|\bPoV\b"
+    r"|\bJumpstart\b|\btiers?\b",    # an amount beside a tier's name is its price
+    re.IGNORECASE)    # a licence plate is a vehicle's, not a price (the same walkthrough)
+PRICE_WORD_RADIUS = 60
 
 VOCAB_RULES = [
     ("ART201", re.compile(r"\b%s\s+of\s+%s\b" % (NUM, NUM), re.IGNORECASE),
@@ -502,11 +520,22 @@ class ArtifactLint:
                                  key="one-liner:%s" % PL.norm_ws(m.group(0)).lower())
             offset += len(line) + 1
 
+    def _reads_as_price(self, text, m, value):
+        """An amount is the offer's price when the spec prices a package at it or a price
+        word stands within PRICE_WORD_RADIUS characters of it (ART302, ART303)."""
+        if value is not None and value in (self.pov_prices | self.other_prices):
+            return True
+        near = PL.context(text, m.start(), m.end(), PRICE_WORD_RADIUS)
+        return bool(PRICE_WORDS.search(near))
+
     def check_prices(self, doc):
         for m in PL.MONEY_RE.finditer(doc.text):
             token = PL.norm_ws(m.group(0))
             value = PL.money_value(token)
             ctx = PL.context(doc.text, m.start(), m.end(), 200)
+            priced = self._reads_as_price(doc.text, m, value)
+            if self.channel == "demo" and not priced:
+                continue    # the scenario's own amount: synthetic data, not a price
             if not PL.DISCLAIMER_RE.search(ctx):
                 self.hit(doc, "ART301", m.start(), m.end(),
                          "`%s` carries no disclaimer within 200 characters — a price never "
@@ -514,20 +543,18 @@ class ArtifactLint:
                          "block" % token, key=token)
             if self.channel == "demo":
                 self.hit(doc, "ART303", m.start(), m.end(),
-                         "`%s` — a demo carries no prices; every figure inside a walkthrough "
-                         "is synthetic" % token, key=token)
-            elif self.channel == "customer_site":
-                if not self.spec:
-                    continue
-                if value is not None and self.other_prices and value in self.other_prices:
-                    self.hit(doc, "ART302", m.start(), m.end(),
-                             "`%s` is not the PoV price — the customer site publishes the PoV "
-                             "price only; other tiers read \"scoped per engagement\"" % token,
-                             key=token)
-                elif value is not None and self.pov_prices and value not in self.pov_prices:
-                    self.hit(doc, "ART302", m.start(), m.end(),
-                             "`%s` is not a price the spec carries for the PoV tier — the "
-                             "customer site publishes the PoV price only" % token, key=token)
+                         "`%s` reads as the offer's price (a package price in the spec, or a "
+                         "price word beside it) — a demo carries no prices; only the "
+                         "scenario's synthetic amounts" % token, key=token)
+            elif self.channel == "customer_site" and priced:
+                # The site has carried no price since its round 22: its Delivery tab is the
+                # per-tier table without the price rows, the proof of value's included. Any
+                # other amount is a result or a walkthrough's data (2026-12-11: the old rule
+                # read every amount but the PoV price as a wrong price, a cost per visit too).
+                self.hit(doc, "ART302", m.start(), m.end(),
+                         "`%s` reads as a price (a package price in the spec, or a price "
+                         "word beside it) — the customer site carries no price, the proof "
+                         "of value's included" % token, key=token)
 
     def check_proven(self, doc):
         if not self.spec:

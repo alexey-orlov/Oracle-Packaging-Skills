@@ -453,6 +453,83 @@ expect "the broken proof slide" \
   "the reference labels it \"VALUE FOR CLIENT\"" \
   "stat tile 2 of 3 has no figure"
 
+# --- the running header's separator: " · ", the executive summary's -----------
+# A brief whose own header still carries " — {name}" prints with " · ", and the
+# linter expects what the builder prints (one rule, the builder's).
+say ""
+say "a brief's dash header prints with the house separator"
+DASHSPEC="$TESTS/fixture-pack-spec_v2-variability.md"
+DASHDECK="$WORK/v2-dash/contract-intelligence-sales-deck.pptx"
+run_case "the brief with a ' — {name}' header builds" 0 \
+  "$PY" "$SKILL/tools/build_deck_v2.py" "$DASHSPEC" --out "$WORK/v2-dash" --channel partner_print
+expect "the dash-header build" "printed with the house separator ' · '"
+run_case "its deck lints clean against the brief" 0 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$DASHDECK" --spec "$DASHSPEC" --channel partner_print
+run_case "the linter expects ' · ', not the brief's dash" 1 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$DASHDECK" \
+  --header "Oracle AI & Data Solutions — Contract Intelligence" --channel partner_print
+
+# --- the engine box, found the way the builder places it ---------------------
+# An engine layer named for what it does ("Camera analysis on site") carries no
+# word "engine". The linter still finds the engine by the architecture model's own
+# engine names, so it checks the box instead of saying there is nothing to check;
+# and a box that lost the product's name comes back red.
+say ""
+say "an engine layer whose name carries no \"engine\""
+ESPEC="$WORK/engine-name/pack-spec.md"
+mkdir -p "$WORK/engine-name"
+"$PY" - "$SPEC" "$ESPEC" "$SHARED_TOOLS" <<'PYENGINE'
+import sys
+sys.path.insert(0, sys.argv[3])
+import packspec
+import build_diagram
+spec = packspec.load(sys.argv[1])[0]
+layer = build_diagram.engine_layer(spec)
+layer["layer"] = "Route planning on site"
+if "engine" in str(layer["layer"]).lower():
+    sys.exit("the renamed layer still says engine")
+problems = packspec.roundtrip_problems(spec, sys.argv[2])
+if problems:
+    sys.exit(problems[0])
+with open(sys.argv[2], "w", encoding="utf-8") as fh:
+    fh.write(packspec.dump(spec))
+print("wrote a brief whose engine layer is called 'Route planning on site'")
+PYENGINE
+[ $? -eq 0 ] || { say "test_lint_deck: could not write the engine-name brief"; exit 2; }
+EDECK="$WORK/v2-engine/workforce-optimization-sales-deck.pptx"
+run_case "the brief with a renamed engine layer builds" 0 \
+  "$PY" "$SKILL/tools/build_deck_v2.py" "$ESPEC" --out "$WORK/v2-engine" --channel partner_print
+run_case "its deck lints clean" 0 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$EDECK" --spec "$ESPEC" --channel partner_print
+case "$LAST" in
+  *"names no product for the engine layer"*) bad "the linter lost the engine of a layer named without \"engine\"" ;;
+  *) ok "the linter finds the engine of a layer named without \"engine\"" ;;
+esac
+"$PY" - "$EDECK" "$WORK/engine-unnamed.pptx" <<'PYUNNAME'
+import sys
+from pptx import Presentation
+prs = Presentation(sys.argv[1])
+slide = list(prs.slides)[7]
+def walk(shapes):
+    for sp in shapes:
+        yield sp
+        if sp.__class__.__name__ == "GroupShape":
+            yield from walk(sp.shapes)
+hit = 0
+for sp in walk(slide.shapes):
+    if sp.has_text_frame and "cuOpt" in sp.text_frame.text:
+        sp.text_frame.text = "Optimization solver"
+        hit += 1
+if not hit:
+    sys.exit("no engine box naming cuOpt on slide 8")
+prs.save(sys.argv[2])
+print("emptied the engine box of its product name")
+PYUNNAME
+[ $? -eq 0 ] || { say "test_lint_deck: could not unname the engine box"; exit 2; }
+run_case "an engine box that names no product comes back red" 1 \
+  "$PY" "$SKILL/tools/lint_deck.py" "$WORK/engine-unnamed.pptx" --spec "$ESPEC" --channel partner_print
+expect "the unnamed engine" "the engine box names no product"
+
 run_case "a deck that is not there is a usage error" 2 \
   "$PY" "$SKILL/tools/lint_deck.py" "$WORK/not-here.pptx" --spec "$SPEC"
 

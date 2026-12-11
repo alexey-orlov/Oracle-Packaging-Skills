@@ -797,6 +797,70 @@ run_case "same artifact on the internal channel" 1 \
 expect_absent "internal channel" ART001 ART002 ART102 ART201 ART203
 expect "internal channel" ART101 ART301
 
+# A walkthrough's scenario amounts are synthetic data, not prices: inside a demo only the
+# offer's price is caught (an amount the spec prices a package at, or one beside a price
+# word), and every other channel keeps ART301 as before (2026-12-10: the vehicle exception
+# review demo formatted every € amount at load time to pass).
+DEMOFIX="$WORK/demo-fixtures"
+mkdir -p "$DEMOFIX"
+cat > "$DEMOFIX/scenario-data.js" <<'EOF'
+const visits = [
+  { plate: "Car 1", pump: 4, fill: "€55.90", fee: "€0.50", total: "€56.40" },
+  { plate: "Car 2", bay: 2, wash: "€42.50", total: "€42.50" }
+];
+EOF
+cat > "$DEMOFIX/pov-amount.js" <<'EOF'
+const closing = { line: "Start on your own sites", amount: "€90K" };
+EOF
+cat > "$DEMOFIX/price-word.js" <<'EOF'
+const closing = { line: "Runs on a subscription of €4,500 per month" };
+EOF
+run_case "a demo's scenario amounts are clean on the demo channel" 0 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/scenario-data.js" --channel demo \
+  --spec "$VALID" --catalog "$CAT"
+expect_absent "scenario amounts in a demo" ART301 ART303
+run_case "the spec's proof-of-value price inside a demo" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/pov-amount.js" --channel demo \
+  --spec "$VALID" --catalog "$CAT"
+expect "the PoV price in a demo" ART303
+run_case "an amount beside a price word inside a demo" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/price-word.js" --channel demo \
+  --spec "$VALID" --catalog "$CAT"
+expect "a priced amount in a demo" ART303
+for ch in partner_print customer_site; do
+  run_case "the same scenario amounts on $ch" 1 \
+    "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/scenario-data.js" --channel "$ch" \
+    --spec "$VALID" --catalog "$CAT"
+  expect "scenario amounts on $ch" ART301
+  expect_absent "scenario amounts on $ch" ART303
+done
+cat > "$DEMOFIX/licence-plate.js" <<'EOF'
+const visit = { line: "Licence plate KR 4521X · fill €55.90 at pump 4" };
+EOF
+run_case "a licence plate beside an amount inside a demo" 0 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/licence-plate.js" --channel demo \
+  --spec "$VALID" --catalog "$CAT"
+expect_absent "a licence plate in a demo" ART303
+
+# The customer site has carried no price since its round 22, the proof of value's
+# included; a result's amount is not a price (2026-12-11: the old rule exempted the PoV
+# price and read every other amount as a wrong one, a cost per visit included).
+cat > "$DEMOFIX/pov-on-site.md" <<'EOF'
+Proof of value from €90K*, then integration.
+*Indicative; the scope is confirmed at kickoff.
+EOF
+cat > "$DEMOFIX/result-on-site.md" <<'EOF'
+Cost per visit drops from €64.41 to €56.96, an estimate on a sample day.
+EOF
+run_case "the proof-of-value price on the customer site" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/pov-on-site.md" --channel customer_site \
+  --spec "$VALID" --catalog "$CAT"
+expect "the PoV price on the site" ART302 "€90K"
+run_case "a result's amount on the customer site" 0 \
+  "$PY" "$TOOLS/lint_artifact.py" "$DEMOFIX/result-on-site.md" --channel customer_site \
+  --spec "$VALID" --catalog "$CAT"
+expect_absent "a result's amount on the site" ART302
+
 run_case ".docx extraction (internal deck copy)" 0 \
   "$PY" "$TOOLS/lint_artifact.py" "$WORK/feature-list.docx" --channel internal \
   --spec "$VALID" --catalog "$CAT"
@@ -1078,6 +1142,76 @@ EOF
   run_case "the generated site figure draws the model" 0 \
     "$PY" "$TOOLS/check_diagram.py" "$MODEL" --site "$WORK/diagrams.js" --slug workforce-optimization
 
+  # The site's strip since its round 22 (technology.diagram): checked from the JSON
+  # diagram_to_site.py --strip prints, and from content.js through node; a box renamed
+  # by hand is drift. The pre-round-22 diagrams.js figure above keeps its own reader.
+  "$PY" "$SITE_TOOL" "$WORK/pack/pack-spec.md" --strip > "$WORK/strip.json" 2>/dev/null
+  run_case "the generated strip draws the model" 0 \
+    "$PY" "$TOOLS/check_diagram.py" "$WORK/pack/pack-spec.md" --site "$WORK/strip.json"
+  if command -v node >/dev/null 2>&1; then
+    { printf 'window.SITE_CONTENT = { products: [{ slug: "workforce-optimization", technology: { diagram: '
+      cat "$WORK/strip.json"; printf ' } }] };\n'; } > "$WORK/strip-content.js"
+    run_case "the strip inside content.js draws the model" 0 \
+      "$PY" "$TOOLS/check_diagram.py" "$WORK/pack/pack-spec.md" --site "$WORK/strip-content.js" \
+      --slug workforce-optimization
+    sed 's/"name": "Field-service system of record"/"name": "Field service system"/' \
+      "$WORK/strip-content.js" > "$WORK/strip-renamed.js"
+    run_case "a strip box renamed by hand is drift" 1 \
+      "$PY" "$TOOLS/check_diagram.py" "$WORK/pack/pack-spec.md" --site "$WORK/strip-renamed.js" \
+      --slug workforce-optimization
+    expect "the renamed strip" "nothing in the model" "Field service system"
+    # The old figure is told apart by its assignment, never by a mention of its name
+    # (2026-12-11: a comment naming SITE_DIAGRAMS sent a current entry to the old reader).
+    { printf '/* the strip below replaces the retired SITE_DIAGRAMS figure */\n'
+      cat "$WORK/strip-content.js"; } > "$WORK/strip-comment.js"
+    run_case "a comment naming the old figure leaves the strip's reader in charge" 0 \
+      "$PY" "$TOOLS/check_diagram.py" "$WORK/pack/pack-spec.md" --site "$WORK/strip-comment.js" \
+      --slug workforce-optimization
+  fi
+
+  # Only the site's strip lists sources after ", " or " and "; on the deck and the
+  # one-pager a name after a comma is spelled exactly (2026-12-11: the looser rule had
+  # reached every artifact).
+  run_case "a lower-cased name after a comma passes on the site only" 0 \
+    "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import check_diagram as c
+blob = "with tills, site controllers and booking systems: sales"
+assert c.carried("Site controllers", blob, lists=True)
+assert c.carried("Booking systems", blob, lists=True)
+assert not c.carried("Site controllers", blob)
+assert c.carried("Tills", blob) and c.carried("Tills", "with tills; site controllers")
+print("ok")' "$TOOLS"
+
+  # The site's strip names a system after "with" as the one-pager does, through the one
+  # shared helper (2026-12-10: the site printed "with Tills, site controllers …" where the
+  # one-pager printed "with tills, …"); a Title Case product name keeps its capitals.
+  run_case "the site's strip lower-cases a common noun after with, as the one-pager does" 0 \
+    "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import diagram_to_site as d
+model = {"sources": [{"name": "Site device", "data": "events"}, {"name": "Tills", "data": "payments"},
+                     {"name": "Customer Data Platform", "data": ""}],
+         "destinations": [{"name": "Review screen", "data": "alerts", "writeback": False}],
+         "app": {"name": "App by SoftServe", "line": "checks each visit"},
+         "engine": {"name": "NVIDIA AI Enterprise", "line": "reads the plates"},
+         "platform": {"label": "Oracle Cloud Infrastructure", "services": []}}
+note = d.strip(model, [], {"tills", "customer"})["source"]["note"]
+assert note == "with tills: payments; Customer Data Platform", note
+note = d.strip(model, [], set())["source"]["note"]
+assert note == "with Tills: payments; Customer Data Platform", note
+print("ok")' "$PLUGIN/skills/listing/tools"
+
+  # A word that ends a sentence is prose; a file name is not (2026-12-11: "… checks the
+  # tills." left "tills" out, so the strip kept "Tills").
+  run_case "the brief's prose words include a sentence's last word, never a file name" 0 \
+    "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import build_diagram as b
+words = b.prose_words({"step": "Staff check the tills.", "note": "kept in notes.md for now"})
+assert "tills" in words and "notes" not in words and "md" not in words, sorted(words)
+print("ok")' "$TOOLS"
+
   # the one-pager's strip (HTML only: the PDF step needs Chrome, the picture does not)
   "$PY" "$PLUGIN/skills/build/one-pager/tools/build_one_pager.py" \
         "$WORK/pack/pack-spec.md" --out "$WORK/op" --no-pdf >/dev/null 2>&1
@@ -1096,6 +1230,16 @@ EOF
   else
     bad "the one-pager did not build from the fixture"
   fi
+
+  # The one-pager's top line is the brand alone: a brief's deck header is a template with
+  # the pack name ("… · {name}"), which the line once fell back to and printed raw.
+  run_case "the one-pager's top line is the brand, never the deck's header template" 0 \
+    "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1]); sys.path.insert(0, sys.argv[2])
+import build_one_pager as b
+got = b.eyebrow({}, {"deck": {"running_header": "Oracle AI & Data Solutions · {name}"}})
+assert got == "Oracle AI & Data Solutions", got
+print("ok")' "$PLUGIN/skills/build/one-pager/tools" "$TOOLS"
 
   # Four things the page said wrongly or twice (2026-12-09): the footnote printed was the
   # last price's, so a "to be defined" cell's note stood under a marked amount; an
@@ -1642,6 +1786,64 @@ EOF
   fi
 fi
 
+# The one-pager's proof line names whose proof it is by the executive summary's test
+# (specfmt.proof_attributable): with no figure and no attribution the brief writes, the
+# fallback "In delivery with <customer>" claimed a delivery that never ran, and the caveat
+# says where the case comes from instead; a figure still prints "Delivered with …"
+# (2026-12-10, the vehicle exception review pack, built from a demo on scripted data).
+if [ -f "$WORK/pack/pack-spec.md" ]; then
+  OPPROOF="$WORK/op-proof"
+  "$PY" - "$TOOLS" "$WORK/pack/pack-spec.md" "$OPPROOF" <<'PYOPPROOF'
+import os, sys
+sys.path.insert(0, sys.argv[1])
+import packspec
+spec, _ = packspec.load(sys.argv[2])
+for key in ("proof_story", "proof_story_anonymized", "proof_caveat"):
+    (spec.get("one_pager") or {}).pop(key, None)
+def write(data, name):
+    os.makedirs(os.path.join(sys.argv[3], name), exist_ok=True)
+    open(os.path.join(sys.argv[3], name, "pack-spec.md"), "w", encoding="utf-8").write(packspec.dump(data))
+write(spec, "figured")
+for k in spec["kpis"]:
+    if str(k.get("kind") or "business") != "technical":
+        k["figure"] = "-"
+        for key in ("figure_status", "caveat", "attribution"):
+            k.pop(key, None)
+spec["meta"]["source_engagement"]["divergence_line"] = "Today: a demo on scripted data for an appliance maker."
+write(spec, "demo-only")
+PYOPPROOF
+  for v in figured demo-only; do
+    "$PY" "$PLUGIN/skills/build/one-pager/tools/build_one_pager.py" "$OPPROOF/$v/pack-spec.md" \
+      --out "$OPPROOF/$v/op" --channel partner_print --no-pdf >/dev/null 2>&1
+  done
+  run_case "a figure-less, demo-only one-pager claims no delivery and says where the case comes from" 0 \
+    "$PY" - "$OPPROOF/demo-only/op" <<'EOF'
+import glob, html, re, sys
+pages = glob.glob(sys.argv[1] + "/*-one-pager-partner_print.html")
+if not pages:
+    sys.exit("no page built")
+page = html.unescape(open(pages[0], encoding="utf-8").read())
+head = re.search(r'<div class="proof-head">.*?<p>(.*?)</p>', page, re.S)
+caveat = re.search(r'<p class="caveat">(.*?)</p>', page, re.S)
+bad = []
+if "In delivery with" in page: bad.append("prints 'In delivery with'")
+if "Delivered with" in page: bad.append("prints 'Delivered with'")
+if not head or "Proof of value on live field-service data" not in head.group(1): bad.append("the story lost its text")
+if not caveat or "Today: a demo on scripted data" not in caveat.group(1): bad.append("the caveat does not say where the case comes from")
+print("\n".join(bad) or "no attribution, the story alone, the divergence line under the strip")
+sys.exit(1 if bad else 0)
+EOF
+  run_case "a one-pager with figures still says Delivered with …" 0 \
+    "$PY" - "$OPPROOF/figured/op" <<'EOF'
+import glob, html, sys
+pages = glob.glob(sys.argv[1] + "/*-one-pager-partner_print.html")
+page = html.unescape(open(pages[0], encoding="utf-8").read()) if pages else ""
+ok = "Delivered with " in page and "In delivery with" not in page
+print("Delivered with … printed" if ok else "no 'Delivered with' line")
+sys.exit(0 if ok else 1)
+EOF
+fi
+
 # The summary's tree holds about ten rows: the brief names what it leaves off, an area with
 # nothing left goes too, and a name that matches nothing stops the build. The PoV's criteria
 # read as one sentence after its scope, and a partner cut's notes say the prices are to be
@@ -2027,49 +2229,234 @@ sys.exit(0 if all(v == "" for k, v in e.items() if k != "interactiveDemo") else 
   run_case "the backup is the catalog as it was" 0 cmp -s "$BAK" "$LK/content.pristine.js"
   run_case "no backup beside the file" 1 test -e "$MSITE/site/data/content.js.bak"
 
-  # The product page draws its architecture figure only through content.js
-  # media["<slug>"]; the inserter once wrote the product and its diagram but not that
-  # entry, so a new product rendered with no figure (2026-09-24). The live content.js
-  # also calls window.brandAsset(), defined by the site's assets/brand.js, which the
-  # inserter has to run first, as the site's own checker does.
+  # Since the site's round 22 the product page draws the strip from the entry's own
+  # technology.diagram and content.js has no media map, so --figure-alt, which wrote
+  # that map's entry, is refused before anything is written (2026-12-10).
   say ""
-  say "insert-product.mjs writes the figure's media entry"
-  MD="$WORK/media-site/site/data"
-  mkdir -p "$MD" "$WORK/media-site/site/assets"
-  cat > "$WORK/media-site/site/assets/brand.js" <<'EOF'
+  say "insert-product.mjs: --figure-alt is retired"
+  cp "$LK/content.pristine.js" "$WORK/figure-alt.js"
+  run_case "--figure-alt is refused" 2 \
+    node "$INSERTER" --content "$WORK/figure-alt.js" --entry "$LK/entry.js" --figure-alt "A figure"
+  expect "the refusal" "retired" "technology.diagram"
+  run_case "the refused run left the catalog as it was" 0 cmp -s "$WORK/figure-alt.js" "$LK/content.pristine.js"
+
+  # A site at its contract round 32 (2026-12-10). The entry goes in before the
+  # accelerator, which the site keeps last in products[] and productOrder (§74), above
+  # the accelerator's heading comment and outside its marked region; the new entry
+  # gets its own BEGIN/END markers. --before walks the array's own elements: the old
+  # regex matched the first `{` line in the file (here the nav), so it always failed.
+  # content-case.js re-cases older entries by index, so an insert that would shift one
+  # is refused. A retired shape (technology.narrative, jumpstart), an entry with no
+  # strip, or a quoted engine.outside is refused before anything is written; round
+  # 32's engine.outside: true goes in. The live content.js calls window.brandAsset(),
+  # defined by the site's assets/brand.js, which the inserter runs first.
+  say ""
+  say "insert-product.mjs on a round-32 site"
+  R32="$WORK/r32-site"
+  mkdir -p "$R32/site/data" "$R32/site/assets"
+  printf '{ "contract": { "round": 32 }, "paths": { "content": "site/data/content.js", "config": "site/data/config.js", "links": "links.json" } }\n' \
+    > "$R32/site.manifest.json"
+  cat > "$R32/site/assets/brand.js" <<'EOF'
 window.BRAND = { ssMark: "" };
 window.brandAsset = function (key, fallback) { return window.BRAND[key] || fallback; };
 EOF
-  cat > "$MD/content.js" <<'EOF'
+  cat > "$R32/site/data/content.js" <<'EOF'
 window.SITE_CONTENT = {
-  site: { wordmark: window.brandAsset("ssMark", "assets/img/wordmark.svg") },
-  media: {
-    "existing-pack": {
-      diagram: "existing-pack",
-      alt: "Flow diagram: the existing pack"
-    }
+  site: {
+    wordmark: window.brandAsset("ssMark", "assets/img/wordmark.svg"),
+    nav: [
+      { label: "Products", route: "#/products" }
+    ]
   },
   products: [
-    { slug: "existing-pack", name: "Existing pack" }
+    { slug: "older-pack", name: "Older pack" },
+    /* later-pack:BEGIN */
+    { slug: "later-pack", name: "Later pack" },
+    /* later-pack:END */
+    { slug: "plain-pack", name: "Plain pack" },
+
+    /* the-accelerator:BEGIN — the accelerator, kept last */
+    {
+      slug: "the-accelerator",
+      kind: "accelerator",
+      name: "The accelerator"
+    }
+    /* the-accelerator:END */
   ]
 };
 EOF
-  cp "$MD/content.js" "$MD/content.pristine.js"
-  run_case "a site with a media map and no --figure-alt is refused" 1 \
-    node "$INSERTER" --content "$MD/content.js" --entry "$LK/entry.js"
-  expect "the refusal" "figure-alt" "nothing written"
-  run_case "the refused run left the catalog as it was" 0 cmp -s "$MD/content.js" "$MD/content.pristine.js"
-  run_case "a run with --figure-alt" 0 \
-    node "$INSERTER" --content "$MD/content.js" --entry "$LK/entry.js" \
-    --figure-alt 'Flow diagram: the "new" pack, end to end'
-  expect "the run" "media entry added"
-  run_case "media carries the new product's figure" 0 node -e '
-const vm = require("vm"); const fs = require("fs"); const box = { window: {} }; vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), box);
-vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
-const m = box.window.SITE_CONTENT.media["new-pack"] || {};
-process.exit(m.diagram === "new-pack" && m.alt === "Flow diagram: the \"new\" pack, end to end" ? 0 : 1);' \
-    "$MD/content.js" "$WORK/media-site/site/assets/brand.js"
+  printf 'window.SITE_CONTENT.products[0].name = "Older pack";\n' > "$R32/site/data/content-case.js"
+  cat > "$R32/site/data/config.js" <<'EOF'
+window.SITE_CONFIG = {
+  productOrder: [
+    "older-pack",
+    "later-pack",
+    "plain-pack",
+    /* The accelerator closes the list. */
+    "the-accelerator"
+  ],
+  products: {
+    "older-pack": { marketplace: false },
+    "later-pack": { marketplace: false },
+    "plain-pack": { marketplace: false },
+    /* the-accelerator:BEGIN — the poster is the walkthrough's
+       before → after screen. */
+    "the-accelerator": { marketplace: false }
+    /* the-accelerator:END */
+  }
+};
+EOF
+  printf '"new-pack": { marketplace: false, marketplaceUrl: "" }\n' > "$R32/config-entry.js"
+  cat > "$R32/entry.js" <<'EOF'
+{
+  slug: "new-pack",
+  name: "New pack",
+  technology: {
+    line: "The company's own AI tool does the reading; nothing is written back without a person.",
+    oracle: [{ id: "oci", role: "Runs the app" }],
+    diagram: {
+      source: { name: "Work board" },
+      destinations: [],
+      toPlatform: "tickets",
+      fromPlatform: "drafts",
+      platform: { label: "Oracle Cloud Infrastructure", services: "OCI Compute" },
+      app: { name: "New pack by SoftServe", note: "drafts each change" },
+      engine: { name: "The company's AI tool", note: "brought by the company", outside: true }
+    }
+  },
+  delivery: { povDuration: "6 weeks" }
+}
+EOF
+  sed 's/^  technology: {/  jumpstart: { title: "Jumpstart Proof-of-Value" }, technology: { narrative: "Two sentences.",/' \
+    "$R32/entry.js" > "$R32/entry-retired.js"
+  sed 's/outside: true/outside: "true"/' "$R32/entry.js" > "$R32/entry-quoted.js"
+  sed '/^  technology: {/,/^  },$/d' "$R32/entry.js" > "$R32/entry-no-strip.js"
+  for f in content.js config.js; do cp "$R32/site/data/$f" "$R32/$f.pristine"; done
+  printf '{ "products": {} }\n' > "$R32/links.json"
+  cp "$R32/links.json" "$R32/links.pristine"
+  unchanged() { cmp -s "$R32/site/data/content.js" "$R32/content.js.pristine" && cmp -s "$R32/site/data/config.js" "$R32/config.js.pristine"; }
+
+  run_case "a retired shape is refused" 1 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry-retired.js"
+  expect "the refusal" "technology.narrative is retired" "jumpstart is retired" "nothing written"
+  run_case "an entry with no strip is refused" 1 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry-no-strip.js"
+  expect "the refusal" "technology.diagram is missing" "--strip"
+  run_case "a quoted engine.outside is refused" 1 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry-quoted.js"
+  expect "the refusal" "engine.outside is \"true\""
+  run_case "--before an entry content-case.js re-cases by index is refused" 1 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry.js" --before older-pack
+  expect "the refusal" "re-cases by index" "nothing written"
+  run_case "the refused runs left the site as it was" 0 unchanged
+
+  run_case "--before works below a { line elsewhere in the file (dry run)" 0 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry.js" --before later-pack --dry-run
+  expect "the dry run" "before later-pack" "4 → 5 products"
+
+  # An entry with no heading of its own, right under another region's END marker: that
+  # marker is the entry above's, so the new entry goes in below it, never inside it.
+  cp -R "$R32" "$R32-plain"
+  run_case "--before an entry under another region's END marker" 0 \
+    node "$INSERTER" --content "$R32-plain/site/data/content.js" --entry "$R32-plain/entry.js" --before plain-pack
+  run_case "the new entry lands below that marker, the region above untouched" 0 node -e '
+const fs = require("fs"); const [dir] = process.argv.slice(1);
+const src = fs.readFileSync(dir + "/site/data/content.js", "utf8"), bad = [];
+const region = (t) => t.slice(t.indexOf("/* later-pack:BEGIN"), t.indexOf("/* later-pack:END */"));
+if (region(src) !== region(fs.readFileSync(dir + "/content.js.pristine", "utf8"))) bad.push("the later-pack region changed");
+const endAt = src.indexOf("/* later-pack:END */"), at = src.indexOf("/* new-pack:BEGIN"), plain = src.indexOf("slug: \"plain-pack\"");
+if (!(endAt < at && at < plain)) bad.push("new-pack is not between the later-pack END marker and plain-pack");
+console.log(bad.join("; ") || "below the marker"); process.exit(bad.length ? 1 : 0);' "$R32-plain"
+
+  run_case "a current entry with an outside engine goes in before the accelerator" 0 \
+    node "$INSERTER" --content "$R32/site/data/content.js" --entry "$R32/entry.js" \
+    --config "$R32/site/data/config.js" --config-entry "$R32/config-entry.js" --links "$R32/links.json"
+  expect "the run" "before the accelerator the-accelerator" "switch block added before the-accelerator" \
+    "added to productOrder before the-accelerator" "paths.syncLinks"
+  run_case "every list holds the new slug before the accelerator, its regions untouched" 0 node -e '
+const vm = require("vm"), fs = require("fs"); const [dir] = process.argv.slice(1);
+const box = { window: {} }; vm.createContext(box);
+for (const f of ["site/assets/brand.js", "site/data/content.js", "site/data/config.js"]) vm.runInContext(fs.readFileSync(dir + "/" + f, "utf8"), box);
+const C = box.window.SITE_CONTENT, G = box.window.SITE_CONFIG, bad = [];
+const want = "older-pack,later-pack,plain-pack,new-pack,the-accelerator";
+const order = C.products.map((p) => p.slug).join(",");
+if (order !== want) bad.push("products " + order);
+if (G.productOrder.join(",") !== want) bad.push("productOrder " + G.productOrder.join(","));
+if (Object.keys(G.products).join(",") !== want) bad.push("config map " + Object.keys(G.products).join(","));
+if (C.products[3].technology.diagram.engine.outside !== true) bad.push("engine.outside lost");
+const region = (t) => t.slice(t.indexOf("/* the-accelerator:BEGIN"), t.indexOf("/* the-accelerator:END */"));
+for (const f of ["content.js", "config.js"]) {
+  const src = fs.readFileSync(dir + "/site/data/" + f, "utf8"), old = fs.readFileSync(dir + "/" + f + ".pristine", "utf8");
+  if (region(src) !== region(old)) bad.push("the accelerator region changed in " + f);
+  if (src.indexOf("/* new-pack:BEGIN") === -1 || src.indexOf("/* new-pack:END */") === -1) bad.push("no markers around the new entry in " + f);
+  if (src.indexOf("/* new-pack:END */") > src.indexOf("/* the-accelerator:BEGIN")) bad.push("the entry is not above the accelerator heading in " + f);
+  if (/:END \*\/,/.test(src)) bad.push("a comma after an END marker in " + f);
+}
+const src = fs.readFileSync(dir + "/site/data/content.js", "utf8");
+if (!/\/\* new-pack:BEGIN[^\n]*\*\/\n\s*\{\n\s*slug: "new-pack"/.test(src)) bad.push("the entry does not open under its marker");
+const cfg = fs.readFileSync(dir + "/site/data/config.js", "utf8");
+if (cfg.indexOf("\"new-pack\",\n    /* The accelerator closes the list. */") === -1) bad.push("productOrder heading split");
+if (!/"new-pack": \{ marketplace: false, marketplaceUrl: "" \},\n\s*\/\* new-pack:END \*\//.test(cfg)) bad.push("the switch block does not carry its comma inside its region");
+console.log(bad.join("; ") || "in place"); process.exit(bad.length ? 1 : 0);' "$R32"
+
+  # Layouts the site may take (2026-12-11 review): a one-line productOrder, where the
+  # new slug goes right before the accelerator and not first; an empty config map; the
+  # last entry's comma before its END marker, where appending must not add a second one.
+  R32E="$WORK/r32-edge"
+  mkdir -p "$R32E/site/data" "$R32E/site/assets"
+  cp "$R32/site.manifest.json" "$R32E/"; cp "$R32/site/assets/brand.js" "$R32E/site/assets/"
+  cp "$R32/content.js.pristine" "$R32E/site/data/content.js"
+  cp "$R32/site/data/content-case.js" "$R32E/site/data/"
+  cat > "$R32E/site/data/config.js" <<'EOF'
+window.SITE_CONFIG = {
+  productOrder: ["older-pack", "later-pack", "plain-pack", "the-accelerator"],
+  products: {
+    "older-pack": { marketplace: false },
+    "later-pack": { marketplace: false },
+    "plain-pack": { marketplace: false },
+    "the-accelerator": { marketplace: false }
+  }
+};
+EOF
+  printf '{ "products": {} }\n' > "$R32E/links.json"
+  run_case "a one-line productOrder" 0 \
+    node "$INSERTER" --content "$R32E/site/data/content.js" --entry "$R32/entry.js" \
+    --config "$R32E/site/data/config.js" --config-entry "$R32/config-entry.js" --links "$R32E/links.json"
+  cat > "$R32E/append-content.js" <<'EOF'
+window.SITE_CONTENT = {
+  site: { wordmark: window.brandAsset("ssMark", "assets/img/wordmark.svg") },
+  products: [
+    { slug: "older-pack", name: "Older pack" },
+    /* later-pack:BEGIN */
+    { slug: "later-pack", name: "Later pack" },
+    /* later-pack:END */
+  ]
+};
+EOF
+  mkdir -p "$R32E/append/site/data" "$R32E/append/site/assets"
+  cp "$R32/site.manifest.json" "$R32E/append/"; cp "$R32/site/assets/brand.js" "$R32E/append/site/assets/"
+  cp "$R32E/append-content.js" "$R32E/append/site/data/content.js"
+  printf 'window.SITE_CONFIG = {\n  products: {}\n};\n' > "$R32E/append/site/data/config.js"
+  printf '{ "products": {} }\n' > "$R32E/append/links.json"
+  run_case "an append after a comma and an END marker, into an empty config map" 0 \
+    node "$INSERTER" --content "$R32E/append/site/data/content.js" --entry "$R32/entry.js" \
+    --config "$R32E/append/site/data/config.js" --config-entry "$R32/config-entry.js" \
+    --links "$R32E/append/links.json"
+  run_case "both layouts hold the new slug in place" 0 node -e '
+const vm = require("vm"), fs = require("fs"); const [dir, pristine] = process.argv.slice(1);
+const load = (d) => { const box = { window: {} }; vm.createContext(box);
+  for (const f of ["site/assets/brand.js", "site/data/content.js", "site/data/config.js"]) vm.runInContext(fs.readFileSync(d + "/" + f, "utf8"), box);
+  return box.window; };
+const bad = [], one = load(dir), app = load(dir + "/append");
+const want = "older-pack,later-pack,plain-pack,new-pack,the-accelerator";
+if (one.SITE_CONFIG.productOrder.join(",") !== want) bad.push("one-line productOrder " + one.SITE_CONFIG.productOrder.join(","));
+if (Object.keys(one.SITE_CONFIG.products).join(",") !== want) bad.push("config map " + Object.keys(one.SITE_CONFIG.products).join(","));
+const slugs = app.SITE_CONTENT.products.map((p) => p && p.slug);
+if (slugs.length !== 3 || slugs.join(",") !== "older-pack,later-pack,new-pack") bad.push("appended products " + JSON.stringify(slugs));
+if (Object.keys(app.SITE_CONFIG.products).join(",") !== "new-pack") bad.push("empty map now " + Object.keys(app.SITE_CONFIG.products).join(","));
+const region = (t) => t.slice(t.indexOf("/* later-pack:BEGIN"), t.indexOf("/* later-pack:END */"));
+if (region(fs.readFileSync(dir + "/append/site/data/content.js", "utf8")) !== region(fs.readFileSync(pristine, "utf8"))) bad.push("the later-pack region changed");
+console.log(bad.join("; ") || "in place"); process.exit(bad.length ? 1 : 0);' "$R32E" "$R32E/append-content.js"
 fi
 
 # ------------------------------------------------ the exemplar and the site
@@ -2112,7 +2499,6 @@ else
     "publishRoot": "site",
     "content": "site/data/content.js",
     "config": "site/data/config.js",
-    "diagrams": "site/data/diagrams.js",
     "links": "links.json"
   }
 }
@@ -2126,7 +2512,20 @@ window.SITE_CONTENT = {
       slug: "demo-pack",
       name: "Demo pack",
       oneLiner: "Plans the field week in minutes, and a dispatcher approves it.",
-      jumpstart: { next: [{ tier: "Integration" }, { tier: "Scaling" }] }
+      technology: {
+        line: "Plans stay in the customer's tenancy; a dispatcher approves each one.",
+        oracle: [{ id: "oci", role: "Runs the planner" }],
+        diagram: {
+          source: { name: "Field service app", note: "jobs and crews" },
+          destinations: [],
+          toPlatform: "jobs, crews and skills",
+          fromPlatform: "approved plans",
+          platform: { label: "Oracle Cloud Infrastructure", services: "OCI Compute" },
+          app: { name: "Demo pack by SoftServe", note: "plans the week" },
+          engine: { name: "NVIDIA cuOpt", note: "solves the routes" }
+        }
+      },
+      delivery: { povDuration: "8 weeks", scope: ["One region", "One country", "Every country"], rows: [], advanced: "multi-region" }
     }
   ]
 };
@@ -2137,16 +2536,6 @@ window.SITE_CONFIG = {
   products: {
     "other-pack": { marketplace: false, marketplaceUrl: "", video: false, videoPoster: "", successStoryUrl: "" },
     "demo-pack": { marketplace: true, marketplaceUrl: "", video: true, videoPoster: "", successStoryUrl: "" }
-  }
-};
-EOF
-  cat > "$MS/site/data/diagrams.js" <<'EOF'
-window.SITE_DIAGRAMS = {
-  "demo-pack": {
-    layout: "flow",
-    sources: [{ title: ["Source"], sub: ["Records"] }],
-    target: { title: ["Reviewer", "approves"], sub: ["Nothing ships unreviewed"], accent: true },
-    note: "A person approves every plan"
   }
 };
 EOF
@@ -2170,10 +2559,14 @@ EOF
   run_case "the tool writes the exemplar from a scratch site" 0 \
     node "$REFRESH" --site "$MS" --out "$EX"
   run_case "the artifact URL and the recording are not in it" 1 grep -q "test-only" "$EX"
-  run_case "block 4 carries interactiveDemoArtifact as \"\"" 0 \
+  run_case "block 3 carries interactiveDemoArtifact as \"\"" 0 \
     grep -q '"interactiveDemoArtifact": ""' "$EX"
-  run_case "block 4 keeps the walkthrough path" 0 \
+  run_case "block 3 keeps the walkthrough path" 0 \
     grep -q '"interactiveDemo": "demo/demo-pack/index.html"' "$EX"
+  # Since the site's round 22 the picture is the entry's own technology.diagram: the
+  # extractor no longer needs paths.diagrams, and the retired figure is not in it.
+  run_case "the exemplar carries the entry's strip" 0 grep -q '"toPlatform": "jobs, crews and skills"' "$EX"
+  run_case "the exemplar carries no retired figure" 1 grep -q -E 'SITE_DIAGRAMS|diagrams\.js|block 4' "$EX"
   run_case "--check is clean on what the tool wrote" 0 \
     node "$REFRESH" --site "$MS" --out "$EX" --check
   run_case "a second run writes nothing" 0 node "$REFRESH" --site "$MS" --out "$EX"

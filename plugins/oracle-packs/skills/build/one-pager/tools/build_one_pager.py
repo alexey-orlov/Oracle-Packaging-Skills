@@ -404,11 +404,21 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
             break
     who = customer if name_allowed and customer else descriptor
     story = op.get("proof_story") if name_allowed else (op.get("proof_story_anonymized") or op.get("proof_story"))
+    # Whose proof it is, by the executive summary's test: a figure, or an attribution the
+    # brief writes itself. With neither there is nothing to attribute: the fallback "In
+    # delivery with <customer>" claimed a delivery that never happened (2026-12-10, a pack
+    # built from a demo on scripted data); the story then prints without a lead and the
+    # caveat under the strip says where the case comes from (the divergence line).
+    attributable = specfmt.proof_attributable(kpis, has_figure)
     if not story:
         delivered = _fill_customer(dig(spec, "meta.source_engagement.delivered", ""), who)
-        lead = "Delivered with" if stats else "In delivery with"   # no cleared figure: contracted, not delivered
-        story = f"{lead} {who}: {delivered}" if delivered else ""
+        if delivered and stats:
+            story = f"Delivered with {who}: {delivered}"
+        else:
+            story = delivered
     story = _fill_customer(story, who)
+    origin = ("" if attributable or op.get("proof_caveat") else
+              specfmt.divergence_sentence(_fill_customer(dig(spec, "meta.source_engagement.divergence_line", ""), who)))
     if not stats and kpis:
         # No cleared figure yet: the strip names the metrics the proof of value measures,
         # where the figures will stand (as the deck does) — never an empty strip.
@@ -424,7 +434,9 @@ def build_context(spec: dict, channel: str, hero: Path | None) -> tuple[dict, li
             stats.append({"figure": chip, "prefix": None, "suffix": None, "text": True,
                           "label": label})
         if not caveats:
-            caveats.append(specfmt.FIGURELESS_CAVEAT)   # once, under the strip, not per tile; the executive summary's words
+            # once, under the strip, not per tile; the executive summary's words, then
+            # where the case comes from when nothing on the page attributes it
+            caveats.append(" ".join(b for b in (specfmt.FIGURELESS_CAVEAT, origin) if b))
         # The figure-less tiles name the metrics where the figures will stand; the
         # solution's chips would name the same ones a second time on the same page, so
         # they go and the tiles keep the names (2026-12-10). Chips that say something
@@ -565,8 +577,9 @@ RETIRED_HEADER = re.compile(r"OCI\s+AI\s+Accelerators?|OCI\s+accelerators?", re.
 
 
 def eyebrow(op: dict, spec: dict) -> str:
-    value = op.get("eyebrow", dig(spec, "meta.eyebrow",
-                                  dig(spec, "deck.running_header", HEADER_BRAND)))
+    # The brand alone: the page's title names the pack. Never the deck's running header,
+    # a template carrying the pack name ("… · {name}"), which this line would print raw.
+    value = op.get("eyebrow", dig(spec, "meta.eyebrow", HEADER_BRAND))
     text = str(value or "").strip() or HEADER_BRAND
     m = RETIRED_HEADER.search(text)
     if m:
@@ -648,33 +661,16 @@ MAX_DEST_BOXES = 2          # what the strip's left column holds without crushin
 
 
 def _prose_words(spec):
-    """Every word the brief writes in lower case in its prose. Ids, slugs, file names and
-    addresses are left out (a word joined to a hyphen, underscore, dot or digit is not prose)."""
-    words, stack = set(), [spec]
-    while stack:
-        item = stack.pop()
-        if isinstance(item, dict):
-            stack.extend(item.values())
-        elif isinstance(item, list):
-            stack.extend(item)
-        elif isinstance(item, str) and " " in item:
-            words.update(re.findall(r"(?<![\w.@/-])[a-z]+(?![\w.@/-])", item))
-    return words
+    """The brief's lower-case prose words: shared/tools/build_diagram.py, which the site's
+    strip also calls, so both strips print a system's name after "with" alike."""
+    import build_diagram  # beside packspec in shared/tools, already on the path
+    return build_diagram.prose_words(spec)
 
 
 def _inline_name(name, prose_words):
-    """A system's name inside a sentence ("with tills, site controllers and …"). Its
-    first letter goes to lower case only where the brief itself writes that word in lower
-    case: a common noun then reads as one, while a product name, which the brief always
-    capitalizes, keeps its capital (2026-12-10: "with Tills, site controllers …")."""
-    first = re.match(r"[A-Za-z]+", name or "")
-    words = re.findall(r"[A-Za-z]+", name or "")
-    # A Title Case name is a proper name whatever its first word: "Customer Data
-    # Management" keeps its capital though the brief writes "customer" (2026-12-10).
-    proper = any(w[:1].isupper() for w in words[1:])
-    if first and first.group(0)[1:].islower() and first.group(0).lower() in prose_words and not proper:
-        return name[0].lower() + name[1:]
-    return name
+    """A system's name inside a sentence: shared/tools/build_diagram.py `inline_name`."""
+    import build_diagram
+    return build_diagram.inline_name(name, prose_words)
 
 
 def _flow_from_architecture(spec, channel="partner_print"):

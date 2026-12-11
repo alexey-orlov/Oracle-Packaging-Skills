@@ -90,6 +90,30 @@ FIGURELESS_PHRASE = "to be measured in the proof of value"
 FIGURELESS_CAVEAT = "To be measured in the proof of value; results to follow."
 
 
+def proof_attributable(kpis, has_figure) -> bool:
+    """True when a proof block may say whose proof it is: a sales metric carries a figure,
+    or the brief writes an attribution itself (`attribution.otherwise` or
+    `.named_when_allowed`). With neither, a builder's own fallback ("proof of value at …",
+    "In delivery with …") claims a proof or a delivery that never happened (2026-12-10, a
+    pack built from a demo on scripted data). The executive summary and the one-pager both
+    decide by this; `has_figure` is the caller's own figure test."""
+    kpis = list(kpis or [])
+    explicit = any((k.get("attribution") or {}).get("otherwise")
+                   or (k.get("attribution") or {}).get("named_when_allowed") for k in kpis)
+    return explicit or any(has_figure(k) for k in kpis)
+
+
+def divergence_sentence(line) -> str:
+    """The brief's print-ready divergence line as a footnote prints it. A full sentence
+    stands alone; a fragment gets the run-in prefix. "…engagement: Not the first client's
+    results" read as a sentence cut in half (2026-09-23)."""
+    line = str(line or "").strip()
+    if not line:
+        return ""
+    standalone = line[:1].isupper() and line.endswith((".", "!", "?"))
+    return line if standalone else f"Pack scope differs from the delivered engagement: {line}"
+
+
 def duration_text(tier) -> str | None:
     """How a package's duration prints, or None when the spec has none: `duration_label`
     as written, else `duration_weeks` — a {min, max, target} block or a bare number."""

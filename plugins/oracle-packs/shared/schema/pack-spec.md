@@ -656,7 +656,7 @@ A metric defined and measured per engagement but with no cleared headline number
 | `meta.source_engagement.context` | `Context` | optional; the proof slide's CONTEXT block |
 | `meta.source_engagement.delivered` | `Delivered` | what was delivered, where, when |
 | `meta.source_engagement.divergence_from_pack` | `Divergence from the pack` | the internal statement; may run to a paragraph |
-| `meta.source_engagement.divergence_line` | `Divergence line` | ONE print-ready sentence — what a deck or executive-summary footnote prints. Without it the builders fall back to the long one and the fit report reports the overflow: the honest failure, not a silent truncation |
+| `meta.source_engagement.divergence_line` | `Divergence line` | ONE print-ready sentence — what a deck or executive-summary footnote prints, and what a one-pager with no attributable figure adds to its caveat, so the page says where the case comes from. Without it the builders fall back to the long one and the fit report reports the overflow: the honest failure, not a silent truncation |
 | `meta.source_engagement.source` | `Source` | |
 | `deck.proof_headline`, `deck.vertical_case` | `Proof headline`, `Vertical case` | the deck's proof slide |
 | `one_pager.proof_story`, `.proof_story_anonymized` | `Proof story`, `Proof story, anonymized` | the one-pager's proof strip, named and anonymized |

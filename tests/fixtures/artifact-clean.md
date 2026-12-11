@@ -22,8 +22,6 @@ Illustrative proof-of-value result, not contractual.
 ## How to start
 
 **PoV Jumpstart** — 4–8 weeks on your own data, in a separate environment.
-Services from €90K*, infrastructure about €2K* a month.
-*Indicative; the scope is confirmed at kickoff.
 
 **Integration** and **Scaling** follow the proof of value; both are scoped per
 engagement.

@@ -9,7 +9,7 @@
 3. **The cleared figure is reproduced exactly.** The demo's headline improvement is the figure the pack is cleared to claim, and the shipped stills show the state that carries it. No figure outside the cleared band; no time-to-deliver claim unless it is cleared.
 4. **Companion figures are synthetic and modest** — they must not out-shout the cleared one, and they must reconcile with it arithmetically.
 5. **List every synthetic figure for the owner in the report.** Every one. Not optional, and not a footnote.
-6. **No money figure from a customer's business case** — no contract values, headcounts, salaries or operating baselines. Ratios, durations and counts only.
+6. **No money figure from a customer's business case** — no contract values, headcounts, salaries or operating baselines; from it, ratios, durations and counts only. The walkthrough's own invented amounts are fine; a package price is not.
 7. A map is **schematic**, drawn from a jittered grid: no tiles, no real geography.
 8. The source engagement may be referred to only by the spec's anonymized descriptor.
 
