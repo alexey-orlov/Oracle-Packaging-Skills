@@ -617,7 +617,8 @@ def technical_kpis(spec) -> list:
 
 
 def pov_success_line(spec) -> str:
-    """"Proof accepted when: …" — the technical criteria, where the brief has any."""
+    """"Proof accepted when … and …." — the technical criteria as one sentence, as the
+    deck and the summary print it (deckkit's `pov_success_line`)."""
     bits = []
     for kpi in technical_kpis(spec):
         name = str(kpi.get("name") or "").strip()
@@ -625,7 +626,10 @@ def pov_success_line(spec) -> str:
         if not name:
             continue
         bits.append(f"{name} {figure}" if has_figure(kpi) else name)
-    return ("Proof accepted when: " + ", ".join(bits)) if bits else ""
+    if not bits:
+        return ""
+    listed = bits[0] if len(bits) == 1 else ", ".join(bits[:-1]) + " and " + bits[-1]
+    return f"Proof accepted when {listed}."
 
 def architecture_model(spec, channel="partner_print"):
     """The pack's ONE architecture model, built from the spec by the function the deck

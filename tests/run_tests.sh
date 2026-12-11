@@ -974,7 +974,7 @@ pov = next(t for t in spec["packages"]["tiers"] if t.get("id") == "pov")
 w = pov.get("duration_weeks")
 weeks = (w.get("target") or w.get("max") or w.get("min")) if isinstance(w, dict) else w
 open(work + "/criteria-beside-length.md", "w", encoding="utf-8").write(
-    "PoV Jumpstart\nOne pilot site. Proof accepted when: visits matched right.\n%s weeks\n" % weeks)
+    "PoV Jumpstart\nOne pilot site. Proof accepted when visits matched right.\n%s weeks\n" % weeks)
 open(work + "/criteria-with-figure.md", "w", encoding="utf-8").write(
     "Visits matched right: 97% on the pilot site.\n")
 print("generated the criteria variant (PoV of %s weeks)" % weeks)
@@ -1593,6 +1593,79 @@ if not header or "—" in header[0] or " · " not in header[0]:
 print("\n".join(bad) or "no claim, no placeholder length, the header joined with a middle dot")
 sys.exit(1 if bad else 0)
 EOF
+  fi
+fi
+
+# The summary's tree holds about ten rows: the brief names what it leaves off, an area with
+# nothing left goes too, and a name that matches nothing stops the build. The PoV's criteria
+# read as one sentence after its scope, and a partner cut's notes say the prices are to be
+# defined rather than "no prices" (2026-12-10, the vehicle exception review summary).
+if [ -f "$WORK/pack/pack-spec.md" ] && "$PY" -c "import pptx" >/dev/null 2>&1; then
+  "$PY" - "$TOOLS" "$WORK/pack/pack-spec.md" "$WORK/tree" <<'PYTREE'
+import copy, os, sys
+sys.path.insert(0, sys.argv[1])
+import packspec
+spec = packspec.load(sys.argv[2])[0]
+work = sys.argv[3]
+os.makedirs(work, exist_ok=True)
+feature = copy.deepcopy(spec["capabilities"][0]["categories"][0]["features"][0])
+def area(name, cats):
+    return {"area": name, "customization_scope_area": spec["capabilities"][0].get("customization_scope_area", "-"),
+            "categories": [{"name": c, "features": [dict(feature, name=f"{c} feature")]} for c in cats]}
+spec["capabilities"] = [area("Seeing the site", ["Vehicles and plates", "Watch list"]),
+                        area("Safety alerts", ["Site safety"]),
+                        area("Visits and records", ["Site records", "Matching"])]
+spec["packages"].pop("capability_handling", None)
+spec["kpis"] += [{"name": n, "kind": "technical", "figure": "-", "direction": "up",
+                  "formula": f"{n} / checked", "source": "test"} for n in ("visits matched right", "alerts on time")]
+for tier in spec["packages"]["tiers"]:
+    tier["services_price"] = {"status": "tbd"}
+    tier["infra_price_monthly"] = {"status": "tbd"}
+spec.setdefault("exec_summary", {})["capabilities_left_off"] = "Watch list; Site safety"
+open(os.path.join(work, "trimmed.md"), "w", encoding="utf-8").write(packspec.dump(spec))
+spec["exec_summary"]["capabilities_left_off"] = "Watch lists"
+open(os.path.join(work, "typo.md"), "w", encoding="utf-8").write(packspec.dump(spec))
+spec["exec_summary"].pop("capabilities_left_off")
+spec["capabilities"] = [area(f"Area {i}", [f"Category {i}a", f"Category {i}b"]) for i in range(6)]
+open(os.path.join(work, "long.md"), "w", encoding="utf-8").write(packspec.dump(spec))
+PYTREE
+  if [ -f "$WORK/tree/trimmed.md" ]; then
+    run_case "the summary's tree leaves off what the brief names" 0 \
+      "$PY" - "$WORK/tree" "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" <<'EOF'
+import os, subprocess, sys
+from pptx import Presentation
+work = sys.argv[1]
+r = subprocess.run([sys.executable, sys.argv[2], os.path.join(work, "trimmed.md"), "--out",
+                    os.path.join(work, "out"), "--channel", "partner_print"], capture_output=True, text=True)
+pptx = [f for f in os.listdir(os.path.join(work, "out"))] if os.path.isdir(os.path.join(work, "out")) else []
+if r.returncode or not pptx:
+    sys.exit("no slide built: " + (r.stderr or r.stdout)[-400:])
+slide = Presentation(os.path.join(work, "out", pptx[0])).slides[0]
+texts = [sh.text_frame.text.strip() for sh in slide.shapes if sh.has_text_frame]
+notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
+bad = []
+for kept in ("Vehicles and plates", "Site records", "Matching", "Visits and records"):
+    if kept not in texts: bad.append(f"{kept!r} is missing")
+for gone in ("Watch list", "Site safety", "Safety alerts"):
+    if gone in texts: bad.append(f"{gone!r} is still in the tree")
+pov = [t for t in texts if "Proof accepted when" in t]
+if not pov or "when:" in pov[0] or not pov[0].endswith("visits matched right and alerts on time."):
+    bad.append(f"the criteria do not read as one sentence: {pov}")
+if not notes.startswith("Partner print cut: prices to be defined;"):
+    bad.append(f"the notes misname the cut or its prices: {notes[:90]!r}")
+print("\n".join(bad) or "two rows and an emptied area left off; criteria one sentence; notes name the partner cut")
+sys.exit(1 if bad else 0)
+EOF
+    run_case "a name the summary leaves off that matches nothing stops the build" 2 \
+      "$PY" "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" \
+        "$WORK/tree/typo.md" --out "$WORK/tree/typo"
+    expect "the unknown name" "'Watch lists'"
+    run_case "a tree above ten rows still builds" 0 \
+      "$PY" "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" \
+        "$WORK/tree/long.md" --out "$WORK/tree/long"
+    expect "a tree above ten rows" "12 rows, above the card's 10"
+  else
+    bad "could not write the tree variants"
   fi
 fi
 

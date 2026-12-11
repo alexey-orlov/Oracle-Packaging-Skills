@@ -772,7 +772,9 @@ class Spec:
         return [k for k in self.kpis() if self.kpi_kind(k) == "technical"]
 
     def pov_success_line(self) -> str:
-        """"Proof accepted when: …" — the technical criteria, where the brief has any."""
+        """"Proof accepted when … and …." — the technical criteria as one sentence, where
+        the brief has any. It follows the tier's scope sentence, so it is a sentence too:
+        no colon after "when", "and" before the last criterion, a full stop at the end."""
         bits = []
         for k in self.technical_kpis():
             name = str(k.get("name") or "").strip()
@@ -780,7 +782,10 @@ class Spec:
             if not name:
                 continue
             bits.append(f"{name} {figure}" if self.has_text(figure) else name)
-        return ("Proof accepted when: " + ", ".join(bits)) if bits else ""
+        if not bits:
+            return ""
+        listed = bits[0] if len(bits) == 1 else ", ".join(bits[:-1]) + " and " + bits[-1]
+        return f"Proof accepted when {listed}."
 
     def proof_word(self) -> str:
         """`Proven` only where a delivered result backs it (naming-and-clearance §3)."""

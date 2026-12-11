@@ -992,7 +992,8 @@ ONE_PAGER = Rec(F("eyebrow", "Eyebrow"), F("reframe", "Reframe"), F("sub", "Sub"
                 F("services_row_label", "Services row label"),
                 F("images", "Images", RECORD, rec=ONE_PAGER_IMAGES), F("source", "Source"))
 EXEC_SUMMARY = Rec(F("running_header", "Running header"), F("goal", "Goal"),
-                   F("closing_line", "Closing line"), F("source", "Source"))
+                   F("closing_line", "Closing line"),
+                   F("capabilities_left_off", "Capabilities left off"), F("source", "Source"))
 FEATURE_LIST = Rec(F("title", "Title"), F("intro_label", "Intro label"), F("intro", "Intro"),
                    F("source", "Source"))
 # What the owner wants built and who sees the printed documents, settled once in the spec run

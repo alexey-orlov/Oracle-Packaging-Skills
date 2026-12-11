@@ -79,6 +79,11 @@ FIGURELESS_CAVEAT = specfmt_module().FIGURELESS_CAVEAT
 NBSP = " "
 CHANNEL_WORDS = (("internal", "the internal cut"), ("partner_print", "partner print"),
                  ("customer_site", "the customer site"), ("demo", "the demo"))
+# What the notes call an external cut, by its channel.
+CHANNEL_CUTS = (("partner_print", "Partner print cut"), ("customer_site", "Customer site cut"),
+                ("demo", "Demo cut"))
+# The tree's rows, per the card: about ten, trimmed in the brief, never shrunk to fit more.
+TREE_ROWS = 10
 
 
 def tints(vendor: str, i: int):
@@ -368,13 +373,34 @@ def block_capabilities(s, spec: Spec, fit: FitLog):
     x, w = col
     sec_label(s, col, LABEL_Y_BOT, "CAPABILITIES")
     areas = spec.get("capabilities") or []
+    # The tree holds about ten rows. A brief whose feature list runs longer names, in
+    # `exec_summary.capabilities_left_off`, the categories (or whole areas) this slide
+    # leaves off; the feature list and the deck keep them. An area whose every category
+    # is left off goes with them. A name that matches nothing stops the build: a typo
+    # would otherwise leave the tree untrimmed without a word (2026-12-10).
+    left = [n.strip() for n in str(spec.get("exec_summary.capabilities_left_off") or "").split(";")
+            if n.strip()]
+    gone = {n.casefold() for n in left}
+    known = set()
     rows = []
     for a in areas:
-        cats = [str(c.get("name", "")) for c in (a.get("categories") or [])] or [""]
         name = str(a.get("area", ""))
+        all_cats = [str(c.get("name", "")) for c in (a.get("categories") or [])]
+        known.add(name.casefold())
+        known.update(c.casefold() for c in all_cats)
+        cats = [c for c in all_cats if c.casefold() not in gone]
+        if name.casefold() in gone or (all_cats and not cats):
+            continue
         letter = later_package(spec, name)
-        rows.append((f"{name} · {letter}" if letter else name, cats))
+        rows.append((f"{name} · {letter}" if letter else name, cats or [""]))
+    unknown = [n for n in left if n.casefold() not in known]
+    if unknown:
+        raise SpecError("exec_summary.capabilities_left_off names %s, which is no area or "
+                        "category of the brief's capabilities" % ", ".join(f"'{n}'" for n in unknown))
     total = sum(max(1, len(c)) for _, c in rows) or 1
+    if total > TREE_ROWS:
+        fit.note(f"capability tree: {total} rows, above the card's {TREE_ROWS}; name the "
+                 f"categories this slide leaves off in the brief's `Capabilities left off`")
     rh = min(0.20, PANEL_H_BOT / total)
     aw = 1.40
     y = PANEL_Y_BOT
@@ -492,10 +518,14 @@ def speaker_notes(prs, slide, spec: Spec, prices_shown: bool, fit: FitLog) -> st
                      f"The customer is not cleared to be named on any channel; it appears "
                      f"as \"{descriptor}\".")
     else:
-        prices = "tier prices included" if prices_shown else "no prices"
+        # The cut by its channel's own name, and the prices as the slide shows them: a tier
+        # with no price prints "Services price: to be defined", so "no prices" read as prices
+        # taken off a cut that keeps them (2026-12-10).
+        cut = dict(CHANNEL_CUTS).get(spec.channel, "External cut")
+        prices = "tier prices included" if prices_shown else "prices to be defined"
         here = ("as it is here" if spec.customer_name_allowed() and customer
                 else f"so here it appears as \"{descriptor}\"")
-        lines = [f"External cut: {prices}; the customer is named only where cleared, {here}."]
+        lines = [f"{cut}: {prices}; the customer is named only where cleared, {here}."]
     # Whom to ask about the pack, for this cut: the brief's contact for the channel.
     who = spec.get(f"contacts.{spec.channel}") or {}
     contact = ", ".join(str(who[k]).strip() for k in ("name", "title", "email")

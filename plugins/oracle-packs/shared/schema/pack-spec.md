@@ -684,7 +684,7 @@ A metric defined and measured per engagement but with no cleared headline number
 | `one_pager.cta` — `question`, `answer` | `Cta` | |
 | `one_pager.kpi_chips[]` — `label`, `direction` | `KPI chips` | |
 | `one_pager.images.hero`, `one_pager.source` | `Images` › `Hero`, `Source` | a picture, as the deck's |
-| `exec_summary.running_header`, `.goal`, `.closing_line`, `.source` | `### Executive summary`: `Running header`, `Goal`, `Closing line`, `Source` | |
+| `exec_summary.running_header`, `.goal`, `.closing_line`, `.capabilities_left_off`, `.source` | `### Executive summary`: `Running header`, `Goal`, `Closing line`, `Capabilities left off`, `Source` | `capabilities_left_off`: the categories (or whole areas) the summary's tree leaves off, separated by semicolons, so the tree holds about ten rows; the feature list and the deck keep them. A name that matches no area or category stops the build |
 | `feature_list.title`, `.intro_label`, `.intro`, `.source` | `### Feature list`: `Title`, `Intro label`, `Intro`, `Source` | |
 | `provenance.inputs[]` — `id`, `path`, `kind`, `read`, `note`, `supplies` | `### Provenance` › `Inputs`: `Id`, `Path`, `Kind`, `Read` (a date), `Note`, `Supplies` | where each raw input sits (the shared drive, the work folder's `sources/`); `kind`: `sow` · `deck` · `video` · `transcript` · `feature-list` · `call-note`; the ids are the source tokens every `Source` line uses |
 | `provenance.research_brief`, `.inventory`, `.research`, `.source` | `Research brief`, `Inventory`, `Research`, `Source` | relative to the pack's work folder, `$ORACLE_PACKS_OUT/<slug>/` (else `~/oracle-packs/<slug>/`); the spec lives in the repo, the files named here never enter it |
