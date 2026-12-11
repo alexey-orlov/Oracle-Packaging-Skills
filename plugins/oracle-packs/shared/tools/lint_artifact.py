@@ -413,6 +413,14 @@ class ArtifactLint:
                 flat = PL.norm_loose(phrase)
                 if not flat or flat in known or flat in wrong_spellings:
                     continue                      # a not_this spelling is already ART101
+                # "Oracle Intelligent Advisor and Customer Data Management" is two names
+                # joined by "and", the second in the catalog's short form, not one
+                # misspelt name: where what precedes the first "and" is a name the
+                # catalog accepts, the phrase ends there. A catalog name holding "and"
+                # ("OCI Identity and Access Management") is matched whole above.
+                head = re.split(r"\s+and\s+", phrase, maxsplit=1)[0]
+                if head != phrase and PL.norm_loose(head) in known:
+                    continue
                 tokens = {t for t in flat.split() if t not in STOP_TOKENS}
                 if not tokens:
                     continue

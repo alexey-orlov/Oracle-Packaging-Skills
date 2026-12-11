@@ -861,6 +861,25 @@ run_case "the catalog's own vendor spellings are clean" 0 \
   --channel partner_print --spec "$VALID" --catalog "$CAT"
 expect_absent "right spellings" ART101 ART103
 
+# A right name, "and", then another product's short form is two right names: the
+# Application management agents strip's "Oracle Intelligent Advisor and Customer Data
+# Management" came back as a misspelt Customer Data Management (2026-12-10). A wrong
+# name before the "and" is still caught.
+cat > "$WORK/vendor-and-short.md" <<'EOF'
+The agents read Oracle AI Data Platform and Fusion Field Service records.
+EOF
+cat > "$WORK/vendor-and-wrong.md" <<'EOF'
+The agents read Oracle Fusion Field Services and Dispatch records.
+EOF
+run_case "a right name and another's short form are clean" 0 \
+  "$PY" "$TOOLS/lint_artifact.py" "$WORK/vendor-and-short.md" \
+  --channel partner_print --spec "$VALID" --catalog "$CAT"
+expect_absent "name and short" ART101 ART103
+run_case "a wrong name before an and is still caught" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$WORK/vendor-and-wrong.md" \
+  --channel partner_print --spec "$VALID" --catalog "$CAT"
+expect "wrong name before and" "Fusion Field Services"
+
 # The retired family name is refused on EVERY channel, and Oracle's own catalog
 # product `OCI AI Accelerator Packs` is not it.
 cat > "$WORK/retired-header.md" <<'EOF'
