@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Turn the pack's architecture model into the mini-site's `SITE_DIAGRAMS` figure.
+"""Turn the pack's architecture model into the mini-site's picture of it.
+
+    python3 tools/diagram_to_site.py <repo>/packs/<slug>/pack-spec.md --strip
+
+`--strip` prints the entry's `technology.diagram` (JSON), the strip the site's product page
+draws since its round 22: the one-pager's composition at the site's word budgets. Without
+it the tool prints the retired `SITE_DIAGRAMS` figure, for a site older than round 22:
 
     python3 tools/diagram_to_site.py <repo>/packs/<slug>/pack-spec.md --slug <slug>
 
@@ -196,12 +202,130 @@ def figure(model: dict, slug: str, warnings: list) -> str:
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------------------
+# The strip: the mini-site's picture since its round 22
+# ---------------------------------------------------------------------------
+# The site retired `SITE_DIAGRAMS` in its round 22: a product's Technology tab draws
+# `products[].technology.diagram` as HTML, the one-pager's composition at the site's own
+# word budgets (the site's check-grammar.js holds them). `--strip` prints that object.
+# Where the one-pager's words do not fit a budget, the same words are shortened by one
+# rule per slot, in order, and a note says which slot was shortened: the names stay the
+# model's, character for character.
+STRIP_BUDGET = {"source": 14, "destination": 12, "pipe": 10, "node": 8}
+MAX_STRIP_DESTINATIONS = 2
+
+
+def _words(text) -> int:
+    return len(str(text or "").split())
+
+
+def _names(items) -> str:
+    names = [i["name"] for i in items]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _first(data) -> str:
+    """The first item of a data list: "tasks, tests, defects" -> "tasks"."""
+    return str(data or "").split(",")[0].strip()
+
+
+def _fit(candidates, budget: int, where: str, warnings: list):
+    """The first candidate inside the budget; the shortest, with a note, when none is."""
+    texts = [c for c in candidates if c]
+    if not texts:
+        return None
+    for i, text in enumerate(texts):
+        if _words(text) <= budget:
+            if i:
+                warnings.append(f"{where}: the one-pager's words are over the site's {budget}; "
+                                f"shortened to \"{text}\"")
+            return text
+    shortest = min(texts, key=_words)
+    warnings.append(f"{where} is {_words(shortest)} words at its shortest, over the site's "
+                    f"{budget}: shorten the model's words for it")
+    return shortest
+
+
+def strip(model: dict, warnings: list) -> dict:
+    """`technology.diagram` for the site: the one-pager's composition, the site's budgets."""
+    sources = model.get("sources") or []
+    dests = model.get("destinations") or []
+    if not sources or not dests or not model.get("app") or not model.get("engine"):
+        raise SystemExit(f"{PROG}: the model has no source, destination, app or engine to draw")
+    first, others = sources[0], sources[1:]
+
+    def named(item):
+        return f"{item['name']}: {item['data']}" if item.get("data") else item["name"]
+
+    # The source box: the first source, the others on its line (the one-pager's rule).
+    note = None
+    if others:
+        note = _fit(["with " + "; ".join(named(s) for s in others),
+                     "with " + _names(others),
+                     _names(others)],
+                    STRIP_BUDGET["source"], "the source box's line", warnings)
+
+    # Destinations: each system that only receives gets a box; a write-back rides the
+    # pipe back into the source box, so a pack that writes back may draw none.
+    writebacks = [d for d in dests if d.get("writeback")]
+    only_receive = [d for d in dests if not d.get("writeback")]
+    primary = next((d for d in writebacks if d["name"] == first["name"]),
+                   writebacks[0] if writebacks else dests[0])
+    piped = None if writebacks else primary
+    ordered = [d for d in only_receive if d is not piped] + ([piped] if piped in only_receive else [])
+    if len(ordered) > MAX_STRIP_DESTINATIONS:
+        warnings.append(f"the site draws {MAX_STRIP_DESTINATIONS} destination boxes and the pack has "
+                        f"{len(ordered)}: " + ", ".join(d["name"] for d in ordered[MAX_STRIP_DESTINATIONS:])
+                        + " left off; shorten the pack's outputs")
+    destinations = []
+    for d in ordered[:MAX_STRIP_DESTINATIONS]:
+        dn = None if d is piped else _fit([d.get("data"), _first(d.get("data"))],
+                                          STRIP_BUDGET["destination"], f"the {d['name']} box's line", warnings)
+        destinations.append({"name": d["name"], "note": dn})
+
+    # The pipes: in, the first source's data; out, every write-back, the primary first,
+    # then in the order the source box names them (the one-pager's return label).
+    order = {s["name"]: i for i, s in enumerate(sources)}
+    back = [primary] + sorted((d for d in writebacks if d is not primary),
+                              key=lambda d: order.get(d["name"], len(order)))
+    with_data = [d for d in back if d.get("data")]
+    from_platform = _fit(["; ".join(named(d) for d in back),
+                          ", ".join(d["data"] for d in with_data),
+                          ", ".join(_first(d["data"]) for d in with_data),
+                          _first(primary.get("data")) or primary["name"]],
+                         STRIP_BUDGET["pipe"], "the pipe out of the platform", warnings)
+    to_platform = _fit([first.get("data"), _first(first.get("data")) or first["name"]],
+                       STRIP_BUDGET["pipe"], "the pipe into the platform", warnings)
+
+    app, engine, platform = model["app"], model["engine"], model.get("platform") or {}
+    services = ", ".join(platform.get("services") or [])
+    out = {
+        "source": {"name": first["name"], "note": note},
+        "destinations": destinations,
+        "toPlatform": to_platform,
+        "fromPlatform": from_platform,
+        "platform": {"label": platform.get("label") or "", "services": services or None},
+        "app": {"name": app["name"],
+                "note": _fit([app.get("line")], STRIP_BUDGET["node"], "the app's line", warnings)},
+        "engine": {"name": engine["name"],
+                   "note": _fit([engine.get("line")], STRIP_BUDGET["node"], "the engine's line", warnings)},
+    }
+    # An engine the pack does not host stands under the platform box, never inside it
+    # (architecture-diagram.md); the site draws it there from this flag.
+    if engine.get("outside"):
+        out["engine"]["outside"] = True
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog=PROG, description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("model", help="packs/<slug>/pack-spec.md (or a model file from build_diagram.py --out)")
     ap.add_argument("--slug", default=None,
                     help="the site's product slug (default: the model's own `slug`)")
+    ap.add_argument("--strip", action="store_true",
+                    help="print the entry's technology.diagram (JSON), the site's picture since its "
+                         "round 22, instead of the retired SITE_DIAGRAMS figure")
     args = ap.parse_args(argv)
 
     import build_diagram
@@ -217,7 +341,8 @@ def main(argv=None) -> int:
     warnings: list[str] = []
     slug = args.slug or model.get("slug") or "pack"
     try:
-        print(figure(model, slug, warnings))
+        print(json.dumps(strip(model, warnings), indent=2, ensure_ascii=False) if args.strip
+              else figure(model, slug, warnings))
     except SystemExit as err:
         sys.stderr.write(f"{err}\n")
         return 1

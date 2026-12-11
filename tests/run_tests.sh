@@ -1372,6 +1372,33 @@ if not box:
 if "obox engine" in box.group(1):
     sys.exit("the engine is still inside the platform box")
 print("ok")' "$EOUT/op/workforce-optimization-one-pager-partner_print.html"
+      # The site's strip since its round 22 (technology.diagram): the same composition at
+      # the site's budgets, the customer's engine marked outside, every other one inside.
+      run_case "the site's strip keeps its budgets and marks only that engine outside" 0 \
+        "$PY" -c 'import json, subprocess, sys
+def strip(spec):
+    out = subprocess.run([sys.executable, sys.argv[1], spec, "--strip"], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit(out.stderr)
+    return json.loads(out.stdout)
+words = lambda s: len(str(s or "").split())
+inside, outside = strip(sys.argv[2]), strip(sys.argv[3])
+if "outside" in inside["engine"]:
+    sys.exit("an engine the pack hosts is marked outside")
+if outside["engine"].get("outside") is not True:
+    sys.exit("the engine the customer brings is not marked outside")
+for d in (inside, outside):
+    for key, cap in (("toPlatform", 10), ("fromPlatform", 10)):
+        if words(d[key]) > cap:
+            sys.exit("%s is %d words" % (key, words(d[key])))
+    if words(d["source"].get("note")) > 14:
+        sys.exit("the source box line is over 14 words")
+    for box in ("app", "engine"):
+        if words(d[box].get("note")) > 8:
+            sys.exit("the %s line is over 8 words" % box)
+    if len(d["destinations"]) > 2 or not d["platform"]["label"].startswith("Oracle"):
+        sys.exit("more than two destination boxes, or a platform that is not Oracle")
+print("ok")' "$PLUGIN/skills/listing/tools/diagram_to_site.py" "$WORK/pack/pack-spec.md" "$EOUT/pack-spec.md"
       run_case "the subline takes an before a vowel" 0 \
         "$PY" -c 'import sys
 sys.path.insert(0, sys.argv[1])
