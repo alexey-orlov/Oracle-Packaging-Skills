@@ -664,7 +664,11 @@ def _inline_name(name, prose_words):
     case: a common noun then reads as one, while a product name, which the brief always
     capitalizes, keeps its capital (2026-12-10: "with Tills, site controllers …")."""
     first = re.match(r"[A-Za-z]+", name or "")
-    if first and first.group(0)[1:].islower() and first.group(0).lower() in prose_words:
+    words = re.findall(r"[A-Za-z]+", name or "")
+    # A Title Case name is a proper name whatever its first word: "Customer Data
+    # Management" keeps its capital though the brief writes "customer" (2026-12-10).
+    proper = any(w[:1].isupper() for w in words[1:])
+    if first and first.group(0)[1:].islower() and first.group(0).lower() in prose_words and not proper:
         return name[0].lower() + name[1:]
     return name
 

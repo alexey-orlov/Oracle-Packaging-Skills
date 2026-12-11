@@ -407,6 +407,17 @@ class Consistency:
                 state = DIFFERS
         return state
 
+    def is_tier_length(self, token):
+        """A package's own length in weeks ("6 weeks"): the proof of value's acceptance
+        criteria ride its tier's scope, right beside that length, which is the package's
+        and not a metric's figure (2026-12-10: four criteria with no figure failed as
+        "printed with 6 weeks" on an executive summary). Any other figure still counts."""
+        m = re.match(r"[~≈<>]?\s?(\d+(?:[.,]\d+)?)\s*weeks?\b", token.strip(), re.IGNORECASE)
+        if not m:
+            return False
+        value = float(m.group(1).replace(",", "."))
+        return any(t["lo"] is not None and t["lo"] <= value <= t["hi"] for t in self.tiers)
+
     def check_kpis(self, doc):
         state = ABSENT
         flat = PL.norm_loose(doc.text)
@@ -421,7 +432,8 @@ class Consistency:
                 continue
             ctx = PL.context(doc.text, m.start(), m.end(), 200)
             want = PL.norm_loose(kpi["figure"])
-            seen = [PL.norm_ws(f.group(0)) for f in FIGURE.finditer(ctx)]
+            seen = [PL.norm_ws(f.group(0)) for f in FIGURE.finditer(ctx)
+                    if not self.is_tier_length(f.group(0))]
             if want and want in PL.norm_loose(ctx):
                 if state != DIFFERS:
                     state = PRESENT

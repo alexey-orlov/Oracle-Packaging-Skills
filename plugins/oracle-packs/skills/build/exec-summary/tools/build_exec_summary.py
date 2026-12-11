@@ -211,7 +211,13 @@ def block_proof(s, spec: Spec, fit: FitLog):
     # value at <Customer>" is the same attribution twice (the DHL slide, 2026-09-23).
     # Only a header that cannot name the customer keeps the attribution line.
     top = PANEL_Y_TOP + 0.12
-    if not named:
+    # With no figure yet there is nothing to attribute: the fallback line "proof of value
+    # at <customer>" then claimed a proof of value that never ran (2026-12-10, a pack built
+    # from a demo on scripted data). The footnote's divergence line says where the case
+    # comes from; an attribution the brief writes itself still prints.
+    explicit = any((k.get("attribution") or {}).get("otherwise")
+                   or (k.get("attribution") or {}).get("named_when_allowed") for k in sales)
+    if not named and (elsewhere or explicit or any(spec.has_figure(k) for k in sales)):
         attribution = f"Figures from {said}." if elsewhere else spec.kpi_attribution()
         textbox(s, x + 0.20, PANEL_Y_TOP + 0.10, w - 0.40, 0.24,
                 [{"t": attribution, "sz": 8, "color": C["muted"]}])
@@ -323,6 +329,8 @@ def block_packages(s, spec: Spec, fit: FitLog) -> tuple[bool, bool]:
             absent_line(s, fit, px, y + 0.09, price_w, "Services price: to be defined",
                         f"tier {i+1} price")
         duration = fmt_duration(t, tbd="")
+        if duration.strip().rstrip(".").casefold() == "to be defined":
+            duration = ""         # a label that only says it is not set is the grey absent line, not a length
         if duration and specfmt_module().duration_is_indicative(t):
             duration += "*"       # an indicative length carries the price's mark, as on the deck
             star = True
@@ -510,7 +518,7 @@ def build_slide(prs, layout, spec: Spec, fit: FitLog, title: str | None):
                   "'%s' lockup — rewritten to '%s'." % (m.group(0), HEADER_BRAND),
                   file=sys.stderr)
     else:
-        header = f"{HEADER_BRAND} — {spec.name()}"
+        header = f"{HEADER_BRAND} · {spec.name()}"   # the house separator; no em-dash in printed copy
     s = new_slide(prs, layout, title=title or spec.name(), header=header,
               title_pt=28, title_min_pt=16, title_box=TITLE_BOX)
     copy_slide_number(s, layout)

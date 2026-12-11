@@ -952,6 +952,40 @@ run_case "the engagement's length printed against a tier still fails" 1 \
   "$PY" "$TOOLS/check_consistency.py" "$WEEKS_SPEC" "$WORK/weeks-engagement-on-a-tier.md"
 expect "the engagement's length on a tier" CON003 "10 weeks"
 
+# CON005 reads a figure near a metric's name as that metric's figure. The proof of
+# value's acceptance criteria ride its tier's scope, beside the tier's own length: the
+# vehicle exception review summary failed four criteria with no figure as "printed with
+# 6 weeks" (2026-12-10). A package's length is not a metric's figure; an invented figure
+# beside a criterion still fails.
+"$PY" - "$VALID" "$WORK" "$TOOLS" <<'PYCRIT'
+import sys
+src, work = sys.argv[1], sys.argv[2]
+sys.path.insert(0, sys.argv[3])
+import packspec
+spec = packspec.load(src)[0]
+spec["kpis"].append({"name": "visits matched right", "kind": "technical", "figure": "-",
+                     "direction": "up", "formula": "Visits matched right / visits checked",
+                     "source": "test"})
+problems = packspec.roundtrip_problems(spec)
+if problems:
+    sys.exit(problems[0])
+open(work + "/pack-spec.criteria.md", "w", encoding="utf-8").write(packspec.dump(spec))
+pov = next(t for t in spec["packages"]["tiers"] if t.get("id") == "pov")
+w = pov.get("duration_weeks")
+weeks = (w.get("target") or w.get("max") or w.get("min")) if isinstance(w, dict) else w
+open(work + "/criteria-beside-length.md", "w", encoding="utf-8").write(
+    "PoV Jumpstart\nOne pilot site. Proof accepted when: visits matched right.\n%s weeks\n" % weeks)
+open(work + "/criteria-with-figure.md", "w", encoding="utf-8").write(
+    "Visits matched right: 97% on the pilot site.\n")
+print("generated the criteria variant (PoV of %s weeks)" % weeks)
+PYCRIT
+run_case "a criterion beside its package's length passes" 0 \
+  "$PY" "$TOOLS/check_consistency.py" "$WORK/pack-spec.criteria.md" "$WORK/criteria-beside-length.md"
+expect_absent "a criterion beside its package's length" CON005
+run_case "an invented figure beside a criterion still fails" 1 \
+  "$PY" "$TOOLS/check_consistency.py" "$WORK/pack-spec.criteria.md" "$WORK/criteria-with-figure.md"
+expect "an invented figure beside a criterion" CON005 "97%"
+
 # ------------------------------------------------- the architecture model and its three renderers
 # One model, three pictures. The fixture's model must build clean; the deck slide, the
 # one-pager's strip and the generated site figure must all draw it; and a model with one
@@ -1473,6 +1507,39 @@ twice = [c for c in chips if c in tiles]
 print(f"named twice: {twice}" if twice else f"{len(tiles)} tile(s), {len(chips)} chip(s), none named twice")
 sys.exit(0 if tiles and not twice else 1)
 EOF
+    # the executive summary from the same figure-less brief: with no figure there is no
+    # "proof of value at …" line claiming a proof that never ran, a "To be defined" length
+    # is the grey absent line, and the default header carries no em-dash (2026-12-10)
+    run_case "a figure-less summary claims no proof of value and sets no placeholder as a length" 0 \
+      "$PY" - "$TOOLS" "$WORK/figureless" "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" <<'EOF'
+import os, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import packspec
+from pptx import Presentation
+work = sys.argv[2]
+spec, _ = packspec.load(os.path.join(work, "pack-spec.md"))
+spec["packages"]["tiers"][1]["duration_label"] = "To be defined"
+(spec.get("exec_summary") or {}).pop("running_header", None)
+variant = os.path.join(work, "es")
+os.makedirs(variant, exist_ok=True)
+open(os.path.join(variant, "pack-spec.md"), "w", encoding="utf-8").write(packspec.dump(spec))
+r = subprocess.run([sys.executable, sys.argv[3], os.path.join(variant, "pack-spec.md"), "--out", variant],
+                   capture_output=True, text=True)
+pptx = [f for f in os.listdir(variant) if f.endswith(".pptx")]
+if not pptx:
+    sys.exit("no slide built: " + r.stderr[-400:])
+slide = Presentation(os.path.join(variant, pptx[0])).slides[0]
+texts = [sh.text_frame.text.strip() for sh in slide.shapes if sh.has_text_frame]
+bad = []
+if any("proof of value at" in t.lower() for t in texts): bad.append("a proof of value is claimed")
+if "Duration: to be defined" not in texts: bad.append("no grey absent line for the length")
+if "To be defined" in texts: bad.append("the placeholder is set as a length")
+header = [t for t in texts if t.startswith("Oracle AI & Data Solutions")]
+if not header or "—" in header[0] or " · " not in header[0]:
+    bad.append("the default header is not joined with the house separator: %r" % header)
+print("\n".join(bad) or "no claim, no placeholder length, the header joined with a middle dot")
+sys.exit(1 if bad else 0)
+EOF
   fi
 fi
 
@@ -1492,6 +1559,11 @@ if op._inline_name("Oracle Fusion Cloud SCM", words) != "Oracle Fusion Cloud SCM
     bad.append("a product name lost its capital")
 if op._inline_name("OCI Object Storage", words) != "OCI Object Storage":
     bad.append("an acronym changed")
+customer = op._prose_words({"problem": "Every customer record is checked by the customer team."})
+if op._inline_name("Customer Data Management", customer) != "Customer Data Management":
+    bad.append("a Title Case product name lost its capital")
+if op._inline_name("Customer records", customer) != "customer records":
+    bad.append("a common noun led by a prose word kept its capital")
 print("\n".join(bad) or "each name keeps the case the brief writes it in")
 sys.exit(1 if bad else 0)'
 # ... and the diagram check accepts that lower-case letter after "with" or "; " only
