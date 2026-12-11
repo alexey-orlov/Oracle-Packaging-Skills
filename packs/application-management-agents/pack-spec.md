@@ -41,7 +41,7 @@ Engineers review and approve instead of searching: agents in their existing AI t
   - **AI that can't see the apps:** engineers paste chat answers into code, because the AI tool has no access to the apps.
   - **The same failures return:** a fix closes the ticket, not the cause behind it.
 - **Problem points:**
-  - **Rework after release:** vague requests come back after release.
+  - **Rework after release:** vague requests are built as written.
   - **AI that can't see the apps:** chat answers pasted into code by hand.
   - **The same failures return:** fixes close tickets, not causes.
 - **Outcome chips:** Time to resolve ↓; Rework ↓; Changes delivered ↑
@@ -264,7 +264,7 @@ Heads of customer applications whose one team runs and changes them.
 | Oracle B2C Service | the customer-service app | service records | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
 | Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
 | Customer Data Management | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### 1. Take in the work
@@ -384,7 +384,7 @@ Heads of customer applications whose one team runs and changes them.
 | Oracle B2C Service | the customer-service app | service records | records exported from a test site, personal data masked, in the proof of value; read-only API connector, test site then production, in the Integration package; business rules only where the API exposes them |
 | Oracle Integration | the integration platform joining the apps | runs and their errors | exported error reports in the proof of value; read by API in the Integration package |
 | Oracle CPQ | where the company quotes configured products; optional | quotes, pricing rules | quote and rule exports in the proof of value; read-only API connector in the Integration package |
-| Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
+| Oracle Intelligent Advisor | where eligibility rules live; optional | decisions, rule files | decision exports and rule project files in the proof of value; decisions through the decision service and rule project files exported by the team in the Integration package |
 | Customer Data Management | the master record of each customer; optional | customer records | masked record exports in the proof of value; read-only API connector in the Integration package |
 
 ### Stack, top to bottom
@@ -462,7 +462,7 @@ Heads of customer applications whose one team runs and changes them.
 - **Figure:** -
 - **Direction:** down
 - **Label:** Changes reopened after release
-- **One-pager label:** Changes reopened after release
+- **One-pager label:** Rework after release
 - **Chip:** Rework ↓
 - **Note:** The proposal's 'rework'. The 30-day window is ours, agreed with each customer at the start of the proof.
 - **Source:** proposal-deck slides 2, 15; user:2026-12-10
@@ -492,7 +492,7 @@ Heads of customer applications whose one team runs and changes them.
 - **Note:** Moves first and predicts changes delivered per month; prints only as a second line beneath it.
 - **Source:** proposal-deck slide 2; user:2026-12-10
 
-### diagnoses accepted
+### diagnoses confirmed
 
 - **Kind:** technical
 - **Formula:** Agent diagnoses the engineers accept as correct ÷ diagnoses reviewed, on the agreed cases
@@ -639,7 +639,7 @@ Heads of customer applications whose one team runs and changes them.
 ### Why it sells for the partner
 
 - **Oracle Integration at the centre:** every connector runs through the company's own Oracle Integration
-- **The Oracle apps stay:** the team gets more out of Oracle B2C Service and its other Oracle apps instead of looking elsewhere
+- **The Oracle apps stay:** the team gets more out of Oracle B2C Service and its other Oracle apps instead of replacing them
 - **A route for AI Agent Studio:** companies on Fusion apps can run the agents in Oracle AI Agent Studio for Fusion Applications
 - **A contained start:** exported data only during the proof of value
 
@@ -658,6 +658,7 @@ Heads of customer applications whose one team runs and changes them.
 - **Source:** proposal-deck; proposal-video; concept-app; owner-note; user:2026-12-10
 - **Proof headline:** Illustrative case: a stuck request traced across the apps and fixed on approval
 - **Vertical case:** Case: the team that runs a company's customer-service and sales apps
+- **Proof story, anonymized:** Illustrative case on simulated data: an engineer asks why a customer's service request is stuck. The agents trace it across the apps, state the cause with a source for each claim, and draft the fix and its test for the engineer to approve.
 
 ## Open questions
 
@@ -776,6 +777,13 @@ Heads of customer applications whose one team runs and changes them.
 - **Seller lead:** Why it sells for Oracle account teams.
 - **Layers subtitle:** How Application management agents is layered: from Oracle infrastructure up to the agents.
 - **Architecture subtitle:** The architecture from the Integration package; the proof of value runs on exports
+
+### One-pager
+
+- **Sub:** short
+- **Sell heading:** Why it sells for Oracle account teams
+- **Cta:**
+  - **Question:** Ready to test the fit in one of your accounts?
 
 ### Provenance
 
