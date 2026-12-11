@@ -238,11 +238,11 @@ Heads of customer applications whose one team runs and changes them.
 | Approval | Every change waits for a named person's approval | partial | pov | (none) |  |  | concept-app; proposal-deck slide 13 |
 | Approval | Approval routed by role, never to the requester | roadmap | integration | (none) |  |  | research-brief: What happens when things go wrong; user:2026-12-10 |
 | Approval | Record merges only as data-steward requests | roadmap | integration | (none) |  | oracle-fusion-customer-data-management | research-brief: What happens when things go wrong; user:2026-12-10 |
-| Data protection and record | Personal data masked before the AI tool | partial | pov | (none) | Free text masked in the proof of value; test sites masked from Integration. |  | concept-app; proposal-deck slide 13; research-brief: What happens when things go wrong; note shortened for the feature list's footnote |
-| Data protection and record | Every step logged against person and ticket | partial | pov | (none) |  |  | concept-app; proposal-video; proposal-deck slide 13 |
-| Data protection and record | Test sites first, read-only first, through Oracle Integration | roadmap | integration | (none) |  | oracle-integration | proposal-deck slides 5, 11, 13; concept-app |
+| Data protection and audit log | Personal data masked before the AI tool | partial | pov | (none) | Free text masked in the proof of value; test sites masked from Integration. |  | concept-app; proposal-deck slide 13; research-brief: What happens when things go wrong; note shortened for the feature list's footnote |
+| Data protection and audit log | Every step logged against person and ticket | partial | pov | (none) |  |  | concept-app; proposal-video; proposal-deck slide 13 |
+| Data protection and audit log | Test sites first, read-only first, through Oracle Integration | roadmap | integration | (none) |  | oracle-integration | proposal-deck slides 5, 11, 13; concept-app |
 
-### Agent tools and adoption
+### Agent setup and adoption
 
 - **Stage:** Adopt
 - **Customization in this area:**
@@ -251,7 +251,7 @@ Heads of customer applications whose one team runs and changes them.
 
 | Category | Feature | Status | From tier | Customization | Specificity | Source |
 |---|---|---|---|---|---|---|
-| Agent tools | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool: Microsoft Copilot, OpenAI Codex or Oracle AI Agent Studio for Fusion Applications | engine | proposal-deck slides 5, 8, 12, 15 |
+| Agent setup | Agents and instructions in the team's AI tool | roadmap | pov | Packaging the agents for the chosen AI tool: Microsoft Copilot, OpenAI Codex or Oracle AI Agent Studio for Fusion Applications | engine | proposal-deck slides 5, 8, 12, 15 |
 | Adoption | Baseline, training, measurement on own tickets | roadmap | pov | The team's baseline and its champion | customer | proposal-deck slides 14, 15 |
 
 ## Workflow
@@ -492,32 +492,32 @@ Heads of customer applications whose one team runs and changes them.
 - **Note:** Moves first and predicts changes delivered per month; prints only as a second line beneath it.
 - **Source:** proposal-deck slide 2; user:2026-12-10
 
-### diagnoses confirmed
+### engineers confirm the diagnoses
 
 - **Kind:** technical
 - **Formula:** Agent diagnoses the engineers accept as correct ÷ diagnoses reviewed, on the agreed cases
 - **Figure:** -
 - **Direction:** up
 - **Note:** Proof acceptance only.
-- **Source:** user:2026-12-10
+- **Source:** user:2026-12-10; agent-pick:2026-12-10 (worded as a clause, so the PoV line reads as one sentence: 'Proof accepted when a, b and c.')
 
-### build tasks used as written
+### build tasks need no rewrite
 
 - **Kind:** technical
 - **Formula:** Drafted build tasks the product owner accepts with no rewrite of their acceptance criteria ÷ build tasks drafted, on the agreed requests
 - **Figure:** -
 - **Direction:** up
 - **Note:** Proof acceptance only.
-- **Source:** user:2026-12-10
+- **Source:** user:2026-12-10; agent-pick:2026-12-10 (worded as a clause, so the PoV line reads as one sentence)
 
-### no unapproved change
+### nothing skips approval
 
 - **Kind:** technical
 - **Formula:** Changes applied without a recorded, named approval; must be zero
 - **Figure:** -
 - **Direction:** down
 - **Note:** Proof acceptance only.
-- **Source:** proposal-deck slide 13; user:2026-12-10
+- **Source:** proposal-deck slide 13; user:2026-12-10; agent-pick:2026-12-10 (worded as a clause, so the PoV line reads as one sentence)
 
 ## Packages
 
@@ -531,7 +531,7 @@ Heads of customer applications whose one team runs and changes them.
 ### PoV Jumpstart · S
 
 - **Id:** pov
-- **Scope:** The team's past tickets, replayed.
+- **Scope:** Tested on past tickets.
 - **Duration label:** 5 weeks
 - **Duration note:** Indicative length for a pack with no delivered project; confirmed at scoping.
 - **What you get:**
@@ -563,7 +563,7 @@ Heads of customer applications whose one team runs and changes them.
   - Detecting instructions planted in ticket or form text: writes stay behind approval
   - The quarterly Oracle update check; starting on a failure alert
   - Agents for business users; logging tickets and first routing to the team
-- **Source:** user:2026-12-10 (length, fee, retries, merges); proposal-deck slides 13, 15; research-brief: What happens when things go wrong
+- **Source:** user:2026-12-10 (length, fee, retries, merges); proposal-deck slides 13, 15; research-brief: What happens when things go wrong; agent-pick:2026-12-10 (scope lines reworded to read cold, after the summary's editorial pass)
 - **Duration:** 5–5 weeks (target 5, status indicative)
 - **Services price:** €60K · indicative · Indicative, confirmed at scoping.
 - **Infrastructure price per month:** to be defined · None expected: the proof runs in the customer's own test environment and AI tool.
@@ -571,7 +571,7 @@ Heads of customer applications whose one team runs and changes them.
 ### Integration · M
 
 - **Id:** integration
-- **Scope:** Read-only connectors to the apps through Oracle Integration, test sites first; approved changes one action at a time.
+- **Scope:** Read-only connectors to the apps through Oracle Integration, test sites first; approved changes written back one at a time.
 - **Duration note:** About 3–5 months, the practice's standard; confirmed after the proof of value.
 - **What you get:**
   - Read-only connectors to the team's apps and work board (Azure DevOps or Jira), test sites first, then production, through Oracle Integration
@@ -596,7 +596,7 @@ Heads of customer applications whose one team runs and changes them.
   - The quarterly Oracle update check; starting on a failure alert
   - Detecting instructions planted in ticket or form text
   - Agents for business users; logging tickets and first routing to the team
-- **Source:** user:2026-12-10; research-brief: What happens when things go wrong; research-brief: What is specific to the customer; duration: the mini-site's shared delivery tiers, as in packs plan-vs-actual-investigation and project-history-insights
+- **Source:** user:2026-12-10; research-brief: What happens when things go wrong; research-brief: What is specific to the customer; duration: the mini-site's shared delivery tiers, as in packs plan-vs-actual-investigation and project-history-insights; agent-pick:2026-12-10 (scope lines reworded to read cold, after the summary's editorial pass)
 - **Duration:** 13–22 weeks (status indicative)
 - **Services price:** to be defined · Priced after the proof of value.
 - **Infrastructure price per month:** to be defined · To be confirmed after the proof of value.
@@ -604,7 +604,7 @@ Heads of customer applications whose one team runs and changes them.
 ### Scaling · L
 
 - **Id:** scaling
-- **Scope:** More teams and apps; Oracle's quarterly updates checked; investigations started by a failure alert.
+- **Scope:** More teams and apps; each quarterly Oracle update checked on the test site; investigations started by a failure alert.
 - **Duration note:** About 3–12 months, the practice's standard; confirmed after the proof of value.
 - **What you get:**
   - More teams and apps on the same connectors and agent instructions
@@ -621,7 +621,7 @@ Heads of customer applications whose one team runs and changes them.
   - One-click merges of customer records
   - Detecting instructions planted in ticket or form text
   - Agents for business users; logging tickets and first routing to the team
-- **Source:** user:2026-12-10; research-brief: What the other vendors ship; duration: the mini-site's shared delivery tiers, as in packs plan-vs-actual-investigation and project-history-insights
+- **Source:** user:2026-12-10; research-brief: What the other vendors ship; duration: the mini-site's shared delivery tiers, as in packs plan-vs-actual-investigation and project-history-insights; agent-pick:2026-12-10 (scope lines reworded to read cold, after the summary's editorial pass)
 - **Duration:** 13–52 weeks (status indicative)
 - **Services price:** to be defined · Priced after the proof of value.
 - **Infrastructure price per month:** to be defined · To be confirmed after the proof of value.
@@ -634,7 +634,7 @@ Heads of customer applications whose one team runs and changes them.
 | Investigation | Investigation | Cause, evidence and past cases on the team's own recent cases | The same on live reads of the apps | Investigations started by a failure alert | included | included | advanced |
 | Change drafting | Change drafting | Fixes, build tasks and test cases drafted; retries of failed runs recommended only | Custom code and business-rule changes drafted too | The quarterly Oracle update checked on the test site | partial | included | advanced |
 | Approvals and guardrails | Approvals and guardrails | A named approval per draft, personal data masked, a log of each step | Approval routed by role, retries checked so no record is sent twice, customer-record merges sent to the data steward, a log of every step | The same approval rules for every team | partial | included | advanced |
-| Agent tools and adoption | Agent tools and adoption | The team's own AI tool; baseline, training and measurement | Agent instructions and connectors handed to the team's champion | More teams, each against its own baseline | included | included | advanced |
+| Agent setup and adoption | Agent setup and adoption | The team's own AI tool; baseline, training and measurement | Agent instructions and connectors handed to the team's champion | More teams, each against its own baseline | included | included | advanced |
 
 ### Why it sells for the partner
 
@@ -784,6 +784,11 @@ Heads of customer applications whose one team runs and changes them.
 - **Sell heading:** Why it sells for Oracle account teams
 - **Cta:**
   - **Question:** Ready to test the fit in one of your accounts?
+
+### Executive summary
+
+- **Capabilities left off:** Work board
+- **Source:** agent-pick:2026-12-10 (owner delegated quality calls; the work board is the one non-Oracle connector on an Oracle slide, and every area keeps two rows)
 
 ### Provenance
 
