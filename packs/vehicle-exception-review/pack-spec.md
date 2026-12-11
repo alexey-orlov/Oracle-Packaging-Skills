@@ -35,7 +35,7 @@ Managers of fuel stations, charging hubs, car washes and truck yards can't check
 
 ### Solution
 
-Staff now review one short list of the unmatched visits, each with its camera frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
+Staff review one short list of the unmatched visits, each with its camera frames, and settle each before anyone is charged, so less revenue is written off and disputes close on evidence.
 
 - **Problem points:**
   - **Drive-offs:** a car leaves the pump or charger without paying
@@ -221,8 +221,8 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 
 | Category | Feature | Status | From tier | Customization | Specificity | Note | Source |
 |---|---|---|---|---|---|---|---|
-| Sessions and records | Tie each vehicle to its service session | roadmap | pov | Reusable; a zone per pump, charger, bay or gate | (none) |  | console-demo; .scratch/research/specificity.md (B1) |
-| Sessions and records | Take in sessions, payments, cards and appointments | roadmap | pov | Built per engagement: a connector per site controller, till or yard system | (none) | File exports in the proof of value; live connectors in the Integration package. | .scratch/research/specificity.md (B2, B3) |
+| Site records | Tie each vehicle to its service session | roadmap | pov | Reusable; a zone per pump, charger, bay or gate | (none) |  | console-demo; .scratch/research/specificity.md (B1) |
+| Site records | Take in sessions, payments, cards and appointments | roadmap | pov | Built per engagement: a connector per site controller, till or yard system | (none) | File exports in the proof of value; live connectors in the Integration package. | .scratch/research/specificity.md (B2, B3) |
 | Matching | Match each visit to its payment or record | roadmap | pov | Built per engagement: the matching rules per site | use_case |  | console-demo; explainer-video; .scratch/research/specificity.md (B4, B5, B6) |
 | Matching | Know each session's payment mode | roadmap | pov | Reusable; the modes set per network | (none) |  | research-brief: What happens when things go wrong |
 
@@ -266,7 +266,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 |---|---|---|---|---|---|---|
 | Evidence | Keep each visit's frames, timeline and history | partial | pov | Reusable; which events keep frames set per site | (none) | console-demo; .scratch/research/specificity.md (C1, C2, C3, C4) |
 | Evidence | Export an evidence pack per case | roadmap | pov | Reusable; the pack's contents set per country | (none) | research-brief: What the other vendors ship |
-| Recovery | Hand escalated cases to the debt-recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
+| Debt recovery | Hand escalated cases to the debt-recovery partner | roadmap | integration | Built per engagement: the route per country | (none) | .scratch/research/specificity.md (E8); research-brief: What the other vendors ship |
 
 ### Network view and model upkeep
 
@@ -283,7 +283,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 | Model upkeep | Retrain models on the network's own outcomes | roadmap | integration | Reusable; labelling rules set per network | (none) | oci-data-science | architecture; .scratch/research/specificity.md (H1, H2, H3) |
 | Model upkeep | Version models; stamp each alert's model | roadmap | integration | Reusable; acceptance thresholds set per network | (none) | oci-data-science | architecture; request-form; .scratch/research/specificity.md (H4, H5, H8) |
 | Model upkeep | Release models in stages; watch for drift | roadmap | integration | Built per engagement: packaging and release for the site devices | engine |  | architecture; .scratch/research/specificity.md (H6, H7, H9) |
-| Data rules | Keep plate data under each country's rules | roadmap | pov | Reusable; retention and redaction set per country | (none) |  | .scratch/research/specificity.md (G7, G8); research-brief: What happens when things go wrong |
+| Privacy | Keep plate data under each country's rules | roadmap | pov | Reusable; retention and redaction set per country | (none) |  | .scratch/research/specificity.md (G7, G8); research-brief: What happens when things go wrong |
 
 ## Workflow
 
@@ -423,7 +423,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Items:** Visit matching and rules per site; Review screen and outcomes; Evidence pack; Network view
 - **Label:** Reusable across networks
 
-#### Vision on the site device
+#### Camera analysis on site
 
 - **Name:** NVIDIA AI Enterprise
 - **Vendor:** NVIDIA
@@ -603,7 +603,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 ### Integration · M
 
 - **Id:** integration
-- **Scope:** One network live in one country: connectors, staff alerts, the network view and retraining.
+- **Scope:** One network of sites live in one country: connectors, staff alerts, network view and model upkeep.
 - **Duration:** to be defined
 - **Duration label:** To be defined
 - **Duration note:** Set after the proof of value.
@@ -678,10 +678,17 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 - **Context:** {Customer} builds the back-office software that fuel-station networks run, at stations where drivers pay at the till after fuelling. The stations that run it lose fuel to cars that leave unpaid, and staff spend time finding each case and working out what happened.
 - **Delivered:** The demo follows each car from the entrance to its pump and out, and matches its pump session to its till payment. A car that leaves with no matching payment within the station's payment window raises an alert, with its frames and session, and staff confirm or dismiss it on one screen before anyone is chased.
 - **Divergence from the pack:** The source is a tailored demo requested by Oracle (session of 1 Dec 2026): an operator console on scripted data, a narrated explainer and a proposed OCI architecture (27 Nov 2026). Nothing runs on real data, and nothing is delivered or measured; a PoC is the proposed next step, unfunded. The demo covers pay-after-fuelling stations in one country, with the provider's back office matching payments and sending alerts. The pack generalizes to five site types and adds the watch list, the 'unable to pay' outcome, the evidence pack, false-alert tuning, the network view and retraining.
-- **Divergence line:** A demo on scripted data, built for a fuel-station software provider; a proof of value would give the first measured results.
-- **Source:** request-form; console-demo; explainer-video; architecture; user:2026-12-10
+- **Divergence line:** Today: a demo on scripted data for a fuel-station software provider.
+- **Source:** request-form; console-demo; explainer-video; architecture; user:2026-12-10; build: executive summary, 2026-12-10
 - **Proof headline:** Every car matched to its pump session and its payment: results to follow
 - **Proof story, anonymized:** Stations lose fuel to cars that leave unpaid; the solution matches each car's pump session to its till payment.
+
+## Next steps
+
+1. **Price the proof of value:** Services, site device and OCI use for the six weeks.
+2. **Find the first network of sites:** One whose software provider agrees to share the site records.
+3. **Confirm the site systems:** Pump, charger and gate controllers, tills and payment apps.
+4. **Collect local plate photos:** Tagged with readings, to train and test the plate reader.
 
 ## Open questions
 
@@ -829,12 +836,16 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 ### One-pager
 
 - **Sub:** short
-- **Source:** build: one-pager fit and editorial, 2026-12-10
+- **Source:** build: one-pager fit and editorial; executive summary, 2026-12-10
 - **Proof caveat:** To be measured in the proof of value; today a demo on scripted data, built for a fuel-station software provider.
 - **Tier scope:**
-  - **Integration:** One network live in one country.
+  - **Integration:** One network of sites live in one country.
   - **Scaling:** Across countries and site types.
 - **Infrastructure row label:** Infrastructure, monthly by use
+
+### Executive summary
+
+- **Source:** build: executive summary, from the open questions on the proof-of-value price, the site systems and the plate set, and the seller point on providers; editorial pass, 2026-12-10
 
 ### Provenance
 
