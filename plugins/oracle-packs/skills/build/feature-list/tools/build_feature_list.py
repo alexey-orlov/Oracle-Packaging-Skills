@@ -27,7 +27,9 @@ commit) into its identifier, so the file says which spec it was built from. Foot
 the caveat alone, and the build says so when there are more than three of them or one runs long.
 
 The feature list carries NO pricing; the build refuses to write a document in which a tier
-price has leaked in.
+price has leaked in. Nor does it print an em dash (the owner, 2026-12-11): the title reads
+`<Pack> · Feature list` and the legend defines each glyph after a colon. One that reaches the
+page from the brief's own text is flagged by lint_artifact.py (ART501) and reworded in the brief.
 
 Usage
     build_feature_list.py <pack-spec.md> --out <dir>
@@ -109,11 +111,14 @@ INK = "26282B"           # the table's header row
 WHITE = "FFFFFF"
 ROADMAP = "AEB4BA"       # the roadmap glyph: legible at 8pt, unlike --decor-dim
 
+# The legend defines each glyph after a colon, never an em dash: the feature list prints none,
+# as the deck and the executive summary print none (the owner, 2026-12-11).
 GLYPHS = {                       # status -> (glyph, colour, legend wording)
-    "available": ("●", ACCENT, "available — provided out of the box, configuration may be required"),
-    "partial": ("◐", ACCENT, "partial — partially implemented, major improvements on the roadmap"),
-    "roadmap": ("○", ROADMAP, "roadmap — planned, not implemented today"),
+    "available": ("●", ACCENT, "available: provided out of the box, configuration may be required"),
+    "partial": ("◐", ACCENT, "partial: partially implemented, major improvements on the roadmap"),
+    "roadmap": ("○", ROADMAP, "roadmap: planned, not implemented today"),
 }
+TITLE_SUFFIX = " · Feature list"  # the house separator, as on the deck's header
 # Neither brand face carries U+25CF / U+25D0 / U+25CB, so the renderer substitutes one face per
 # glyph and they come out at different sizes (the owner, 2026-09-22: ● and ○ visibly smaller than
 # ◐). One symbol face for all three fixes it by construction -- Apple Symbols draws them within
@@ -650,7 +655,7 @@ def header_block_height(spec, measurer, one_liner, icp_line):
     mark_h = LOCKUP_MARK_IN * 72.0 * mark_aspect()[1] / mark_aspect()[0]
     # the lockup is a table row, so it carries the same trailing line every cell does
     lockup = max(mark_h, LOCKUP_NAME_PT * LINE_FACTOR) + CELL_TRAIL_LINES * INTRO_PT + BORDER_PT
-    title_text = dig(spec, "feature_list.title") or f"{dig(spec, 'meta.name', 'Pack')} — Feature list"
+    title_text = dig(spec, "feature_list.title") or f"{dig(spec, 'meta.name', 'Pack')}{TITLE_SUFFIX}"
     title_lines = measurer.lines(title_text, TEXT_W_PT, TITLE_PT, DISPLAY_FONT)
     height = lockup
     height += TITLE_SPACE_BEFORE + title_lines * TITLE_PT * LINE_FACTOR + TITLE_RULE_SPACE + TITLE_SPACE_AFTER
@@ -872,7 +877,7 @@ def lockup(document):
 def header_block(document, spec, one_liner, icp_line):
     lockup(document)
 
-    title_text = dig(spec, "feature_list.title") or f"{need(spec, 'meta.name')} — Feature list"
+    title_text = dig(spec, "feature_list.title") or f"{need(spec, 'meta.name')}{TITLE_SUFFIX}"
     title = document.add_paragraph()
     title.paragraph_format.space_before = Pt(TITLE_SPACE_BEFORE)
     title.paragraph_format.space_after = Pt(TITLE_SPACE_AFTER)

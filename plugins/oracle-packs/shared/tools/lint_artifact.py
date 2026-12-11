@@ -66,6 +66,12 @@ Rule codes
     ART401  "proven" with no delivered_result figure beside it (needs --spec)
     ART402  a tier named anything but PoV Jumpstart / Integration / Scaling
     ART403  an S / M / L size tag on a customer-facing channel
+  typography (shared/references/client-documents.md)
+    ART501  an em dash in the feature list, the pack's one .docx — on EVERY
+            channel. It prints none, as the deck and the executive summary print
+            none (the owner, 2026-12-11), and its builder writes none of its own
+            since 0.2.49, so one found here came from the brief's text or from a
+            build older than that
   warnings
     ART900  a file was skipped (unsupported format, or pdftotext missing)
     ART901  a check could not run because --spec or --catalog was not supplied
@@ -332,6 +338,7 @@ class ArtifactLint:
         self.check_proven(doc)
         self.check_tiers(doc)
         self.check_name_variant(doc)
+        self.check_em_dash(doc)
 
     def check_denylist(self, doc):
         if not self.deny_enforced:
@@ -606,6 +613,21 @@ class ArtifactLint:
                      "(meta.name_variants.%s)"
                      % (got, self.channel, expected, CHANNEL_VARIANT[self.channel]),
                      key=got)
+
+    def check_em_dash(self, doc):
+        """ART501 — an em dash in the feature list (the pack's one .docx), on every
+        channel: one finding per paragraph, repeats in it counted."""
+        if doc.kind != "docx":
+            return
+        for m in re.finditer("—", doc.text):
+            line, _label = doc.where(m.start())
+            where = PL.norm_ws(PL.context(doc.text, m.start(), m.end(), 30).replace("\n", " "))
+            self.hit(doc, "ART501", m.start(), m.end(),
+                     "an em dash in the feature list (…%s…): it prints none, like the deck "
+                     "(the owner, 2026-12-11). Its builder writes none since 0.2.49, so reword "
+                     "the brief's text it came from (a colon, a comma or two sentences), or "
+                     "rebuild a file built before that" % where,
+                     key="em-dash@%d" % line)
 
 
 def main() -> int:

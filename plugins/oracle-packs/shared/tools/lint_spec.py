@@ -856,10 +856,13 @@ class SpecLint:
         if not PL.is_filled(name) or not isinstance(variants, dict):
             return
         name = str(name).strip()
+        # The site sets every string in sentence case since SoftServe's 2026 rebrand, so its
+        # variant is the print form, not the name as written (2026-12-11).
+        sentence = name[:1].upper() + name[1:].lower() if name else name
         want = {
-            "site": name,
+            "site": sentence,
             "internal_slide": "%s App" % name,
-            "external": name[:1].upper() + name[1:].lower() if name else name,
+            "external": sentence,
         }
         for key, expected in want.items():
             got = variants.get(key)

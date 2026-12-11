@@ -5,7 +5,7 @@
      window around each match, and a comment holding the right value would make
      a wrong line look right. -->
 
-# Workforce Optimization
+# Workforce optimization
 
 Re-plan technician zones and routes overnight, then publish the plan without a
 dispatcher in the loop.

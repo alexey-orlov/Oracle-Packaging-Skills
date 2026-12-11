@@ -9,7 +9,7 @@ roadmap_block: Data analysis & optimization
 
 # Workforce Optimization
 
-- **Site:** Workforce Optimization
+- **Site:** Workforce optimization
 - **Internal slide:** Workforce Optimization App
 - **External:** Workforce optimization
 - **External subheading:** Accelerator App by SoftServe

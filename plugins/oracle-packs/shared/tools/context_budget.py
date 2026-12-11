@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a skill's per-step reading budget against the cards its SKILL.md names.
+r"""Check a skill's per-step reading budget against the cards its SKILL.md names.
 
     python3 shared/tools/context_budget.py <SKILL.md or skill folder> [...] [--quiet]
     python3 shared/tools/context_budget.py <SKILL.md> --list     # every file the skill loads

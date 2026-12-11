@@ -210,6 +210,21 @@ import build_feature_list as bfl
 bfl.RENDERERS = ()
 sys.exit(bfl.main([sys.argv[2], "--out", sys.argv[3]]))' "$FL_TOOLS" "$FL_FIX" "$WORK/fl-none"
 expect "no renderer" "WARNING: page count NOT verified — install LibreOffice"
+# The title takes the deck's " · " and the legend a colon: what the builder writes itself
+# carries no em dash (the owner, 2026-12-11). The fixture's own intro still has some, which
+# the lint_artifact tests below use as the brief-text case.
+run_case "the builder's title and legend carry no em dash" 0 \
+  "$PY" -c 'import re, sys, zipfile
+xml = zipfile.ZipFile(sys.argv[1]).read("word/document.xml").decode("utf-8")
+paras = ["".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p))
+         for p in re.findall(r"<w:p[ >].*?</w:p>", xml, re.S)]
+title = next(p for p in paras if p.endswith("Feature list"))
+legend = next(p for p in paras if "available" in p and "roadmap:" in p)
+assert title.endswith(" · Feature list"), title
+assert "—" not in title + legend, legend
+assert "available: provided out of the box" in legend, legend
+print("title and legend ok")' "$WORK/fl-none/workforce-optimization-feature-list.docx"
+expect "title and legend" "title and legend ok"
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) say "  (the stand-in soffice is skipped on Windows: it is a shell script)" ;;
   *)
@@ -444,6 +459,15 @@ expect_absent "valid fixture" SPEC019 SPEC020
 expect_absent "valid fixture" SPEC025 SPEC026 SPEC027 SPEC028
 # and the one-liner rule on a one-liner that sells the value
 expect_absent "valid fixture" SPEC031
+# the site's name in sentence case, as the site sets every string since the 2026 rebrand
+expect_absent "valid fixture" SPEC017
+cp "$VALID" "$WORK/pack-spec.title-site.md"
+"$PY" "$TOOLS/packspec.py" set "$WORK/pack-spec.title-site.md" meta.name_variants.site \
+  "Workforce Optimization" >/dev/null
+run_case "a Title case site name is a warning" 0 \
+  "$PY" "$TOOLS/lint_spec.py" "$WORK/pack-spec.title-site.md" --catalog "$CAT" --roadmap "$ROAD"
+expect "a Title case site name" SPEC017 "derives \`Workforce optimization\`"
+rm -f "$WORK/pack-spec.title-site.md"
 
 run_case "valid fixture is clean under --strict" 0 \
   "$PY" "$TOOLS/lint_spec.py" "$VALID" --catalog "$CAT" --roadmap "$ROAD" --strict
@@ -864,6 +888,36 @@ expect_absent "a result's amount on the site" ART302
 run_case ".docx extraction (internal deck copy)" 0 \
   "$PY" "$TOOLS/lint_artifact.py" "$WORK/feature-list.docx" --channel internal \
   --spec "$VALID" --catalog "$CAT"
+
+# ART501: the feature list, the pack's one .docx, prints no em dash on any channel. A
+# built one finds the brief's own (the fixture's intro); an older build's title and
+# legend are found as one finding per paragraph; other formats are not this rule's.
+run_case "an em dash from the brief in a built feature list" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$WORK/fl-none/workforce-optimization-feature-list.docx" \
+  --channel internal --spec "$FL_FIX" --catalog "$CAT"
+expect "the brief's em dash" ART501 "computing"
+"$PY" - "$WORK" <<'PYEMDASH'
+import sys, zipfile
+out = sys.argv[1]
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+pw = lambda t: "<w:p><w:r><w:t>%s</w:t></w:r></w:p>" % t
+with zipfile.ZipFile(out + "/old-feature-list.docx", "w") as z:
+    z.writestr("word/document.xml", '<w:document xmlns:w="%s"><w:body>%s</w:body></w:document>'
+               % (W, pw("Workforce Optimization — Feature list")
+                  + pw("● available — provided out of the box · "
+                       "○ roadmap — planned, not implemented today")))
+open(out + "/em-dash.md", "w", encoding="utf-8").write("Workforce optimization — the plan\n")
+print("generated the em-dash fixtures")
+PYEMDASH
+run_case "a feature list built before 0.2.49" 1 \
+  "$PY" "$TOOLS/lint_artifact.py" "$WORK/old-feature-list.docx" --channel partner_print \
+  --spec "$VALID" --catalog "$CAT"
+expect "an older build" ART501 "(2 occurrences)"
+run_case "an em dash outside the feature list" 0 \
+  "$PY" "$TOOLS/lint_artifact.py" "$WORK/em-dash.md" --channel internal \
+  --spec "$VALID" --catalog "$CAT"
+expect_absent "outside the feature list" ART501
+rm -f "$WORK/old-feature-list.docx" "$WORK/em-dash.md"
 
 run_case ".pptx extraction, slides and notes" 1 \
   "$PY" "$TOOLS/lint_artifact.py" "$WORK/deck.pptx" --channel partner_print \

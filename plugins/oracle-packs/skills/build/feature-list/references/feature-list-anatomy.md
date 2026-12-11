@@ -18,7 +18,7 @@ a capability is not in the feature list, it does not exist for the pack.
 | # | Element | Content |
 |---|---|---|
 | 1 | **Lockup** | The SoftServe wordmark (1.0 in), a hairline rule, `Oracle AI & Data Solutions` — the mini-site's header, left-aligned and vertically centred |
-| 2 | **Title** | `<meta.name> — Feature list`, Azurio Regular 20pt black, over a 0.75pt hairline |
+| 2 | **Title** | `<meta.name> · Feature list`, Azurio Regular 20pt black, over a 0.75pt hairline |
 | 3 | **One-liner** | The approved `one_liner.full` (or `feature_list.intro`), Replica 9pt on `#26292B` |
 | 4 | **Who it is for** | `For ` + `icp.line`, Replica 8pt on `#4C5156`. Missing `icp.line` → the one-liner alone, and the build says so on stderr |
 | 5 | **The matrix** | One fixed-layout table; see the columns below |
@@ -163,7 +163,10 @@ also has all three. Where no such face is found, the build falls back to per-gly
 look equal on the page (● and ○ at 1.15× the size of ◐) and says so on stderr.
 
 The legend is **one line**, the three entries separated by ` · `, in muted 7pt with the glyphs at
-8pt in their own colours.
+8pt in their own colours. Each entry is the status, a colon and its wording
+(`● available: provided out of the box, …`). **No em dash anywhere on the page** (the owner,
+2026-12-11): the title takes the deck's ` · ` separator, and `lint_artifact.py` flags an em dash
+in a `.docx` (ART501), which can only have come from the brief's text or an older build.
 
 The same three levels appear on the one-pager's packages table with a different meaning — there
 they describe **what a tier includes**, not what the product implements. Do not reconcile the two:

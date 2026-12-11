@@ -265,7 +265,7 @@ Operators who decide repair or replace, and the insurers and lessors who pay.
 
 | System | Data |
 |---|---|
-| the booking, dispatch or claims system | the confirmed decision and its resolved scope |
+| Booking, dispatch or claims system | the confirmed decision and its resolved scope |
 
 ### Notes
 
@@ -300,7 +300,7 @@ Operators who decide repair or replace, and the insurers and lessors who pay.
 
 | System | Data |
 |---|---|
-| the booking, dispatch or claims system | the confirmed decision and its resolved scope |
+| Booking, dispatch or claims system | the confirmed decision and its resolved scope |
 
 ### Notes
 

@@ -2,7 +2,7 @@
      consistent with pack-spec.valid.md. Change it only together with the
      spec fixture — the consistency test compares the two. -->
 
-# Workforce Optimization
+# Workforce optimization
 
 Your dispatchers approve the plan instead of building it.
 

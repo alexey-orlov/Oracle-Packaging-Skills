@@ -29,10 +29,12 @@ The pack has **one plain, noun-led name** — the thing, not the job ("Damage as
 
 | Channel | Form | Example |
 |---|---|---|
-| Mini-site / customer-facing web | Title case, plain name | **Workforce Optimization** |
+| Mini-site / customer-facing web | Sentence case, plain name | **Workforce optimization** |
 | Internal executive slide | Plain name + "App" | **Workforce Optimization App** |
 | External sales one-pager and sales deck | Sentence case, plain name | **Workforce optimization** |
 | — same, where a descriptor is needed | Small subheading below the name, optional | *Accelerator App by SoftServe* |
+
+The mini-site was Title case until SoftServe's 2026 rebrand; since then it sets every string in sentence case, and the site wins (2026-12-11: Account Insights' Title case site variant no longer matched the page, and its diagram check failed).
 
 The "App" suffix is the **internal** executive-slide convention, not a second product name: internal copy may write either the plain name or the App form, but it never travels to a customer-facing artifact. On partner print, the customer site and a demo, the channel's form is the only one — the linter (ART104) flags a Title-cased name on a sentence-case channel and any "<name> App" outside internal.
 

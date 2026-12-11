@@ -9,7 +9,7 @@ roadmap_block: Deep research & investigation
 
 # Account Insights
 
-- **Site:** Account Insights
+- **Site:** Account insights
 - **Internal slide:** Account Insights App
 - **External:** Account insights
 - **External subheading:** Accelerator App by SoftServe

@@ -8,6 +8,6 @@
 
 **The name**: noun-led, the thing and not the job ("Damage assessment", never "Repair or replace"); plain enough that an Oracle rep needs no briefing and a buyer would search for it; no packaging vocabulary, counts, customer name or internal acronym; a vendor trademark in it has its usage rules checked. Each audience's variant and casing is derived once, by rule (`shared/references/naming-and-clearance.md`).
 
-**Good.** `Workforce Optimization` (site), `Workforce Optimization App` (internal), `Workforce optimization` (print).
+**Good.** `Workforce optimization` (site and print), `Workforce Optimization App` (internal).
 
 **Fills:** `icp.line`, `icp.buyer_roles`, `icp.qualifying_signals`, `icp.disqualifiers`, `meta.name`, `meta.name_variants`.
