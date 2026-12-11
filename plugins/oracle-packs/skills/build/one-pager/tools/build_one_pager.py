@@ -748,6 +748,11 @@ def _flow_from_architecture(spec, channel="partner_print"):
               "note": model["app"]["line"] if notes_on else None},
              {"name": model["engine"]["name"],
               "note": model["engine"]["line"] if notes_on else None}]
+    # An engine the pack does not host stands under the platform box, never inside it
+    # (architecture-diagram.md): the box then holds the app alone.
+    outside = boxes.pop() if model["engine"].get("outside") else None
+    if outside:
+        outside["role"] = "engine"
     platform_label = "<br>".join(
         html.escape(part) for part in
         (model["platform"]["label"], ", ".join(model["platform"]["services"])) if part
@@ -759,7 +764,8 @@ def _flow_from_architecture(spec, channel="partner_print"):
         "to_dest": bool(piped is not None and len(only_receive) <= MAX_DEST_BOXES),   # the arrow back ends at its own box
         "to_platform_label": sources[0]["data"],
         "from_platform_label": back_label,
-        "platform": {"label": platform_label, "boxes": boxes},
+        "platform": {"label": platform_label, "boxes": boxes, "outside": outside},
+        "engine_out": bool(outside),
     }
 
 

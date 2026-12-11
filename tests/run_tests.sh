@@ -1319,6 +1319,59 @@ if not box:
 w = box[0].width / 914400
 print("column %.2f in" % w)
 sys.exit(0 if w > 2.7 else 1)' "$LONG/workforce-optimization-sales-deck.pptx" "$LONG/fit.txt"
+      # An engine the pack does not host (its layer's vendor is the customer's choice)
+      # stands below the platform frame on slide 8 and under the platform box on the
+      # one-pager, never inside them (2026-12-10: Microsoft Copilot drawn inside the
+      # Oracle Cloud Infrastructure frame while the stack slide said OCI runs only the
+      # connectors). Every other engine stays inside.
+      EOUT="$WORK/engine-out"
+      mkdir -p "$EOUT"
+      "$PY" - "$TOOLS" "$WORK/pack/pack-spec.md" "$EOUT/pack-spec.md" <<'PYEOUT'
+import sys
+sys.path.insert(0, sys.argv[1])
+import packspec, build_diagram
+spec, _ = packspec.load(sys.argv[2])
+build_diagram.engine_layer(spec)["vendor"] = "Customer's choice"
+open(sys.argv[3], "w", encoding="utf-8").write(packspec.dump(spec))
+PYEOUT
+      run_case "an engine the customer brings is outside the platform; others stay inside" 0 \
+        "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import packspec, build_diagram
+inside = build_diagram.build_model(packspec.load(sys.argv[2])[0])
+outside = build_diagram.build_model(packspec.load(sys.argv[3])[0])
+assert inside["engine"]["outside"] is False, inside["engine"]
+assert outside["engine"]["outside"] is True, outside["engine"]
+print("ok")' "$TOOLS" "$WORK/pack/pack-spec.md" "$EOUT/pack-spec.md"
+      "$PY" "$PLUGIN/skills/build/deck/tools/build_deck_v2.py" "$EOUT/pack-spec.md" --out "$EOUT" \
+        --fit-report > "$EOUT/fit.txt" 2>&1
+      run_case "slide 8 draws that engine below the platform frame, the app inside it" 0 \
+        "$PY" -c 'import sys
+from pptx import Presentation
+slide = Presentation(sys.argv[1]).slides[7]
+by_id = {sh.shape_id: sh for sh in slide.shapes}
+frame, app, engine = by_id[17], by_id[23], by_id[32]
+bottom = frame.top + frame.height
+if not (frame.top < app.top and app.top + app.height < bottom):
+    sys.exit("the app is not inside the platform frame")
+if engine.top < bottom:
+    sys.exit("the engine starts %.2f in above the frame bottom" % ((bottom - engine.top) / 914400))
+if " OVER " in open(sys.argv[2], encoding="utf-8").read():
+    sys.exit("the fit report has an OVER")
+print("ok")' "$EOUT/workforce-optimization-sales-deck.pptx" "$EOUT/fit.txt"
+      "$PY" "$PLUGIN/skills/build/one-pager/tools/build_one_pager.py" \
+            "$EOUT/pack-spec.md" --out "$EOUT/op" --no-pdf >/dev/null 2>&1
+      run_case "the one-pager draws that engine under the platform box, not inside it" 0 \
+        "$PY" -c 'import re, sys
+page = open(sys.argv[1], encoding="utf-8").read()
+if not re.search(r"<div class=\"arch[^\"]* engine-out\"", page):
+    sys.exit("the strip is not marked engine-out")
+box = re.search(r"<div class=\"oci\">(.*?)<div class=\"oci-out\">", page, re.S)
+if not box:
+    sys.exit("no engine under the platform box")
+if "obox engine" in box.group(1):
+    sys.exit("the engine is still inside the platform box")
+print("ok")' "$EOUT/op/workforce-optimization-one-pager-partner_print.html"
       run_case "the subline takes an before a vowel" 0 \
         "$PY" -c 'import sys
 sys.path.insert(0, sys.argv[1])

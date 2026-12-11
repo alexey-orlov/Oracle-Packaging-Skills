@@ -1238,27 +1238,52 @@ class Build:
                     if boxes[1][0] is not None else 0.0,
                     self.text_height(infra, boxes[2][1], widths[2])]
         heights = [max(frames[i][3], measured[i]) for i in range(3)]
-        total = sum(pads) + sum(heights)
-        if total > c_h + 1e-6:
-            grow = min(total - c_h, self.PLATFORM_BOTTOM_MAX - (c_y + c_h))
-            c_h += max(grow, 0.0)
-            if total > c_h + 1e-6:                  # the rest comes off the top pad
-                pads[0] = max(0.25, pads[0] - (total - c_h))
-                total = sum(pads) + sum(heights)
-            if total > c_h + 1e-6:
-                self.note("architecture: the platform boxes hold more text than the "
-                          "container's band — shorten the app, engine or "
-                          "infrastructure summary in the pack brief.")
+        if self.diagram_model()["engine"].get("outside"):
+            # An engine the pack does not host stands below the frame, never inside it
+            # (architecture-diagram.md). The frame keeps the platform's line on top and
+            # the app under it; the engine sits under the frame at the app's width, so
+            # the two short arrows between them cross only the frame's edge. The system
+            # column keeps the exemplar's band, so its rows do not move.
+            floor = c_y + c_h
+            gap = pads[1]
+            y = c_y + pads[3]
+            ex.set_frame(infra, y=y, h=heights[2])
+            y += heights[2] + gap
+            ex.set_frame(app, y=y, h=heights[0])
+            c_h = y + heights[0] + gap - c_y
             ex.set_frame(container, h=c_h)
-        if plan["dests"] or any(heights[i] > frames[i][3] + 1e-6 for i in range(3)):
-            y = c_y + pads[0]
-            for i, (shp, _) in enumerate(blocks):
-                if shp is not None:
-                    ex.set_frame(shp, y=y, h=heights[i])
-                y += heights[i] + pads[i + 1]
+            if engine is not None:
+                e_y = c_y + c_h + gap
+                ex.set_frame(engine, y=e_y, h=heights[1])
+                floor = max(floor, e_y + heights[1])
+                if e_y + heights[1] > self.PLATFORM_BOTTOM_MAX + 1e-6:
+                    self.note("architecture: the engine under the platform frame runs past "
+                              "the slide's band — shorten the app, engine or "
+                              "infrastructure summary in the pack brief.")
             self.restack_engine_arrows(slide, s, app, engine, c_x, c_w)
+        else:
+            total = sum(pads) + sum(heights)
+            if total > c_h + 1e-6:
+                grow = min(total - c_h, self.PLATFORM_BOTTOM_MAX - (c_y + c_h))
+                c_h += max(grow, 0.0)
+                if total > c_h + 1e-6:                  # the rest comes off the top pad
+                    pads[0] = max(0.25, pads[0] - (total - c_h))
+                    total = sum(pads) + sum(heights)
+                if total > c_h + 1e-6:
+                    self.note("architecture: the platform boxes hold more text than the "
+                              "container's band — shorten the app, engine or "
+                              "infrastructure summary in the pack brief.")
+                ex.set_frame(container, h=c_h)
+            if plan["dests"] or any(heights[i] > frames[i][3] + 1e-6 for i in range(3)):
+                y = c_y + pads[0]
+                for i, (shp, _) in enumerate(blocks):
+                    if shp is not None:
+                        ex.set_frame(shp, y=y, h=heights[i])
+                    y += heights[i] + pads[i + 1]
+                self.restack_engine_arrows(slide, s, app, engine, c_x, c_w)
+            floor = c_y + c_h
 
-        band_bottom = max(n_y + n_h, c_y + c_h - 0.05)
+        band_bottom = max(n_y + n_h, floor - 0.05)
         app_x, app_y, app_w, app_h = ex.frame_in(app)
         engine_w = widths[1]
         if engine is not None and boxes[1][0] is not None:

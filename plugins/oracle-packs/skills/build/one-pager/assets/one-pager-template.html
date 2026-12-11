@@ -102,6 +102,22 @@
   .oci-inner .obox.engine { border-radius: 0.4mm; }
   .oci-inner .obox.engine b { font-weight: 600; }
   .oci-link { align-self: center; color: #1485C3; font-size: 8.5pt; font-weight: 700; }
+  /* an engine the pack does not host stands under the platform box, never inside it
+     (architecture-diagram.md). The system column and the pipes span both rows; the two
+     arrows sit together level with the platform box and the label of the arrow back hangs
+     under it, so a long list of write-backs never stretches the box's row. */
+  .arch.engine-out { grid-template-rows: auto auto; }
+  .arch.engine-out .ofs-col { grid-row: 1 / span 2; }
+  .arch.engine-out .pipes { grid-row: 1 / span 2; justify-content: flex-start; padding-top: 7mm; }
+  .arch.engine-out .pipes > div:last-child { display: flex; flex-direction: column-reverse; }
+  .arch.engine-out .pipes > div:last-child .pipe-lbl { margin: 0.8mm 0 0; }
+  .arch.engine-out.to-dest .pipes { justify-content: space-between; padding-top: 0; }
+  .arch.engine-out.to-dest .pipes > div:last-child { flex-direction: column; }
+  .arch.engine-out .oci { grid-column: 3; grid-row: 1; }
+  .oci-out { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; }
+  .oci-out-link { align-self: center; color: #1485C3; font-size: 8.5pt; font-weight: 700; line-height: 1; margin: 0.6mm 0; }
+  .oci-out .obox { background: #FFFFFF; border: 0.25mm solid #A9D3F1; border-radius: 0.4mm; padding: 1.3mm 1.6mm; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .oci-out .obox b { font-weight: 600; }
   .kpis { display: flex; gap: 2mm; margin: 0.4mm 0 2.2mm; }
   .kpi { background: #E4F1FA; color: #0F6DA0; font-size: 7.3pt; font-weight: 600; border-radius: 10mm; padding: 1.4mm 3.2mm 1.2mm; }
   .kpi span { font-weight: 700; }
@@ -210,7 +226,7 @@
           {{/ solution.has_chips }}
           <p>{{ solution.text }}</p>
           {{# data_flow }}
-          <div class="arch{{# to_dest }} to-dest{{/ to_dest }}">
+          <div class="arch{{# to_dest }} to-dest{{/ to_dest }}{{# engine_out }} engine-out{{/ engine_out }}">
             <div class="ofs-col">
               <div class="ofs"><b>{{ source.name }}</b>{{# source.note }}<small>{{ source.note }}</small>{{/ source.note }}</div>
               {{# destinations }}<div class="ofs dest"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div>{{/ destinations }}
@@ -231,6 +247,7 @@
                 {{# platform.boxes }}{{# sep }}<div class="oci-link">&#8596;</div>{{/ sep }}<div class="obox {{ role }}"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div>{{/ platform.boxes }}
               </div>
             </div>
+            {{# platform.outside }}<div class="oci-out"><div class="oci-out-link">&#8597;</div><div class="obox {{ role }}"><b>{{ name }}</b>{{# note }}<small>{{ note }}</small>{{/ note }}</div></div>{{/ platform.outside }}
           </div>
           {{/ data_flow }}
         </div>

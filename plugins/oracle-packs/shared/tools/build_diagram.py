@@ -344,9 +344,15 @@ def build_model(spec: dict, channel: str = "partner_print") -> dict:
     eng_layer = engine_layer(spec)
     products = engine_names(eng_layer, notes)
     eng_detail = clean(eng_layer.get("summary")) or clean(eng_layer.get("layer"))
+    # An engine the pack does not host (its layer's vendor is the customer's choice:
+    # the AI tool the company already licenses) is drawn outside the platform frame on
+    # every drawing. The frame holds what runs on the platform, and a frame around
+    # Microsoft Copilot labelled Oracle Cloud Infrastructure says something false
+    # (2026-12-10, while the stack slide said OCI runs only the connectors).
     engine = {"name": " · ".join(products),
               "line": clip_words(eng_detail, LINE_WORDS),
-              "detail": clip_words(eng_detail, DETAIL_WORDS)}
+              "detail": clip_words(eng_detail, DETAIL_WORDS),
+              "outside": "customer" in clean(eng_layer.get("vendor")).lower()}
     if not engine["name"]:
         problems.append("the engine box would be unnamed: no `catalog_id` and no catalog "
                         "product among the engine layer's `items` — an unnamed engine "
@@ -410,7 +416,8 @@ def write_model(model: dict, path) -> Path:
 def describe(model: dict) -> str:
     """The diagram in plain sentences — for the review pack and the fit report."""
     out = [f"  box  {model['app']['name']}  (app)",
-           f"  box  {model['engine']['name']}  (engine)",
+           f"  box  {model['engine']['name']}  (engine"
+           + (", outside the platform frame)" if model["engine"].get("outside") else ")"),
            f"  line {model['platform']['label']}: " + ", ".join(model["platform"]["services"])]
     writeback = {d["name"].lower() for d in model["destinations"] if d["writeback"]}
     for src in model["sources"]:
