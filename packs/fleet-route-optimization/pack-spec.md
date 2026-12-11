@@ -382,15 +382,15 @@ Operators of engineer and delivery van fleets — especially fleets going electr
 - **Value for Oracle and NVIDIA:** GPU route solves run inside {customer}'s own OCI tenancy, beside its Fusion Field Service data, and a measured result opens the write-back conversation for its whole engineer fleet.
 - **Value for the client:** {Customer} sees what a GPU-planned day is worth before any live schedule changes: cost per visit, visits per engineer and second visits avoided, measured against its own Fusion Field Service actuals.
 - **Target OCI consumption:** About €3.4K a month for the PoV Jumpstart environment — indicative, at OCI list price, most of it one NVIDIA A10 GPU shape; production sized after the proof
-- **Source:** scope-doc-v1, decisions-2026-09-18
+- **Source:** scope-doc-v1, decisions-2026-09-18; user:2026-10-13 (upcoming-project PoV length and fee)
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
 - **Scope:** One region, a handful of real days, files in and out: prove the re-plan beats the real day.
-- **Duration:** 6–8 weeks (target 8, hard cap 10)
-- **Duration note:** Deliberately narrower than the source engagement, which takes 14 weeks for one region and a few days with two UAT rounds. Dropping the UAT rounds leaves about 12; reaching 8 needs cuts still to confirm with the delivery lead — one replay-and-calibration cycle on one set of days, reports instead of a built comparison UI, the accelerator's solver checks reused. The 14-week shape is the full-scope proof and sits a tier above.
-- **Services price:** to be defined · To be set from the engagement's scope, narrowed to 8 weeks.
+- **Duration:** 11–11 weeks (target 11, status confirmed, justification: upcoming projects run the first engagement's length × 0.8: Sky's 14 weeks → 11; Alex, 2026-10-13)
+- **Duration note:** Upcoming-project PoV, Alex's rule of 2026-10-13: the first engagement's length × 0.8 and fee × 100/124 (from Workforce optimization: 10 weeks → 8, €124K → €100K); the 10-week cap no longer holds. Here: Sky's 14 weeks → 11 weeks; an estimated €174K for Sky, 14 weeks at the priced engagements' average weekly fee, since Sky's scope leaves its fee as a placeholder → €140K.
+- **Services price:** €140K · indicative · Indicative, confirmed at scoping.
 - **Infrastructure price per month:** €3.4K · indicative · OCI list price for the proof-of-value environment; the A10 GPU is about 80%.
 - **What you get:**
   - Your own past days replayed from Field Service and telematics exports, calibrated against what actually happened
@@ -416,6 +416,7 @@ Operators of engineer and delivery van fleets — especially fleets going electr
   - Queueing at shared chargers
   - Production security — sign-in, roles, audit
   - More than one region
+- **Duration label:** 11 weeks
 
 ### Integration · M
 
@@ -483,12 +484,6 @@ Operators of engineer and delivery van fleets — especially fleets going electr
 
 ## Open questions
 
-### pov_price
-
-- **Question:** What is the PoV Jumpstart services price?
-- **Why:** The source scope document leaves its delivery cost as a placeholder, so there is no signed figure to derive from. Every artifact prints a footnote until it is set.
-- **Blocks:** packages; one_pager; deck; listing
-
 ### clearance
 
 - **Question:** May the customer be named on partner print or the mini-site?
@@ -530,12 +525,6 @@ Operators of engineer and delivery van fleets — especially fleets going electr
 - **Question:** Do the name, one-liner, problem, buyer, metrics and PoV shape stand?
 - **Why:** The owner delegated every pick for this run ("without asking me anything"); each was taken from the use-case map, the scope document and the buyer's KPI framework and is logged in decisions.md for review. Metrics and messaging recast around business value on 2026-09-29 (owner feedback).
 - **Blocks:** meta; one_liner; problem_solution; icp; kpis; packages; verticals
-
-### pov_duration
-
-- **Question:** Can the proof of value really run in 8 weeks?
-- **Why:** The source engagement takes 14 weeks for one region and a few days. The cuts that reach 8 (one calibration cycle, reports instead of a built UI, reused solver checks) are proposed, not confirmed by the delivery lead.
-- **Blocks:** packages; deck; one_pager
 
 ### accelerator_licence
 

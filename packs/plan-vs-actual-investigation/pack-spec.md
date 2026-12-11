@@ -538,16 +538,16 @@ Heads of project controls whose schedules, costs and contracts don't link.
 - **Anchor line:** Runs on OCI beside the customer's Oracle Primavera P6 schedules and Oracle Aconex contract records.
 - **Value for Oracle and NVIDIA:** The contractor's schedules already run on Oracle Primavera P6. Each project analysed puts its schedule history, costs, contracts and variations on OCI, read by NVIDIA AI-Q Blueprint and held in Oracle AI Database.
 - **Value for the client:** The contractor's planners will see why packages overran before the next project is planned, and how its own crews and subcontractors delivered each trade against plan. The lessons will reach the next project director instead of staying with the last one.
-- **Source:** user:2026-10-01 (proof length and price); sow (updated 2026-10-01); research-brief
+- **Source:** user:2026-10-01 (proof length and price); sow (updated 2026-10-01); research-brief; user:2026-10-13 (upcoming-project PoV length and fee)
 - **Legend:** ◐ partial · ● included · ●● portfolio-wide / advanced
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
 - **Scope:** One project's exports: each work package against plan, causes cited.
-- **Duration:** 8–8 weeks (target 8, hard cap 10, status confirmed)
-- **Duration note:** CONFIRMED (user:2026-10-01): an 8-week proof, narrower than the source case's 12 weeks plus 2 of acceptance: one project's file exports, the packages the first weeks confirm as linkable, file in and out. The exports, the validation cases and named reviewers are an entry gate, not proof weeks.
-- **Services price:** €171K · indicative · Indicative; services including the Oracle cloud setup, confirmed at scoping; cloud usage billed separately.
+- **Duration:** 11–11 weeks (target 11, status confirmed, justification: upcoming projects run the first engagement's length × 0.8: SBG's 14 weeks, 12 of work and 2 of acceptance → 11; Alex, 2026-10-13)
+- **Duration note:** Upcoming-project PoV, Alex's rule of 2026-10-13: the first engagement's length × 0.8 and fee × 100/124 (from Workforce optimization: 10 weeks → 8, €124K → €100K); the 10-week cap no longer holds. Here: SBG's 14 weeks, 12 of work and 2 of acceptance → 11 weeks; SBG's €170,940 → €138K.
+- **Services price:** €138K · indicative · Indicative; services including the Oracle cloud setup, confirmed at scoping; cloud usage billed separately.
 - **Infrastructure price per month:** to be defined · Client-paid cloud consumption, sized at scoping.
 - **What you get:**
   - Every package in the sample compared with its plan on cost and schedule, month by month
@@ -581,7 +581,7 @@ Heads of project controls whose schedules, costs and contracts don't link.
   - Claims or entitlement analysis
   - Forecasting a live project's outcome
 - **Source:** user:2026-10-01; sow §5.3 (entry gate); research-brief: What happens when things go wrong
-- **Duration label:** 8 weeks
+- **Duration label:** 11 weeks
 
 ### Integration · M
 

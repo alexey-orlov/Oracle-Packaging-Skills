@@ -505,16 +505,16 @@ Contract operations losing days to keying and money to wrong rates
 - **Value for Oracle and NVIDIA:** {Customer}'s extraction runs on OCI: the vision-language model on a Dedicated AI Cluster of H100 GPUs, the NVIDIA AI-Q stack on OCI Kubernetes Engine (OKE) and the results in Oracle Autonomous AI Database. Each further contract category and station adds documents to the same environment.
 - **Value for the client:** {Customer}'s reviewers confirm each rate beside its clause instead of reading the whole agreement, and the rules a few operators held are now written down, so interpretation errors are caught before they reach an invoice.
 - **Legend:** ◐ partial · ● included · ●● multi-type / advanced
-- **Source:** op-0910 and deck-0910 (prices, durations, packages detail); site Delivery tab; backlog-post; research-brief
+- **Source:** op-0910 and deck-0910 (prices, durations, packages detail); site Delivery tab; backlog-post; research-brief; user:2026-10-13 (upcoming-project PoV length and fee)
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
 - **Scope:** One document type by upload, cited and reviewed.
-- **Duration:** 8–8 weeks (target 8, hard cap 10, status confirmed)
+- **Duration:** 8–8 weeks (target 8, status confirmed)
 - **Duration label:** 8 weeks
-- **Duration note:** The package deck's 2 months (2026-09-10), printed in weeks; the delivered case ran 8 weeks of build and 2 of acceptance, which the package counts outside the proof. The sample documents, the hand-keyed answers and named reviewers are an entry gate, not proof weeks.
-- **Services price:** €75K · indicative · Indicative, confirmed at scoping; no cloud charge to the customer during the proof.
+- **Duration note:** Upcoming-project PoV, Alex's rule of 2026-10-13: the first engagement's length × 0.8 and fee × 100/124 (from Workforce optimization: 10 weeks → 8, €124K → €100K); the 10-week cap no longer holds. Here: Riyadh Air's 10 weeks, 8 of build and 2 of acceptance → 8 weeks; Riyadh Air's €68K → €55K.
+- **Services price:** €55K · indicative · Indicative, confirmed at scoping; no cloud charge to the customer during the proof.
 - **Infrastructure price per month:** €0 · confirmed · Indicative, confirmed at scoping; no cloud charge to the customer during the proof.
 - **What you get:**
   - One document type's core fields extracted from your own documents, native or scanned

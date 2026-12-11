@@ -413,14 +413,14 @@ Operators who decide repair or replace, and the insurers and lessors who pay.
 - **Status:** confirmed
 - **Value for the client:** Payer: about $250 of glass saved per needless replacement avoided, and a decision that survives audit and dispute. Operator: the job done once, with the right part and any recalibration already booked.
 - **Value for Oracle and NVIDIA:** Net-new GPU consumption on OCI, built on VSS, which Oracle already deploys in one click.
-- **Source:** user:2026-09-22
+- **Source:** user:2026-09-22; user:2026-10-13 (upcoming-project PoV length and fee)
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
-- **Duration:** 6–8 weeks (target 8, hard cap 10)
-- **Duration note:** CONFIRMED (user:2026-09-22): a narrower 8-week proof, deliberately not the 12-week engagement. One asset class, one market's rule set, one measured feature set, file-based in and out. Everything else moves to the later packages.
-- **Services price:** to be defined
+- **Duration:** 10–10 weeks (target 10, status confirmed, justification: upcoming projects run the first engagement's length × 0.8: Belron's 12 weeks → 10; Alex, 2026-10-13)
+- **Duration note:** Upcoming-project PoV, Alex's rule of 2026-10-13: the first engagement's length × 0.8 and fee × 100/124 (from Workforce optimization: 10 weeks → 8, €124K → €100K); the 10-week cap no longer holds. Here: Belron's 12 weeks → 10 weeks; Belron's €151,100 → €122K.
+- **Services price:** €122K · indicative · Indicative, confirmed at scoping.
 - **What you get:**
   - one market's rule set, versioned
   - measured decisions on one asset class against that rule set
@@ -428,6 +428,7 @@ Operators who decide repair or replace, and the insurers and lessors who pay.
   - an accuracy evaluation against an agreed holdout set, with the measurement basis stated
 - **In scope:** guided capture with a scale anchor; detection, classification and measurement; the cited decision; review and override; an evidence export
 - **Out of scope:** coverage and entitlement; priced scope and the write-off test; integrity and tamper detection; write-back into the system of record; more than one market's rules
+- **Duration label:** 10 weeks
 
 ### Integration · M
 

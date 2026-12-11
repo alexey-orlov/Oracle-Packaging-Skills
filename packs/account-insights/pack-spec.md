@@ -358,15 +358,15 @@ Teams keeping up with the companies they cover — customers, partners, holdings
 - **Value for Oracle and NVIDIA:** Attaches recurring OCI GPU consumption — a dedicated AI cluster running NVIDIA AI-Q — to the account, driven by signal volume rather than seats; the reviewed records land in Oracle CX as the system of record, net-new on top of the SaaS seat.
 - **Value for the client:** Account managers move from researching their accounts to reviewing a scored, cited list of opportunities and risks per account; the hours they spend preparing, how fast they act on a change and the pipeline they add are measured in the proof of value, and the reviewers' own approve / reject decisions are its acceptance test.
 - **Target OCI consumption:** -
-- **Source:** research-brief-2026-09-22, decisions-2026-09-18
+- **Source:** research-brief-2026-09-22, decisions-2026-09-18; user:2026-10-13 (upcoming-project PoV length and fee)
 
 ### PoV Jumpstart · S
 
 - **Id:** pov
 - **Scope:** One signal set, one segment, files in and out: prove the reviewer agrees.
-- **Duration:** 6–8 weeks (target 8, hard cap 10)
-- **Duration note:** Signed off at 6-8 weeks (user:2026-09-22), deliberately narrower than the source engagement's contracted 12 weeks, which exceeds the 10-week cap. The 12-week engagement is the full-scope shape and sits a tier above.
-- **Services price:** to be defined · Services price to be defined; set per engagement.
+- **Duration:** 10–10 weeks (target 10, status confirmed, justification: upcoming projects run the first engagement's length × 0.8: DHL's 12 weeks → 10; Alex, 2026-10-13)
+- **Duration note:** Upcoming-project PoV, Alex's rule of 2026-10-13: the first engagement's length × 0.8 and fee × 100/124 (from Workforce optimization: 10 weeks → 8, €124K → €100K); the 10-week cap no longer holds. Here: DHL's 12 weeks → 10 weeks; DHL's €192,525 → €155K.
+- **Services price:** €155K · indicative · Indicative, confirmed at scoping.
 - **Infrastructure price per month:** to be defined · Depends on signal volume, account count and source licensing.
 - **What you get:**
   - Reviewed opportunity records across one real account segment, on the organization's own companies and catalog of moves
@@ -393,6 +393,7 @@ Teams keeping up with the companies they cover — customers, partners, holdings
   - Deep financial or quantitative modeling
   - Native multilingual processing
   - Routing to the account owner, and outcome capture — Integration and Scaling tiers
+- **Duration label:** 10 weeks
 
 ### Integration · M
 
@@ -485,12 +486,6 @@ Teams keeping up with the companies they cover — customers, partners, holdings
 - **Question:** Is Oracle Sales Command Center the distribution rail for this pack, and does the partner carve-out in AI Agent Studio cover it?
 - **Why:** Sales Command Center is first-party-only by design, which makes the external-signal half white space rather than a race. Confirming it turns a standing open loop into the pack's Oracle story.
 - **Blocks:** architecture; oracle_products; deck
-
-### pov_price
-
-- **Question:** What is the PoV Jumpstart price?
-- **Why:** Left tbd deliberately — the source engagement's contract value is internal-only and is not a published tier price. Every artifact prints a footnote instead of a number until this is set.
-- **Blocks:** packages; one_pager; deck; listing
 
 ### source_licensing
 
