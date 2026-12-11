@@ -846,6 +846,7 @@ Operations and loss-prevention leads where every vehicle visit should be paid or
 ### Executive summary
 
 - **Source:** build: executive summary, from the open questions on the proof-of-value price, the site systems and the plate set, and the seller point on providers; editorial pass, 2026-12-10
+- **Capabilities left off:** Watch list; Site safety
 
 ### Provenance
 
