@@ -1651,7 +1651,7 @@ for gone in ("Watch list", "Site safety", "Safety alerts"):
 pov = [t for t in texts if "Proof accepted when" in t]
 if not pov or "when:" in pov[0] or not pov[0].endswith("visits matched right and alerts on time."):
     bad.append(f"the criteria do not read as one sentence: {pov}")
-if not notes.startswith("Partner print cut: prices to be defined;"):
+if not notes.startswith("Partner print cut: prices to be defined"):
     bad.append(f"the notes misname the cut or its prices: {notes[:90]!r}")
 print("\n".join(bad) or "two rows and an emptied area left off; criteria one sentence; notes name the partner cut")
 sys.exit(1 if bad else 0)
@@ -1667,6 +1667,60 @@ EOF
   else
     bad "could not write the tree variants"
   fi
+fi
+
+# A figure-less proof tile says its metric's name once: a caption that only lengthens the
+# short name is printed alone, in the label style; one that says something else still
+# prints under it. A partner cut's notes say "prices included where defined" when some
+# tiers are priced and others are not, and speak of no customer the slide does not name
+# (2026-12-10, the application management agents summary: "Time to resolve" over "Time to
+# resolve an incident", and notes that put a customer behind an illustrative case).
+if [ -f "$WORK/pack/pack-spec.md" ] && "$PY" -c "import pptx" >/dev/null 2>&1; then
+  run_case "the summary names a figure-less metric once, and its notes claim no hidden customer" 0 \
+    "$PY" - "$TOOLS" "$WORK/pack/pack-spec.md" "$WORK/es-notes" \
+      "$PLUGIN/skills/build/exec-summary/tools/build_exec_summary.py" <<'EOF'
+import os, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import packspec
+from pptx import Presentation
+spec = packspec.load(sys.argv[2])[0]
+work = sys.argv[3]
+os.makedirs(work, exist_ok=True)
+business = [k for k in spec["kpis"] if k.get("kind") == "business"]
+for k in business:
+    k["figure"] = "-"
+    for key in ("figure_status", "caveat", "attribution"):
+        k.pop(key, None)
+business[0].update(chip="Planning time ↓", label="Planning time for a region's plan")
+business[1].update(chip="Productivity ↑", label="Jobs completed per technician")
+for tier in spec["packages"]["tiers"][1:]:
+    tier["services_price"] = {"status": "tbd"}
+spec["meta"].setdefault("source_engagement", {})["customer"] = "Acme Test"
+spec["clearance"]["customer_name_allowed"]["partner_print"] = False
+path = os.path.join(work, "pack-spec.md")
+open(path, "w", encoding="utf-8").write(packspec.dump(spec))
+r = subprocess.run([sys.executable, sys.argv[4], path, "--out", os.path.join(work, "out"),
+                    "--channel", "partner_print"], capture_output=True, text=True)
+out = os.path.join(work, "out")
+pptx = [f for f in os.listdir(out) if f.endswith(".pptx")] if os.path.isdir(out) else []
+if r.returncode or not pptx:
+    sys.exit("no slide built: " + (r.stderr or r.stdout)[-400:])
+slide = Presentation(os.path.join(out, pptx[0])).slides[0]
+frames = [[p.text.strip() for p in sh.text_frame.paragraphs if p.text.strip()]
+          for sh in slide.shapes if sh.has_text_frame]
+notes = slide.notes_slide.notes_text_frame.text.splitlines()[0] if slide.has_notes_slide else ""
+bad = []
+if ["Planning time for a region's plan"] not in frames:
+    bad.append("the lengthened caption is not the tile's one name")
+if ["Planning time"] in frames or any(f[:1] == ["Planning time"] for f in frames):
+    bad.append("the short name still stands over its own caption")
+if ["Productivity", "Jobs completed per technician"] not in frames:
+    bad.append("a caption that says something else no longer prints under the name")
+if notes != "Partner print cut: prices included where defined.":
+    bad.append(f"the notes misstate the prices or speak of a customer: {notes!r}")
+print("\n".join(bad) or "one name per figure-less tile; notes: some prices, no hidden customer")
+sys.exit(1 if bad else 0)
+EOF
 fi
 
 # A second source rides the strip's first box after "with": a common noun keeps the

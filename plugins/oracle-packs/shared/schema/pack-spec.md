@@ -607,7 +607,7 @@ Each key is written as the label in the second column. A key not listed is not p
 
 - **business** — what the buyer's business already tracks: money, time, volume, risk, quality, in their own words ("cost per claim", "planning cycle time"). The ONLY kind sales artifacts print on their tiles and chips: deck stat tiles and KPI chips, the one-pager's proof strip and chips, the executive summary's proof strip, the site's metrics.
 - **leading** — the proxy that moves first and predicts the business metric. May print as a second line under its business metric where the layout has one; never as a tile of its own.
-- **technical** — a proof-of-value acceptance criterion (precision, recall, reviewer agreement, coverage, latency). NEVER on a sales artifact. The builders route it to the PoV package's success line — "Proof accepted when: …" on the deck's packages slide, the one-pager's packages table and the executive summary's tier strip.
+- **technical** — a proof-of-value acceptance criterion (precision, recall, reviewer agreement, coverage, latency). NEVER on a sales artifact. The builders route it to the PoV package's success line, "Proof accepted when a, b and c.", on the deck's packages slide, the one-pager's packages table and the executive summary's tier strip, so its name, with its figure where it has one, completes that sentence: "precision ≥ 0.9", "engineers confirm the diagnoses", never "diagnoses confirmed".
 
 A metric defined and measured per engagement but with no cleared headline number has the figure `-`; it then carries no `figure_status`, `caveat` or `attribution` — there is nothing to qualify — and artifacts print "results to follow" for it.
 

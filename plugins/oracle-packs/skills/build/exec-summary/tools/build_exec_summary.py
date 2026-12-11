@@ -245,6 +245,11 @@ def block_proof(s, spec: Spec, fit: FitLog):
             head = {"t": shown, "sz": fpt, "b": True, "color": C["blue"]}
         else:   # the metric's name stands where its figure will
             shown = str(k.get("chip") or k.get("name") or "").strip().rstrip("↑↓→ ")
+            # A caption that only lengthens the short name is the name itself, said once in
+            # the label style: "Time to resolve" over "Time to resolve an incident" read as
+            # a build fault (2026-12-10). A caption that says something else still prints.
+            if caption and starts_with_words(caption, shown):
+                shown, caption = caption, ""
             fpt = LABEL["sz"]
             head = {"t": shown, **LABEL, "space_after": 1}
         paras = [head]
@@ -497,6 +502,21 @@ def notes_body(prs, slide):
     return notes.notes_text_frame
 
 
+def starts_with_words(text: str, head: str) -> bool:
+    """True when `text` begins with all of `head`'s words ("Time to resolve an incident"
+    begins with "Time to resolve"; "Timeline" does not begin with "Time")."""
+    t, h = text.strip().casefold(), head.strip().casefold()
+    return bool(h) and t.startswith(h) and (len(t) == len(h) or not t[len(h)].isalnum())
+
+
+def prices_state(spec: Spec) -> str:
+    """The notes' words for the prices the tier rows print: all, some or none of them."""
+    priced = [bool(fmt_price(t.get("services_price"), tbd="")[0]) for t in spec.tiers()]
+    if priced and all(priced):
+        return "tier prices included"
+    return "prices included where defined" if any(priced) else "prices to be defined"
+
+
 def speaker_notes(prs, slide, spec: Spec, prices_shown: bool, fit: FitLog) -> str:
     """Say which cut this is, in the notes, so the slide cannot travel as the wrong one.
 
@@ -522,10 +542,18 @@ def speaker_notes(prs, slide, spec: Spec, prices_shown: bool, fit: FitLog) -> st
         # with no price prints "Services price: to be defined", so "no prices" read as prices
         # taken off a cut that keeps them (2026-12-10).
         cut = dict(CHANNEL_CUTS).get(spec.channel, "External cut")
-        prices = "tier prices included" if prices_shown else "prices to be defined"
-        here = ("as it is here" if spec.customer_name_allowed() and customer
-                else f"so here it appears as \"{descriptor}\"")
-        lines = [f"{cut}: {prices}; the customer is named only where cleared, {here}."]
+        # Some tiers priced and others to be defined is its own state: "tier prices
+        # included" over two "to be defined" rows was untrue (2026-12-10).
+        prices = prices_state(spec) if prices_shown else "prices to be defined"
+        # The customer is spoken of only where this cut names them. Where it does not, the
+        # external note says nothing of one: "the customer is named only where cleared"
+        # told a partner that a real customer stands behind an illustrative case on
+        # simulated data, which that brief's clearance forbids (2026-12-10). Who may be
+        # named where is the internal cut's note, for the people who know the customer.
+        if spec.customer_name_allowed() and customer:
+            lines = [f"{cut}: {prices}; the customer is named only where cleared, as it is here."]
+        else:
+            lines = [f"{cut}: {prices}."]
     # Whom to ask about the pack, for this cut: the brief's contact for the channel.
     who = spec.get(f"contacts.{spec.channel}") or {}
     contact = ", ".join(str(who[k]).strip() for k in ("name", "title", "email")
